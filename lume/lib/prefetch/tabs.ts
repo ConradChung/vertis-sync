@@ -24,6 +24,8 @@ export const TAB_KEYS: Record<string, readonly string[]> = {
   // SignalsInbox's default key (components/signals/SignalsInbox.tsx inboxKey).
   '/signals': ['/api/signals/inbox'],
   '/playground': ['/api/playground/diagrams', '/api/agent/skills', '/api/campaigns?with=analytics'],
+  // The Live picture is built from many queries and polled by the page itself: not warmed in the background.
+  '/live': [],
   // Server-rendered for the Grok Bots: nothing to warm.
   '/operator': [],
   '/settings': ['/api/verticals?archived=1', '/api/operators', '/api/campaigns', '/api/instantly/campaigns'],

@@ -3,9 +3,10 @@ import { ADMIN, FLOW, MORE, NAV, navLabel, PRIMARY, tabForChord, VOLUME } from '
 import { APPROVALS_HREF, isActiveTab, TABS } from '@/components/shell/tabs'
 
 describe('nav groups (90-day regroup)', () => {
-  it('primary tabs are Today, Signals, Pipeline, Replies, Agent, in that order', () => {
-    expect(PRIMARY.map((t) => t.label)).toEqual(['Today', 'Signals', 'Pipeline', 'Replies', 'Agent'])
-    expect(TABS.filter((t) => t.primary).map((t) => t.label)).toEqual(PRIMARY.map((t) => t.label))
+  it('the first group is Today, Live, Signals, Pipeline, Replies, Agent; the phone bottom bar keeps the five without Live', () => {
+    expect(PRIMARY.map((t) => t.label)).toEqual(['Today', 'Live', 'Signals', 'Pipeline', 'Replies', 'Agent'])
+    expect(TABS.filter((t) => t.primary).map((t) => t.label)).toEqual(['Today', 'Signals', 'Pipeline', 'Replies', 'Agent'])
+    expect(PRIMARY[1]).toMatchObject({ href: '/live', key: 'V' })
   })
 
   it('Volume holds Import, Leads, Progress, Rotate, Campaigns; Admin holds Playground, Operator, Settings', () => {
@@ -23,7 +24,7 @@ describe('nav groups (90-day regroup)', () => {
   })
 
   it('Today opens /today, Signals the one inbox and Replies /replies (the approvals badge sits on Replies)', () => {
-    expect(PRIMARY.map((t) => t.href)).toEqual(['/today', '/signals', '/crm', '/replies', '/agent'])
+    expect(PRIMARY.map((t) => t.href)).toEqual(['/today', '/live', '/signals', '/crm', '/replies', '/agent'])
     // The hiring view and the influencers page sit under Signals, so the tab stays lit on them.
     expect(isActiveTab('/signals/hiring', '/signals')).toBe(true)
     expect(isActiveTab('/signals/influencers', '/signals')).toBe(true)

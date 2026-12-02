@@ -1,4 +1,4 @@
-import { Bot, CalendarDays, ClipboardCheck, FlaskConical, Inbox, LayoutDashboard, ListChecks, Megaphone, Radar, Repeat2, Settings, ShieldCheck, Sheet, Sun, Upload, Users, type LucideIcon } from 'lucide-react'
+import { Bot, CalendarDays, Orbit, ClipboardCheck, FlaskConical, Inbox, LayoutDashboard, ListChecks, Megaphone, Radar, Repeat2, Settings, ShieldCheck, Sheet, Sun, Upload, Users, type LucideIcon } from 'lucide-react'
 
 /** The tab that carries the pending-approvals badge. */
 export const APPROVALS_HREF = '/replies'
@@ -16,6 +16,8 @@ export type Tab = { href: string; label: string; icon: LucideIcon; group: TabGro
 /** Navigation, in menu order within each group. `primary` tabs sit in the phone bottom bar; the rest live under More. */
 export const TABS: readonly Tab[] = [
   { href: '/today', label: 'Today', icon: Sun, group: 'primary', primary: true },
+  // Live sits in the first group under Today but not in the phone's bottom bar (five tabs plus More); on a phone it is in the drawer.
+  { href: '/live', label: 'Live', icon: Orbit, group: 'primary' },
   { href: '/signals', label: 'Signals', icon: Radar, group: 'primary', primary: true },
   { href: '/crm', label: 'Pipeline', icon: Users, group: 'primary', primary: true },
   { href: '/replies', label: 'Replies', icon: Inbox, group: 'primary', primary: true },
