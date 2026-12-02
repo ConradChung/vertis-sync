@@ -27,9 +27,11 @@ describe('DotMatrixChart', () => {
     expect(count(container, 'on') + count(container, 'hi')).toBe(0)
   })
 
-  it('the current span is always lime: its base row is lit even at zero, and nothing else is', () => {
-    const zero = render(<DotMatrixChart values={[0, 0]} rows={4} colsPerValue={2} gapCols={1} label="z" />).container
-    expect(count(zero, 'on')).toBe(0)
+  it('with some history the current span is lime even at zero (its base row); with none it is the empty muted grid', () => {
+    const empty = render(<DotMatrixChart values={[0, 0]} rows={4} colsPerValue={2} gapCols={1} label="z" />).container
+    expect(count(empty, 'on') + count(empty, 'hi')).toBe(0)
+    cleanup()
+    const zero = render(<DotMatrixChart values={[2, 0]} rows={4} colsPerValue={2} gapCols={1} label="z" />).container
     expect(count(zero, 'hi')).toBe(2) // the base row of the 2 columns of the last value
     expect(zero.querySelectorAll('[data-dot="hi"][fill="var(--chart-point)"]')).toHaveLength(2)
     cleanup()
@@ -71,13 +73,15 @@ describe('Scoreboard card', () => {
   it('wide: one figure per stat, the history chart on Conversations, the delta chip only with a comparison', () => {
     const { container, rerender } = render(<Scoreboard board={board([1, 2, 4, 5], 4)} wide />)
     expect(container.querySelector('[data-stat="conversations"]')?.textContent).toBe('5')
-    expect(container.querySelectorAll('svg[role="img"]')).toHaveLength(1)
+    // All three stats get a chart of the same shape, so the cards share one anatomy.
+    expect(container.querySelectorAll('svg[role="img"]')).toHaveLength(3)
     expect(container.querySelector('[data-delta="up"]')?.textContent).toBe('25%')
     rerender(<Scoreboard board={board([1, 2, 4, 5], 0)} wide />)
     expect(container.querySelector('[data-delta]')).toBeNull()
     rerender(<Scoreboard board={board(undefined)} wide />)
     expect(container.querySelector('[data-delta]')).toBeNull()
     expect(container.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe('Conversations per week: no history yet')
+    expect(container.querySelectorAll('[data-card="stat"] svg[role="img"]')).toHaveLength(3)
     expect(container.querySelectorAll('[data-dot="on"], [data-dot="hi"]')).toHaveLength(0)
   })
 

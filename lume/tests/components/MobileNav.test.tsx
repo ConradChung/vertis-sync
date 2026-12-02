@@ -5,7 +5,6 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'dark', setTheme: vi.fn() }) }))
 
 import { MobileNav } from '@/components/shell/MobileNav'
-import { TABS } from '@/components/shell/tabs'
 
 afterEach(cleanup)
 
@@ -29,21 +28,20 @@ describe('MobileNav (phones)', () => {
     expect(within(screen.getByRole('link', { name: /Replies/ })).getByText('4')).toBeTruthy()
   })
 
-  it('opens More with every other tab, and labels the button with a secondary page when on one', () => {
-    const { rerender } = render(<MobileNav pathname="/today" warm={vi.fn()} />)
+  it('More opens the navigation drawer (one nav surface, the same as the header button); it never changes its label', () => {
+    const onMore = vi.fn()
+    const { rerender } = render(<MobileNav pathname="/today" warm={vi.fn()} onMore={onMore} />)
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
-    for (const t of TABS.filter((x) => !x.primary)) expect(screen.getByRole('link', { name: new RegExp(`${t.label}$`) })).toBeTruthy()
-    // The sheet holds the Volume group (numbered flow, Rotate in place), More and Admin.
-    expect(screen.getByText('Volume')).toBeTruthy()
-    expect(screen.getByText('More', { selector: 'p' })).toBeTruthy()
-    expect(screen.getByText('Admin')).toBeTruthy()
-    rerender(<MobileNav pathname="/playground" warm={vi.fn()} />)
-    expect(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'Playground' })).toBeTruthy()
+    expect(onMore).toHaveBeenCalledTimes(1)
+    // On a page that lives under More the button is lit, but the bar reads the same on every page.
+    rerender(<MobileNav pathname="/playground" warm={vi.fn()} onMore={onMore} />)
+    const more = within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'More' })
+    expect(more.className).toContain('bg-surface-2')
   })
 
-  it('the agent chat (/agent) gets the whole phone screen: no bottom bar, and <html data-chat> while there', () => {
+  it('the agent chat (/agent) keeps the same bottom bar as every page, and sets <html data-chat> while there', () => {
     const { rerender, unmount } = render(<MobileNav pathname="/agent" warm={vi.fn()} />)
-    expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeTruthy()
     expect(document.documentElement.dataset.chat).toBe('1')
     rerender(<MobileNav pathname="/overview" warm={vi.fn()} />)
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeTruthy()

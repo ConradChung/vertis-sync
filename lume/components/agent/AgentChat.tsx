@@ -465,11 +465,11 @@ export function AgentChat() {
           'relative min-w-0 flex-1 sm:h-full',
           // Phones: the chat is the whole visual viewport (it shrinks with the keyboard):
           // slim header, messages, composer — nothing else.
-          'max-sm:fixed max-sm:inset-x-0 max-sm:top-[var(--vvtop,0px)] max-sm:z-20 max-sm:flex max-sm:h-[var(--vvh,100dvh)] max-sm:flex-col max-sm:bg-background'
+          'max-sm:fixed max-sm:inset-x-0 max-sm:top-[calc(var(--vvtop,0px)+var(--topbar-h))] max-sm:z-20 max-sm:flex max-sm:h-[calc(var(--vvh,100dvh)-var(--topbar-h)-var(--bottombar-h))] max-sm:flex-col max-sm:bg-background'
         )}
       >
         {phone && (
-          <header role="banner" aria-label="Chat" className="box-content flex h-11 shrink-0 items-center gap-0.5 px-1 pt-[env(safe-area-inset-top)]">
+          <header role="banner" aria-label="Chat" className="flex h-11 shrink-0 items-center gap-0.5 px-1">
             <Button variant="ghost" size="icon" className="size-10" onClick={() => setSheetOpen(true)} aria-label="Open menu">
               <Menu className="size-5" />
             </Button>
@@ -648,7 +648,7 @@ export function AgentChat() {
             <FileChips items={sheets.items} onRemove={sheets.remove} disabled={busy} />
             <form
               className={cn(
-                'glass flex items-end gap-2 rounded-[26px] p-2 pl-5 transition-colors focus-within:bg-white/[0.075] max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:p-1.5 max-sm:pl-3',
+                'glass flex items-end gap-2 rounded-[26px] p-2 pl-5 transition-colors focus-within:bg-white/[0.075] max-sm:gap-0.5 max-sm:rounded-xl max-sm:p-1.5 max-sm:pl-3',
                 (speech.listening || dragging) && 'ring-1 ring-primary/50',
                 dragging && 'bg-accent'
               )}

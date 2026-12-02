@@ -181,7 +181,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
   const everything = counts ? counts.new + counts.working + counts.replied + counts.dropped : null
 
   return (
-    <Surface className="gap-3 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
+    <Surface className="gap-3">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Status" className="flex items-center gap-1 overflow-x-auto text-[13px] whitespace-nowrap [scrollbar-width:none] max-sm:-mx-1 max-sm:w-full">
           {(['all', ...SIGNAL_STATUSES] as const).map((s) => (
@@ -209,7 +209,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
             {MIN_DOORS_FILTER}+ doors
           </button>
         )}
-        <div className="flex flex-wrap items-center gap-3 max-sm:w-full sm:ml-auto">
+        <div className="flex flex-wrap items-center gap-3 max-sm:contents sm:ml-auto">
           {hasDoors && (
             <ExportCsv href={exportHref(source, status, q, { min: min500, sort: doorSort })} count={data?.total ?? null} />
           )}
@@ -319,7 +319,7 @@ function Row({
   onAdd: (r: SignalRow) => void
 }) {
   return (
-    <li data-key={r.key} className={cn('sig-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 xl:min-h-10 xl:py-1.5', GRID[view])}>
+    <li data-key={r.key} className={cn('sig-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 xl:h-11 xl:py-0', GRID[view])}>
       {cellsFor(view, r)}
 
       <div role="group" aria-label={'Touches for ' + r.name} className="flex items-center">
@@ -549,11 +549,9 @@ function CompanyCell({ r }: { r: SignalRow }) {
             <span className="truncate">{r.domain}</span> <ExternalLink className="size-3 shrink-0" strokeWidth={1.75} aria-hidden />
           </a>
         )}
-      </p>
-      <p className="hidden min-w-0 items-center gap-x-3 truncate text-[12px] text-fg-46 2xl:flex">
-        {who && <span className="truncate">{who}</span>}
+        {who && <span className="hidden min-w-0 shrink-[4] truncate text-[12px] text-fg-46 2xl:inline">{who}</span>}
         {tel && (
-          <a href={tel} className="text-fg-70 hover:text-fg">
+          <a href={tel} className="hidden shrink-0 text-[12px] text-fg-70 hover:text-fg 2xl:inline">
             {r.phone}
           </a>
         )}

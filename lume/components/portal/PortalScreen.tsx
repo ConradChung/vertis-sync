@@ -390,7 +390,7 @@ function Toggle({ pressed, onChange, children }: { pressed: boolean; onChange: (
       onClick={() => onChange(!pressed)}
       className={cn(
         'h-11 shrink-0 rounded-xl px-3.5 text-[14px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-[13px]',
-        pressed ? 'bg-primary text-primary-foreground ring-1 ring-(--lime-edge) ring-inset' : 'glass text-fg-70 hover:text-fg'
+        pressed ? 'bg-surface-3 text-fg' : 'glass text-fg-70 hover:text-fg'
       )}
     >
       {children}

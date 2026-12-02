@@ -7,6 +7,13 @@ import type { Scoreboard as Board } from '@/lib/scoreboard/count'
 import { sendJson } from '@/lib/validate/client'
 import { cn } from '@/lib/utils'
 
+/** The real weekly history each stat's chart draws (absent: the empty grid). */
+const HISTORY_KEY: Record<keyof Board['counts'], (b: Board) => number[] | undefined> = {
+  conversations: (b) => b.history,
+  pilots_started: (b) => b.pilots_started_history,
+  pilots_paid: (b) => b.pilots_paid_history,
+}
+
 const STATS: { key: keyof Board['counts']; label: string }[] = [
   { key: 'conversations', label: 'Conversations' },
   { key: 'pilots_started', label: 'Pilots started' },
@@ -92,30 +99,34 @@ export function Scoreboard({
         <h2 className="text-[14px] font-medium text-fg-46">This week</h2>
         <span className="text-[13px] text-fg-46">{board.week.label}</span>
       </div>
-      <div className={wide ? 'grid items-start gap-3 lg:grid-cols-[1fr_1fr_1fr_1.5fr]' : 'contents'}>
+      <div className={wide ? 'grid grid-cols-3 items-stretch gap-3 lg:grid-cols-[1fr_1fr_1fr_1.4fr]' : 'contents'}>
         <dl className={wide ? 'contents' : 'grid grid-cols-3 gap-4'}>
-          {STATS.map((s) => (
-            <div key={s.key} className={cn('relative flex flex-col gap-1.5', wide && 'glass rounded-2xl p-5')}>
-              {wide && s.key === 'conversations' && <Delta history={board.history} prevToDate={board.prev_to_date} />}
-              <dd data-stat={s.key} className="text-[40px] leading-none font-semibold tracking-[-0.03em] text-fg tabular-nums">
-                {board.counts[s.key]}
-              </dd>
-              <dt className="text-[14px] text-fg-46">{s.label}</dt>
-              {wide && s.key === 'conversations' && (
-                <DotMatrixChart
-                  values={board.history ?? []}
-                  rows={6}
-                  colsPerValue={2}
-                  gapCols={1}
-                  emptyColumns={23}
-                  label={board.history ? `Conversations per week, last ${board.history.length} weeks` : 'Conversations per week: no history yet'}
-                  className="mt-3"
-                />
-              )}
-            </div>
-          ))}
+          {STATS.map((s) => {
+            const series = wide ? HISTORY_KEY[s.key](board) : undefined
+            return (
+              // Fixed slots (figure, label, chart) so the cards in this row share every y position.
+              <div key={s.key} data-card="stat" className={cn('relative', wide ? 'glass grid grid-rows-[40px_20px_auto] content-start gap-y-1.5 rounded-2xl p-3 sm:p-5' : 'flex flex-col gap-1.5')}>
+                {wide && s.key === 'conversations' && <Delta history={board.history} prevToDate={board.prev_to_date} />}
+                <dd data-stat={s.key} className="text-[40px] leading-10 font-semibold tracking-[-0.03em] text-fg tabular-nums">
+                  {board.counts[s.key]}
+                </dd>
+                <dt className="truncate text-[14px] leading-5 text-fg-46 max-sm:text-[12px] max-sm:tracking-tight">{s.label}</dt>
+                {wide && (
+                  <DotMatrixChart
+                    values={series ?? []}
+                    rows={6}
+                    colsPerValue={2}
+                    gapCols={1}
+                    emptyColumns={23}
+                    label={series ? `${s.label} per week, last ${series.length} weeks` : `${s.label} per week: no history yet`}
+                    className="mt-2"
+                  />
+                )}
+              </div>
+            )
+          })}
         </dl>
-        <div className={cn('flex flex-col gap-2', wide && 'glass rounded-2xl p-5')}>
+        <div data-card="objection" className={cn('flex flex-col gap-2', wide && 'glass col-span-3 justify-between rounded-2xl p-3 sm:p-5 lg:col-span-1')}>
           <label htmlFor="top-objection" className="text-[13px] text-fg-46">
             Top objection
           </label>

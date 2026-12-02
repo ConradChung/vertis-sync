@@ -310,7 +310,7 @@ function VerticalEditor({
         <label className="flex items-center gap-1.5 text-sm">
           <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} /> Default (gets unrouted items)
         </label>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-2">
           <Button type="submit" size="sm" disabled={!name.trim()}>
             {vertical ? 'Save' : 'Create vertical'}
           </Button>

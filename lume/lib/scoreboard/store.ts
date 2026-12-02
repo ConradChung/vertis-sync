@@ -1,7 +1,7 @@
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
 import { DbError } from '@/lib/db/service'
-import { conversationHistory, conversationsSamePointLastWeek, countScoreboard, historyWeeks, type PilotStart, type Scoreboard, type StageChange } from '@/lib/scoreboard/count'
+import { conversationsSamePointLastWeek, countScoreboard, historyWeeks, scoreboardHistory, type PilotStart, type Scoreboard, type StageChange } from '@/lib/scoreboard/count'
 import { weekOf, type Week } from '@/lib/scoreboard/week'
 
 /**
@@ -63,12 +63,19 @@ export async function setTopObjection(weekStart: string, text: string | null): P
 }
 
 /** Conversations entered per week over the last eight weeks (read only; the Today chart). */
-export async function getConversationHistory(now: Date = new Date(), campaignIds?: readonly string[]): Promise<{ history: number[]; prev_to_date: number }> {
+export async function getConversationHistory(
+  now: Date = new Date(),
+  campaignIds?: readonly string[]
+): Promise<{ history: number[]; prev_to_date: number; pilots_started_history: number[]; pilots_paid_history: number[] }> {
   const weeks = historyWeeks(now)
-  if (campaignIds && campaignIds.length === 0) return { history: weeks.map(() => 0), prev_to_date: 0 }
-  const span: Week = { ...weeks[weeks.length - 1], start_iso: weeks[0].start_iso }
-  const changes = await stageChanges(span, campaignIds)
-  return { history: conversationHistory(changes, weeks), prev_to_date: conversationsSamePointLastWeek(changes, now) }
+  if (campaignIds && campaignIds.length === 0) {
+    const zeros = weeks.map(() => 0)
+    return { history: zeros, prev_to_date: 0, pilots_started_history: zeros, pilots_paid_history: zeros }
+  }
+  const span: Week = { ...weeks[weeks.length - 1], start: weeks[0].start, start_iso: weeks[0].start_iso }
+  const [changes, starts] = await Promise.all([stageChanges(span, campaignIds), pilotStarts(span, campaignIds)])
+  const h = scoreboardHistory(changes, starts, weeks)
+  return { history: h.conversations, prev_to_date: conversationsSamePointLastWeek(changes, now), pilots_started_history: h.pilots_started, pilots_paid_history: h.pilots_paid }
 }
 
 export async function getScoreboard(now: Date = new Date(), campaignIds?: readonly string[]): Promise<Scoreboard> {

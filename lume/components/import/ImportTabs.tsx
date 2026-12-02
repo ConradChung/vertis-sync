@@ -7,13 +7,13 @@ export function ImportTabs({ active }: { active: 'intake' | 'leads' }) {
     <Link
       href={href}
       aria-current={active === key ? 'page' : undefined}
-      className={cn('rounded-full px-3 py-1 text-[12.5px] transition-colors', active === key ? 'bg-primary text-primary-foreground' : 'text-fg-46 hover:text-fg')}
+      className={cn('shrink-0 rounded-lg px-3 py-1 text-[13px] transition-colors', active === key ? 'bg-surface-3 text-fg' : 'text-fg-46 hover:text-fg')}
     >
       {label}
     </Link>
   )
   return (
-    <nav aria-label="Import views" className="mb-4 flex w-fit rounded-full border border-line p-0.5">
+    <nav aria-label="Import views" className="mb-4 flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-xl border border-line p-0.5 [scrollbar-width:none]">
       {tab('intake', '/import', 'Intake & orders')}
       {tab('leads', '/import/leads', 'Leads')}
     </nav>

@@ -218,13 +218,13 @@ function Chip({ children }: { children: ReactNode }) {
 
 function Row({ title, detail, right, late, children }: { title: string; detail?: string; right?: ReactNode; late?: boolean; children?: ReactNode }) {
   return (
-    <li className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1">
-      <div className="min-w-0 flex-1 basis-56">
-        <p className="flex items-center gap-2 text-[14px] text-fg">
+    <li className="flex h-12 items-center gap-x-4">
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 text-[14px] text-fg" title={title}>
           {late && <span aria-hidden data-late className="size-1.5 shrink-0 rounded-full bg-primary" />}
           <span className="truncate">{title}</span>
         </p>
-        {detail && <p className="line-clamp-1 text-[13px] text-fg-46">{detail}</p>}
+        {detail && <p className="truncate text-[13px] text-fg-46" title={detail}>{detail}</p>}
       </div>
       {right}
       <div className="flex shrink-0 items-center gap-3">{children}</div>

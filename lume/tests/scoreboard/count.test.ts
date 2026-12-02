@@ -114,3 +114,19 @@ describe('conversationsSamePointLastWeek (the fair comparison for the delta chip
     expect(conversationsSamePointLastWeek([{ deal_id: 'x', to: 'Conversation', occurred_at: '2026-11-20T15:00:00Z' }], monday)).toBe(0)
   })
 })
+
+describe('scoreboardHistory (the three Today charts)', () => {
+  it('gives conversations, pilots started and pilots paid per week, oldest first', async () => {
+    const { historyWeeks, scoreboardHistory } = await import('@/lib/scoreboard/count')
+    const weeks = historyWeeks(new Date('2026-11-26T20:00:00Z'))
+    const changes = [
+      { deal_id: 'a', to: 'Conversation', occurred_at: '2026-11-24T15:00:00Z' },
+      { deal_id: 'b', to: 'Paid', occurred_at: '2026-11-17T15:00:00Z' },
+    ]
+    const starts = [{ id: 'c', pilot_start_date: '2026-11-18' }, { id: 'd', pilot_start_date: '2026-11-25' }]
+    const h = scoreboardHistory(changes, starts, weeks)
+    expect(h.conversations).toEqual([0, 0, 0, 0, 0, 0, 0, 1])
+    expect(h.pilots_paid).toEqual([0, 0, 0, 0, 0, 0, 1, 0])
+    expect(h.pilots_started).toEqual([0, 0, 0, 0, 0, 0, 1, 1])
+  })
+})

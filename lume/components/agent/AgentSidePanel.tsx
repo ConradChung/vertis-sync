@@ -98,7 +98,7 @@ export function AgentSidePanel({
       onClick={() => onTab(t)}
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] text-fg-46 transition-colors disabled:opacity-40 max-sm:h-9 max-sm:px-3.5 max-sm:text-[13.5px]',
-        showTab === t ? 'bg-primary text-primary-foreground' : 'hover:text-fg'
+        showTab === t ? 'bg-surface-3 text-fg' : 'hover:text-fg'
       )}
     >
       <Icon className="size-3.5" /> {label}

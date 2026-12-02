@@ -41,11 +41,20 @@ describe('TopBar (the app frame)', () => {
     expect(within(nav).getByRole('link', { name: /Replies/ })).toBeTruthy()
   })
 
-  it('on Signals the phone header leads with "Signals", not just "All"', () => {
-    path = '/signals'
+  it('the phone header always shows the section, on every page (Signals › All, never "All" alone)', () => {
+    for (const [p, section] of [['/signals', 'Signals'], ['/crm', 'Workspace'], ['/progress', 'Volume'], ['/settings', 'Admin']]) {
+      path = p
+      const { unmount } = render(<TopBar />)
+      const s = screen.getByRole('navigation', { name: 'Breadcrumb' }).querySelector('[data-crumb-section]')
+      expect(s?.textContent).toBe(section)
+      expect(s?.className).not.toContain('max-sm:hidden')
+      unmount()
+    }
+  })
+
+  it('the bottom bar More button opens the same drawer as the header button', () => {
     render(<TopBar />)
-    const crumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
-    expect(crumb.querySelector('[data-crumb-section]')?.className).not.toContain('max-sm:hidden')
-    expect(crumb.querySelector('[data-crumb-section]')?.textContent).toBe('Signals')
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    expect(within(screen.getByRole('dialog')).getByRole('navigation', { name: 'Main' })).toBeTruthy()
   })
 })

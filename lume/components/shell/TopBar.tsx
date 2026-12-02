@@ -76,7 +76,7 @@ export function TopBar({ operator = null, children }: { operator?: string | null
   return (
     <>
       <Sidebar pathname={pathname} warm={warm} pending={pending} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
-      <MobileNav pathname={pathname} warm={warm} pending={pending} />
+      <MobileNav pathname={pathname} warm={warm} pending={pending} onMore={() => setDrawer(true)} />
       <Sheet open={drawer} onOpenChange={setDrawer}>
         <SheetContent side="left" showCloseButton={false} className="w-[280px] max-w-[85vw] gap-0 rounded-none bg-sidebar p-0 sm:hidden">
           <SheetTitle className="sr-only">Navigate</SheetTitle>

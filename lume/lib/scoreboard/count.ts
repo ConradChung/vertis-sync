@@ -59,6 +59,12 @@ export function conversationHistory(changes: readonly StageChange[], weeks: read
   return weeks.map((w) => countScoreboard(changes, [], w).conversations)
 }
 
+/** The three scoreboard counts for each week, oldest first (pure): what the three Today charts draw. */
+export function scoreboardHistory(changes: readonly StageChange[], starts: readonly PilotStart[], weeks: readonly Week[]): { conversations: number[]; pilots_started: number[]; pilots_paid: number[] } {
+  const per = weeks.map((w) => countScoreboard(changes, starts, w))
+  return { conversations: per.map((c) => c.conversations), pilots_started: per.map((c) => c.pilots_started), pilots_paid: per.map((c) => c.pilots_paid) }
+}
+
 /**
  * Conversations entered in last week up to the same moment as `now` is into
  * this week (pure). It is the fair comparison for the part-way-through count
@@ -80,5 +86,8 @@ export interface Scoreboard {
   history?: number[]
   /** Conversations in last week up to the same point of the week as now: the fair comparison for this week's count. */
   prev_to_date?: number
+  /** Pilots started and pilots paid per week for the same weeks as `history`. */
+  pilots_started_history?: number[]
+  pilots_paid_history?: number[]
   top_objection: string | null
 }

@@ -12,13 +12,13 @@ const PAGES = [
 
 export function SettingsNav({ current }: { current: (typeof PAGES)[number]['href'] }) {
   return (
-    <nav aria-label="Settings" className="mb-6 flex gap-1 text-sm">
+    <nav aria-label="Settings" className="mb-6 flex gap-1 overflow-x-auto text-sm whitespace-nowrap [scrollbar-width:none]">
       {PAGES.map((p) => (
         <Link
           key={p.href}
           href={p.href}
           aria-current={p.href === current ? 'page' : undefined}
-          className={cn('rounded-md px-3 py-1.5', p.href === current ? 'bg-muted font-medium' : 'text-muted-foreground hover:bg-muted/60')}
+          className={cn('shrink-0 rounded-md px-3 py-1.5', p.href === current ? 'bg-muted font-medium' : 'text-muted-foreground hover:bg-muted/60')}
         >
           {p.label}
         </Link>

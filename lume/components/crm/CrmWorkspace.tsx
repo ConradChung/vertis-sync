@@ -103,9 +103,9 @@ export function CrmWorkspace({
   )
 
   const header = (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-y-3">
       {title ? (
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-foreground">{title}</h1>
+        <h1 className="mt-[5px] text-2xl leading-tight font-semibold tracking-tight text-foreground max-sm:mt-0 max-sm:basis-full">{title}</h1>
       ) : (
       <Breadcrumb>
         <BreadcrumbList>

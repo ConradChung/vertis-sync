@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 export type DotMatrixChartProps = {
   /** One value per column group, oldest first. Never invented: pass real history or an empty array. */
   values: readonly number[]
-  /** Which value is drawn in the accent colour (the current one by default; -1 for none). The current span always shows lime: at least its base row of dots, even at zero. */
+  /** Which value is drawn in the accent colour (the current one by default; -1 for none). The current span shows lime: at least its base row of dots even when it is zero, as long as some other value is not; with no data at all it is the empty grid. */
   highlight?: number
   /** Dot rows (the height of the grid). */
   rows?: number
@@ -38,7 +38,8 @@ export function DotMatrixChart({ values, highlight, rows = 8, colsPerValue = 3, 
   const max = Math.max(0, ...values.map((v) => (Number.isFinite(v) ? v : 0)))
   const filled = (v: number) => (max <= 0 || !(v > 0) ? 0 : Math.max(1, Math.round((v / max) * rows)))
   // The highlighted span keeps its base row lit even at zero, so the current period is always visible.
-  const litRows = (v: number, isHi: boolean) => Math.max(filled(v), isHi ? 1 : 0)
+  // With no data at all (every value zero) nothing lights: the empty grid in the muted colour.
+  const litRows = (v: number, isHi: boolean) => Math.max(filled(v), isHi && max > 0 ? 1 : 0)
 
   const dots: { x: number; y: number; state: 'on' | 'hi' | 'off'; o: number }[] = []
   for (let c = 0; c < cols; c++) {
