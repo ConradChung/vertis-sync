@@ -844,3 +844,27 @@ html[data-chat] [data-top-band] {
     transform: rotate(360deg);
   }
 }
+
+/* /live only: ring tones and the glow scale. Dark has a clearly visible neutral ring (#2C2C2E) and full glow; light keeps the same weights with glow almost gone. */
+:root {
+  --live-ring: oklch(0.285 0.003 286);
+  --live-ring-calm: oklch(0.24 0.003 286);
+  --live-glow: 1;
+}
+:root.light {
+  --live-ring: oklch(0.78 0 0);
+  --live-ring-calm: oklch(0.86 0 0);
+  --live-glow: 0.1;
+}
+/* A dot that just arrived blooms briefly and fades in about a second. */
+@keyframes live-bloom {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.live-bloom {
+  animation: live-bloom 1000ms ease-out 1 forwards;
+}

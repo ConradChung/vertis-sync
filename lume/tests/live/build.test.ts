@@ -229,7 +229,7 @@ describe('buildLive', () => {
   it('the feed lists one line per real event, newest first, without any contact detail', () => {
     const p = buildLive(raw({ people: [person(1, 'alerted'), person(2, 'skipped', { skip_reason: 'vendor' })] }))
     expect(p.events[0].at).toBeGreaterThanOrEqual(p.events[p.events.length - 1].at)
-    expect(p.events.some((e) => e.text.includes('dropped at Owner-operator check: a vendor'))).toBe(true)
+    expect(p.events.some((e) => e.node === 'operator' && e.drop === 'vendor')).toBe(true)
     expect(JSON.stringify(p)).not.toMatch(/@|\+?\d{3}[-. ]\d{3}[-. ]\d{4}/)
   })
 })
