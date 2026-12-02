@@ -56,10 +56,9 @@ export async function loadToday(now: Date = new Date()): Promise<TodayPayload> {
     safe(
       'scoreboard',
       async () => {
-        const board = await getScoreboard(now)
-        // The chart is an extra: if its read fails the scoreboard still loads (and the chart shows the empty grid).
-        const history = await getConversationHistory(now).catch(() => undefined)
-        return history ? { ...board, history } : board
+        // Read together; the chart is an extra, so if its read fails the scoreboard still loads (and the chart shows the empty grid).
+        const [board, extra] = await Promise.all([getScoreboard(now), getConversationHistory(now).catch(() => undefined)])
+        return extra ? { ...board, ...extra } : board
       },
       null
     ),

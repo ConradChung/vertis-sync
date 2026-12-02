@@ -240,7 +240,7 @@
 
   --chart-line: oklch(0.5 0.13 125);
   --chart-area: var(--lime);
-  --chart-point: var(--lime);
+  --chart-point: oklch(0.64 0.19 127); /* lime deep enough to read on white (3:1) */
 
   --fg: oklch(0.15 0 0);
   --fg-70: oklch(0.32 0 0);
@@ -332,7 +332,7 @@
     width: 100%;
     max-width: 1920px;
     margin: 0 auto;
-    padding: 1.5rem 1.5rem 2rem;
+    padding: 1.25rem 1.5rem 2rem;
   }
   .brand {
     display: inline-flex;
@@ -367,6 +367,16 @@
   }
 }
 
+/* Signals rows below xl: two columns (account | doors), the signal across, then touches | status+pipeline. */
+@media (max-width: 1279.98px) {
+  .sig-row > :nth-child(n + 3) {
+    grid-column: span 2;
+  }
+  .sig-row > :nth-last-child(-n + 2) {
+    grid-column: span 1;
+  }
+}
+
 /* Unlayered on purpose: these beat the Tailwind utilities on the same nodes. */
 :root:root[data-sidebar='collapsed'] {
   --sidebar-w: 64px;
@@ -380,15 +390,14 @@ html[data-sidebar='collapsed'] .sb-desktop .sb-item {
   justify-content: center;
   padding-inline: 0;
 }
-html[data-sidebar='collapsed'] .sb-desktop .sb-collapsed-group {
-  display: flex;
-}
 html[data-sidebar='collapsed'] .sb-desktop .sb-head {
-  flex-direction: column;
   justify-content: center;
-  height: auto;
-  padding-block: 12px;
-  gap: 12px;
+  padding-inline: 6px;
+  gap: 4px;
+}
+html[data-sidebar='collapsed'] .sb-desktop .sb-toggle {
+  width: 28px;
+  height: 28px;
 }
 html[data-sidebar='collapsed'] .sb-desktop nav {
   gap: 12px;
@@ -469,7 +478,7 @@ html[data-sidebar='collapsed'] .sb-desktop .sb-badge {
     padding: 1rem 1rem calc(var(--bottombar-h) + 1rem);
   }
   .mobile-bottom {
-    bottom: calc(env(safe-area-inset-bottom) + 10px);
+    bottom: 0;
   }
   /* The agent chat (html[data-chat], components/shell/MobileNav.tsx): no app
      header or bottom bar — the chat's own slim header and drawer — and the page

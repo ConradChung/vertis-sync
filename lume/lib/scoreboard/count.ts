@@ -59,10 +59,26 @@ export function conversationHistory(changes: readonly StageChange[], weeks: read
   return weeks.map((w) => countScoreboard(changes, [], w).conversations)
 }
 
+/**
+ * Conversations entered in last week up to the same moment as `now` is into
+ * this week (pure). It is the fair comparison for the part-way-through count
+ * of the current week; a full previous week is not.
+ */
+export function conversationsSamePointLastWeek(changes: readonly StageChange[], now: Date | string | number = new Date()): number {
+  const cur = weekOf(now)
+  const prev = weekOf(`${addDays(cur.start, -7)}T12:00:00Z`)
+  const elapsed = new Date(now).getTime() - Date.parse(cur.start_iso)
+  if (!Number.isFinite(elapsed) || elapsed < 0) return 0
+  const cutoff = new Date(Date.parse(prev.start_iso) + elapsed).toISOString()
+  return countScoreboard(changes, [], { ...prev, end_iso: cutoff }).conversations
+}
+
 export interface Scoreboard {
   week: Pick<Week, 'start' | 'end' | 'label'>
   counts: ScoreCounts
   /** Conversations per week for the last `HISTORY_WEEKS` weeks, oldest first, this week last. Absent when it could not be read. */
   history?: number[]
+  /** Conversations in last week up to the same point of the week as now: the fair comparison for this week's count. */
+  prev_to_date?: number
   top_objection: string | null
 }

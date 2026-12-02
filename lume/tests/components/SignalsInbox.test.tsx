@@ -84,11 +84,11 @@ describe('SignalsInbox', () => {
     expect(within(acme).getByText('Ada Lovelace, COO')).toBeTruthy()
     expect(within(acme).getByRole('link', { name: '(310) 555-0101' }).getAttribute('href')).toMatch(/^tel:/)
     const touches = within(within(acme).getByRole('group', { name: 'Touches for Acme PM' })).getAllByRole('button')
-    // A log, not actions: each touch reads as not done (—) until ticked.
-    expect(touches.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-      ['Email—', 'false'],
-      ['LinkedIn—', 'false'],
-      ['Call—', 'false'],
+    // A log, not actions: three bare icon buttons (no repeated labels), not done until ticked.
+    expect(touches.map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-pressed'), b.textContent])).toEqual([
+      ['Email', 'false', ''],
+      ['LinkedIn', 'false', ''],
+      ['Call', 'false', ''],
     ])
     expect(within(acme).getByRole('button', { name: 'Add to pipeline' })).toBeTruthy()
   })
@@ -98,7 +98,8 @@ describe('SignalsInbox', () => {
     const blue = within(screen.getByRole('list', { name: 'Signal accounts' })).getAllByRole('listitem')[1]
     const email = within(blue).getByRole('button', { name: 'Email done Nov 24' })
     expect(email.getAttribute('aria-pressed')).toBe('true')
-    expect(email.textContent).toBe('EmailNov 24')
+    expect(email.getAttribute('title')).toBe('Email · Nov 24')
+    expect(email.textContent).toBe('')
     expect(within(blue).queryByRole('button', { name: 'Add to pipeline' })).toBeNull()
     expect(within(blue).getByRole('link', { name: 'Open deal' }).getAttribute('href')).toBe('/crm?campaign=signals&deal=5b7f2d1e-3c4a-4e8b-9f0a-1b2c3d4e5f60')
   })
@@ -237,7 +238,7 @@ describe('Doors column', () => {
     const urls: string[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string) => { urls.push(url); return new Response(JSON.stringify(doorRows), { status: 200 }) }))
     wrap(<SignalsInbox initial={doorRows} />)
-    const btn = screen.getByRole('button', { name: '500+' })
+    const btn = screen.getByRole('button', { name: '500+ doors' })
     expect(btn.getAttribute('aria-pressed')).toBe('false')
     fireEvent.click(btn)
     await waitFor(() => expect(urls).toContain('/api/signals/inbox?min_doors=500'))
@@ -253,8 +254,11 @@ describe('Doors column', () => {
     wrap(<SignalsInbox initial={doorRows} />)
     const [big, , jobs] = items()
     expect(within(big).queryByLabelText('Door count for Big PM')).toBeNull()
-    fireEvent.change(within(jobs).getByLabelText('Door count for Jobs PM'), { target: { value: '750' } })
-    fireEvent.click(within(jobs).getByRole('button', { name: 'Save' }))
+    // Edit on click: the count form lives in a popover opened from "Unknown".
+    expect(screen.queryByLabelText('Door count for Jobs PM')).toBeNull()
+    fireEvent.click(within(jobs).getByRole('button', { name: 'Add a door count for Jobs PM' }))
+    fireEvent.change(await screen.findByLabelText('Door count for Jobs PM'), { target: { value: '750' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(calls.find((c) => c.url === '/api/signals/hiring/31/units')?.body).toEqual({ units: 750 }))
   })
 
@@ -264,7 +268,7 @@ describe('Doors column', () => {
     wrap(<SignalsInbox fixedSource="reddit" />)
     await screen.findByRole('list', { name: 'Signal accounts' })
     expect(document.querySelector('[data-heads]')?.textContent).not.toContain('Doors')
-    expect(screen.queryByRole('button', { name: '500+' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '500+ doors' })).toBeNull()
   })
 
   const held = row({ key: 'd:held.com', name: 'Held Co', sources: ['comment'], held: [{ id: 77, name: 'Hana Held' }] })
@@ -279,9 +283,10 @@ describe('Doors column', () => {
     const li = items()[0]
     expect(within(li).getByText('Unknown')).toBeTruthy()
     expect(within(li).queryByText('Units unknown')).toBeNull()
-    const input = within(li).getByLabelText('Unit count for Hana Held')
+    fireEvent.click(within(li).getByRole('button', { name: 'Add a door count for Held Co' }))
+    const input = await screen.findByLabelText('Unit count for Hana Held')
     fireEvent.change(input, { target: { value: '650' } })
-    fireEvent.click(within(li).getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(calls.some((c) => c.url === '/api/signals/people/77/units')).toBe(true))
     expect(calls.find((c) => c.url === '/api/signals/people/77/units')?.body).toEqual({ units: 650 })
   })
@@ -298,7 +303,7 @@ describe('Export CSV', () => {
     expect(link.getAttribute('href')).toBe('/api/signals/export')
     expect(link.hasAttribute('download')).toBe(true)
     expect(link.textContent).toContain('2')
-    fireEvent.click(screen.getByRole('button', { name: '500+' }))
+    fireEvent.click(screen.getByRole('button', { name: '500+ doors' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sort by doors' }))
     await waitFor(() => expect(exportLink().getAttribute('href')).toBe('/api/signals/export?min_doors=500&sort=doors_desc'))
   })

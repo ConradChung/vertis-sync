@@ -13,24 +13,28 @@ const STATS: { key: keyof Board['counts']; label: string }[] = [
   { key: 'pilots_paid', label: 'Pilots paid' },
 ]
 
-/** Percent change of this week's conversations on last week's, as the small chip in the card corner. Only where last week had some (a real comparison). */
-export function deltaOf(history: readonly number[] | undefined): number | null {
-  if (!history || history.length < 2) return null
-  const prev = history[history.length - 2]
+/**
+ * Percent change of this week's conversations on last week's *at the same
+ * point of the week* (`prevToDate`), as the small chip in the card corner.
+ * Null (no chip) when there is no fair comparison: last week had none by this
+ * point, or the figures are missing. A full previous week is never the base.
+ */
+export function deltaOf(history: readonly number[] | undefined, prevToDate?: number): number | null {
+  if (!history || history.length < 1 || prevToDate === undefined || !(prevToDate > 0)) return null
   const cur = history[history.length - 1]
-  if (!(prev > 0) || cur === prev) return null
-  return Math.round(((cur - prev) / prev) * 1000) / 10
+  if (cur === prevToDate) return null
+  return Math.round(((cur - prevToDate) / prevToDate) * 1000) / 10
 }
 
-function Delta({ history }: { history: readonly number[] | undefined }) {
-  const d = deltaOf(history)
+function Delta({ history, prevToDate }: { history: readonly number[] | undefined; prevToDate?: number }) {
+  const d = deltaOf(history, prevToDate)
   if (d === null) return null
   const up = d > 0
   const Icon = up ? ArrowUp : ArrowDown
   return (
     <span
       data-delta={up ? 'up' : 'down'}
-      title="Conversations this week against last week"
+      title="Conversations so far this week against the same point last week"
       className={cn('absolute top-5 right-5 inline-flex h-6 items-center gap-1 rounded-lg px-2 text-[12px] font-medium tabular-nums', up ? 'bg-green/12 text-green' : 'bg-red/12 text-red')}
     >
       <Icon className="size-3" strokeWidth={2} aria-hidden />
@@ -88,11 +92,11 @@ export function Scoreboard({
         <h2 className="text-[14px] font-medium text-fg-46">This week</h2>
         <span className="text-[13px] text-fg-46">{board.week.label}</span>
       </div>
-      <div className={wide ? 'grid gap-3 lg:grid-cols-[1fr_1fr_1fr_1.5fr]' : 'contents'}>
+      <div className={wide ? 'grid items-start gap-3 lg:grid-cols-[1fr_1fr_1fr_1.5fr]' : 'contents'}>
         <dl className={wide ? 'contents' : 'grid grid-cols-3 gap-4'}>
           {STATS.map((s) => (
             <div key={s.key} className={cn('relative flex flex-col gap-1.5', wide && 'glass rounded-2xl p-5')}>
-              {wide && s.key === 'conversations' && <Delta history={board.history} />}
+              {wide && s.key === 'conversations' && <Delta history={board.history} prevToDate={board.prev_to_date} />}
               <dd data-stat={s.key} className="text-[40px] leading-none font-semibold tracking-[-0.03em] text-fg tabular-nums">
                 {board.counts[s.key]}
               </dd>
@@ -111,12 +115,12 @@ export function Scoreboard({
             </div>
           ))}
         </dl>
-        <div className={cn('flex flex-col gap-2', wide && 'glass justify-between rounded-2xl p-5')}>
+        <div className={cn('flex flex-col gap-2', wide && 'glass rounded-2xl p-5')}>
           <label htmlFor="top-objection" className="text-[13px] text-fg-46">
             Top objection
           </label>
           {editable ? (
-            <div className="flex items-center gap-3">
+            <div className="relative">
               <input
                 id="top-objection"
                 value={text}
@@ -130,9 +134,9 @@ export function Scoreboard({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur()
                 }}
-                className="h-10 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[14px] text-fg outline-none placeholder:text-fg-24 focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-10 w-full min-w-0 rounded-lg bg-secondary pr-20 pl-3 text-[14px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <span aria-live="polite" className="w-16 shrink-0 text-[12px] text-fg-46">
+              <span aria-live="polite" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-fg-46">
                 {state === 'saving' ? 'Saving' : state === 'saved' ? 'Saved' : state === 'error' ? 'Not saved' : ''}
               </span>
             </div>

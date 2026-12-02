@@ -737,7 +737,7 @@ export function AgentChat() {
                 type="submit"
                 disabled={busy || attachments.pending || (!draft.trim() && !attachments.any)}
                 aria-label="Send message"
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,background-color] outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-35 dark:shadow-(--primary-glow)"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,background-color] outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:bg-secondary disabled:text-fg-46"
               >
                 <ArrowUp className="size-4" />
               </button>

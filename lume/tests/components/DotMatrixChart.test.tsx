@@ -27,9 +27,19 @@ describe('DotMatrixChart', () => {
     expect(count(container, 'on') + count(container, 'hi')).toBe(0)
   })
 
-  it('an all-zero history is the empty grid too, and a non-zero value is at least one dot', () => {
-    const zero = render(<DotMatrixChart values={[0, 0]} rows={4} label="z" />).container
-    expect(count(zero, 'on') + count(zero, 'hi')).toBe(0)
+  it('the current span is always lime: its base row is lit even at zero, and nothing else is', () => {
+    const zero = render(<DotMatrixChart values={[0, 0]} rows={4} colsPerValue={2} gapCols={1} label="z" />).container
+    expect(count(zero, 'on')).toBe(0)
+    expect(count(zero, 'hi')).toBe(2) // the base row of the 2 columns of the last value
+    expect(zero.querySelectorAll('[data-dot="hi"][fill="var(--chart-point)"]')).toHaveLength(2)
+    cleanup()
+    const past = render(<DotMatrixChart values={[3, 0]} rows={4} colsPerValue={1} gapCols={0} label="p" />).container
+    expect(count(past, 'on')).toBe(4)
+    expect(count(past, 'hi')).toBe(1)
+    cleanup()
+    const none = render(<DotMatrixChart values={[3, 0]} highlight={-1} rows={4} colsPerValue={1} gapCols={0} label="n" />).container
+    expect(count(none, 'hi')).toBe(0)
+    expect(none.querySelector('[data-dot="on"]')?.getAttribute('fill')).toBe('var(--fg-46)')
     cleanup()
     const tiny = render(<DotMatrixChart values={[1, 1000]} highlight={-1} rows={4} colsPerValue={1} gapCols={0} label="t" />).container
     expect(count(tiny, 'on')).toBe(1 + 4)
@@ -45,22 +55,26 @@ describe('DotMatrixChart', () => {
 })
 
 describe('Scoreboard card', () => {
-  const board = (history?: number[]): Board => ({ week: { start: '2026-11-23', end: '2026-11-30', label: 'Nov 23 – Nov 29' }, counts: { conversations: 5, pilots_started: 0, pilots_paid: 0 }, top_objection: null, history })
+  const board = (history?: number[], prev_to_date?: number): Board => ({ week: { start: '2026-11-23', end: '2026-11-30', label: 'Nov 23 – Nov 29' }, counts: { conversations: 5, pilots_started: 0, pilots_paid: 0 }, top_objection: null, history, prev_to_date })
 
-  it('deltaOf is only a real comparison against a non-zero last week', () => {
-    expect(deltaOf(undefined)).toBeNull()
-    expect(deltaOf([4])).toBeNull()
-    expect(deltaOf([0, 3])).toBeNull()
-    expect(deltaOf([3, 3])).toBeNull()
-    expect(deltaOf([4, 5])).toBe(25)
-    expect(deltaOf([4, 3])).toBe(-25)
+  it('deltaOf compares with the same point last week, and is null when there is no fair comparison', () => {
+    expect(deltaOf(undefined, 4)).toBeNull()
+    expect(deltaOf([], 4)).toBeNull()
+    expect(deltaOf([0, 3])).toBeNull() // no same-point figure: never fall back to last week's full total
+    expect(deltaOf([9, 0], 0)).toBeNull() // nothing last week by this point
+    expect(deltaOf([3, 3], 3)).toBeNull()
+    expect(deltaOf([9, 5], 4)).toBe(25) // last week's full total (9) is ignored
+    expect(deltaOf([9, 0], 4)).toBe(-100) // genuinely none so far against 4 by this point
+    expect(deltaOf([9, 3], 4)).toBe(-25)
   })
 
   it('wide: one figure per stat, the history chart on Conversations, the delta chip only with a comparison', () => {
-    const { container, rerender } = render(<Scoreboard board={board([1, 2, 4, 5])} wide />)
+    const { container, rerender } = render(<Scoreboard board={board([1, 2, 4, 5], 4)} wide />)
     expect(container.querySelector('[data-stat="conversations"]')?.textContent).toBe('5')
     expect(container.querySelectorAll('svg[role="img"]')).toHaveLength(1)
     expect(container.querySelector('[data-delta="up"]')?.textContent).toBe('25%')
+    rerender(<Scoreboard board={board([1, 2, 4, 5], 0)} wide />)
+    expect(container.querySelector('[data-delta]')).toBeNull()
     rerender(<Scoreboard board={board(undefined)} wide />)
     expect(container.querySelector('[data-delta]')).toBeNull()
     expect(container.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe('Conversations per week: no history yet')

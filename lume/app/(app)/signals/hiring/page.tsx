@@ -11,10 +11,10 @@ export const metadata: Metadata = { title: 'Hiring Ops Signal' }
  */
 export default function HiringSignalPage() {
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-5">
       <SignalsInbox fixedSource="hiring" />
-      <section aria-label="Drafts and decisions" className="flex flex-col gap-4">
-        <h2 className="text-[15px] font-medium text-fg">Drafts and decisions</h2>
+      <section aria-label="Drafts and decisions" className="flex flex-col gap-3">
+        <h2 className="text-[14px] font-medium text-fg-46">Drafts and decisions</h2>
         <HiringSheet />
       </section>
     </div>

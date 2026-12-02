@@ -9,7 +9,7 @@ const buttonVariants = cva(
       variant: {
         // Primary action: lime fill in both themes (black/ink text); glow in dark, thin olive edge in light.
         // Violet is never a button colour.
-        default: "bg-primary text-primary-foreground hover:bg-primary/85 light:border-(--lime-edge)",
+        default: "bg-primary text-primary-foreground hover:bg-primary/85 light:border-(--lime-edge) disabled:bg-secondary disabled:text-fg-46 disabled:opacity-100",
         outline:
           "border-border bg-background bg-clip-padding hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

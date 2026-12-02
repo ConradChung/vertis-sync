@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 export type DotMatrixChartProps = {
   /** One value per column group, oldest first. Never invented: pass real history or an empty array. */
   values: readonly number[]
-  /** Which value is drawn in the accent colour (the current one by default; -1 for none). */
+  /** Which value is drawn in the accent colour (the current one by default; -1 for none). The current span always shows lime: at least its base row of dots, even at zero. */
   highlight?: number
   /** Dot rows (the height of the grid). */
   rows?: number
@@ -25,9 +25,9 @@ const FADE_COLS = 4
 /**
  * Lume's chart: a dot-matrix column chart. A fixed grid of small round dots,
  * each value a column group whose height in dots shows the value; muted dots
- * for most values, the accent (lime) for the highlighted one, a faint dot
- * where the grid is empty, and the outer columns fading to nothing at the
- * edges. Plain SVG on theme tokens, no dependency (no maintained library draws
+ * for most values, the accent (lime) for the current one (always lit), a faint dot
+ * where the grid is empty, and the outer columns fading toward the edges (the
+ * lime current span never fades). Plain SVG on theme tokens, no dependency (no maintained library draws
  * this; see the PR notes). With no data it shows the empty grid.
  */
 export function DotMatrixChart({ values, highlight, rows = 8, colsPerValue = 3, gapCols = 1, emptyColumns = 24, label, className }: DotMatrixChartProps) {
@@ -37,12 +37,14 @@ export function DotMatrixChart({ values, highlight, rows = 8, colsPerValue = 3, 
   const cols = n === 0 ? emptyColumns : n * stride - gapCols
   const max = Math.max(0, ...values.map((v) => (Number.isFinite(v) ? v : 0)))
   const filled = (v: number) => (max <= 0 || !(v > 0) ? 0 : Math.max(1, Math.round((v / max) * rows)))
+  // The highlighted span keeps its base row lit even at zero, so the current period is always visible.
+  const litRows = (v: number, isHi: boolean) => Math.max(filled(v), isHi ? 1 : 0)
 
   const dots: { x: number; y: number; state: 'on' | 'hi' | 'off'; o: number }[] = []
   for (let c = 0; c < cols; c++) {
     const vi = n === 0 ? -1 : Math.floor(c / stride)
     const inGap = n > 0 && c % stride >= colsPerValue
-    const h = vi >= 0 && !inGap ? filled(values[vi]) : 0
+    const h = vi >= 0 && !inGap ? litRows(values[vi], vi === hi) : 0
     // The edge fade: columns within FADE_COLS of either end ramp from 25 % to full.
     const edge = Math.min(c, cols - 1 - c)
     const o = Math.min(1, 0.25 + (0.75 * edge) / FADE_COLS)
@@ -62,8 +64,8 @@ export function DotMatrixChart({ values, highlight, rows = 8, colsPerValue = 3, 
           cy={d.y}
           r={RADIUS}
           data-dot={d.state}
-          fill={d.state === 'hi' ? 'var(--chart-point)' : d.state === 'on' ? 'var(--fg-24)' : 'var(--fg)'}
-          fillOpacity={d.state === 'off' ? 0.1 * d.o : d.o}
+          fill={d.state === 'hi' ? 'var(--chart-point)' : d.state === 'on' ? 'var(--fg-46)' : 'var(--fg)'}
+          fillOpacity={d.state === 'hi' ? 1 : d.state === 'off' ? 0.16 * d.o : d.o}
         />
       ))}
     </svg>

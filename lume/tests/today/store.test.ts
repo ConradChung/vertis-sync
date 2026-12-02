@@ -31,7 +31,7 @@ const signal = (key: string, name: string, o: Record<string, unknown> = {}) => (
 beforeEach(() => {
   vi.clearAllMocks()
   m.getScoreboard.mockResolvedValue(board)
-  m.getConversationHistory.mockResolvedValue([0, 1, 0, 2, 1, 0, 3, 4])
+  m.getConversationHistory.mockResolvedValue({ history: [0, 1, 0, 2, 1, 0, 3, 4], prev_to_date: 2 })
   m.loadAllRows.mockResolvedValue({
     failed: [],
     rows: [
@@ -72,7 +72,7 @@ describe('loadToday (the Today queue)', () => {
   it('queues untouched signals, replies waiting over 5 minutes, check-ins due and tasks due', async () => {
     const t = await loadToday(now)
     expect(t.today).toBe('2026-11-26')
-    expect(t.scoreboard).toEqual({ ...board, history: [0, 1, 0, 2, 1, 0, 3, 4] })
+    expect(t.scoreboard).toEqual({ ...board, history: [0, 1, 0, 2, 1, 0, 3, 4], prev_to_date: 2 })
     // Only accounts still new with no touch ticked; a touched or working one is not in the queue,
     // and a Reddit-only account is research, not a lead: not listed and not counted.
     expect(t.queue.signals.total).toBe(1)

@@ -259,7 +259,7 @@ function AddTask({ today, onAdded }: { today: string; onAdded: () => void }) {
           maxLength={200}
           placeholder="Add a task for today"
           aria-label="Add a task for today"
-          className="h-8 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[14px] text-fg outline-none placeholder:text-fg-24 focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-8 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[14px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button size="sm" variant="secondary" className="rounded-lg" type="submit" disabled={busy || !title.trim()}>
           <Plus /> Add

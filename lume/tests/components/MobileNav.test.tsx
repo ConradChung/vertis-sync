@@ -17,6 +17,16 @@ describe('MobileNav (phones)', () => {
     expect(links).toEqual(['Today', 'Signals', 'Pipeline', 'Replies', 'Agent'])
     expect(within(bar).getByRole('link', { name: 'Agent' }).getAttribute('aria-current')).toBe('page')
     expect(within(bar).getByRole('button', { name: 'More' })).toBeTruthy()
+    // Flat bar sitting at the very bottom (the safe area is its own padding), not floating above it.
+    expect(bar.className).toContain('bottom-0')
+    expect(bar.className).not.toContain('rounded')
+  })
+
+  it('shows the waiting count on the Replies tab only when something is waiting', () => {
+    const { rerender } = render(<MobileNav pathname="/today" warm={vi.fn()} pending={0} />)
+    expect(document.querySelector('[data-nav-badge]')).toBeNull()
+    rerender(<MobileNav pathname="/today" warm={vi.fn()} pending={4} />)
+    expect(within(screen.getByRole('link', { name: /Replies/ })).getByText('4')).toBeTruthy()
   })
 
   it('opens More with every other tab, and labels the button with a secondary page when on one', () => {

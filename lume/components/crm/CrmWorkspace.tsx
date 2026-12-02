@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Columns3, Rows3, Search, Users } from 'lucide-react'
+import { Columns3, Rows3, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Kbd } from '@/components/ui/kbd'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { SimpleSelect } from '@/components/ui/simple-select'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -32,8 +31,9 @@ type View = 'board' | 'table'
 const PRESSED = 'aria-pressed:bg-surface-2 aria-pressed:text-foreground aria-pressed:hover:bg-surface-2'
 
 /**
- * The CRM console: breadcrumb + [Board|Table] + ⌘K (+ a campaign switcher on
- * the top-level page), a resizable left rail of stat tiles, the working area,
+ * The CRM console: a one-row head (the page title, or a breadcrumb on a
+ * campaign's tab, then the campaign switcher on the top-level page and the
+ * [Board|Table] toggle), a resizable left rail of stat tiles, the working area,
  * and the follow-ups-due table underneath. Used by the campaign CRM tab
  * (`campaignId` fixed) and by /crm (`switcher`, with an "All campaigns" board
  * that badges each card with its campaign).
@@ -43,7 +43,8 @@ export function CrmWorkspace({
   campaignLabel,
   switcher,
   onCampaignChange,
-  crumbs,
+  crumbs = [],
+  title,
   initialDealId,
 }: {
   /** Open this deal's sheet on mount / when it changes (⌘K lead jump). */
@@ -52,7 +53,9 @@ export function CrmWorkspace({
   campaignLabel?: string
   switcher?: boolean
   onCampaignChange?: (id: string) => void
-  crumbs: { label: string; href?: string }[]
+  crumbs?: { label: string; href?: string }[]
+  /** The page title; replaces the breadcrumb (the top-level page, whose header already names the section). */
+  title?: string
 }) {
   const board = useCrmBoard(campaignId)
   const [view, setView] = useState<View>('board')
@@ -101,6 +104,9 @@ export function CrmWorkspace({
 
   const header = (
     <div className="flex flex-wrap items-center gap-3">
+      {title ? (
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-foreground">{title}</h1>
+      ) : (
       <Breadcrumb>
         <BreadcrumbList>
           {crumbs.map((c, i) => (
@@ -113,6 +119,7 @@ export function CrmWorkspace({
           ))}
         </BreadcrumbList>
       </Breadcrumb>
+      )}
       {switcher && (
         <SimpleSelect
           aria-label="Campaign"
@@ -141,9 +148,6 @@ export function CrmWorkspace({
             <Rows3 /> Table
           </ToggleGroupItem>
         </ToggleGroup>
-        <Button size="sm" variant="outline" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))} aria-label="Open command palette">
-          <Search /> <Kbd>⌘K</Kbd>
-        </Button>
       </div>
     </div>
   )

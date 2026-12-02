@@ -92,3 +92,25 @@ describe('conversation history (the Today chart)', () => {
     expect(conversationHistory(changes, weeks)).toEqual([0, 0, 0, 0, 0, 0, 1, 1])
   })
 })
+
+describe('conversationsSamePointLastWeek (the fair comparison for the delta chip)', () => {
+  it('counts last week only up to the same moment of the week as now', async () => {
+    const { conversationsSamePointLastWeek } = await import('@/lib/scoreboard/count')
+    // Thursday 26 Nov 2026 12:00 in the owner's zone is ~3.5 days into the week; the week before began Monday 16 Nov.
+    const now = new Date('2026-11-26T20:00:00Z')
+    const changes = [
+      { deal_id: 'a', to: 'Conversation', occurred_at: '2026-11-17T15:00:00Z' }, // Tuesday last week: before the same point
+      { deal_id: 'b', to: 'Conversation', occurred_at: '2026-11-19T10:00:00Z' }, // Thursday morning: before
+      { deal_id: 'c', to: 'Conversation', occurred_at: '2026-11-21T15:00:00Z' }, // Saturday last week: after the same point
+      { deal_id: 'd', to: 'Paid', occurred_at: '2026-11-17T15:00:00Z' },
+      { deal_id: 'e', to: 'Conversation', occurred_at: '2026-11-24T15:00:00Z' }, // this week
+    ]
+    expect(conversationsSamePointLastWeek(changes, now)).toBe(2)
+  })
+
+  it('is zero early in the week when nothing had happened yet by this point last week', async () => {
+    const { conversationsSamePointLastWeek } = await import('@/lib/scoreboard/count')
+    const monday = new Date('2026-11-23T14:00:00Z')
+    expect(conversationsSamePointLastWeek([{ deal_id: 'x', to: 'Conversation', occurred_at: '2026-11-20T15:00:00Z' }], monday)).toBe(0)
+  })
+})

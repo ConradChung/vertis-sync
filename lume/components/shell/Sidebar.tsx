@@ -133,7 +133,7 @@ export function Sidebar({ pathname, warm, pending, collapsed, onToggle }: { path
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="grid size-8 shrink-0 place-items-center rounded-lg border border-border text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+          className="sb-toggle grid size-8 shrink-0 place-items-center rounded-lg border border-border text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
         >
           <IconSwap
             className="sb-swap size-4"

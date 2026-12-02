@@ -98,9 +98,11 @@ function Row({ row, onDone }: { row: HiringRow; onDone: () => void }) {
 
   return (
     <li className="flex flex-col gap-2 rounded-xl px-3 py-2.5 hover:bg-white/[0.04]">
-      <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 lg:grid-cols-[4.5rem_8rem_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.6fr)_auto]">
-        <span className="font-mono text-[12px] text-fg-46 tabular-nums">{day(row.posted_at ?? row.created_at)}</span>
-        <TierBadge row={row} />
+      <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 lg:grid-cols-[9.5rem_minmax(0,1fr)_minmax(14rem,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto]">
+        <span className="flex items-start gap-2">
+          <span className="w-12 shrink-0 text-[12px] text-fg-46 tabular-nums">{day(row.posted_at ?? row.created_at)}</span>
+          <TierBadge row={row} />
+        </span>
         <span className="min-w-0">
           <Ext href={row.source_url} title="Open the source">
             <span className="truncate text-[13.5px] text-fg">{row.role_title ?? row.headline ?? 'Signal'}</span>
@@ -183,7 +185,7 @@ function Row({ row, onDone }: { row: HiringRow; onDone: () => void }) {
         </span>
       </div>
       {open && hasDraft && (
-        <div className="flex flex-col gap-2 rounded-xl bg-white/[0.03] p-3 lg:ml-[13.5rem]">
+        <div className="flex flex-col gap-2 rounded-xl bg-white/[0.03] p-3 lg:ml-[10.5rem]">
           <p className="text-[12px] text-fg-46">
             Subject: <span className="text-fg">{row.draft_subject}</span>
           </p>
@@ -219,7 +221,7 @@ export function HiringSheet() {
   const { data, error, mutate } = useSWR<Payload>(`/api/signals/hiring?${qs}`, fetchJson, { refreshInterval: 60_000 })
 
   return (
-    <section aria-label="Hiring Ops Signal" className="flex flex-col gap-4 rounded-2xl bg-(--glass-fill) p-4 sm:p-5">
+    <section aria-label="Hiring Ops Signal" className="glass flex flex-col gap-3 rounded-2xl p-4 sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <div className="flex flex-wrap items-center gap-2" aria-label="Lanes">
           {(['hiring', 'new_manager', 'expansion'] as const).map((l) => {
@@ -248,7 +250,7 @@ export function HiringSheet() {
         <Button size="sm" variant={skipped ? 'secondary' : 'ghost'} aria-pressed={skipped} onClick={() => setSkipped((s) => !s)} title="Rows the pipeline filtered out, with the reason">
           {skipped ? 'Showing filtered out' : 'Show filtered out'}
         </Button>
-        {data && <span className="ml-auto text-[12px] text-fg-46">{data.total.toLocaleString('en-US')} rows</span>}
+        {data && <span className="ml-auto text-[12px] text-fg-46">{data.total.toLocaleString('en-US')} {data.total === 1 ? 'row' : 'rows'}</span>}
       </div>
 
       {error && !data && <p className="text-[12px] text-fg-46">Couldn&apos;t load the sheet.</p>}
