@@ -7,6 +7,8 @@ import { moveDeal } from '@/lib/crm/move'
 import { getActivities, getAwaitingCloses, getDeal, getLeadRow, getStages, updateDeal, type DealPatch } from '@/lib/crm/service'
 import type { CrmDealDetail, CrmPatchResult } from '@/lib/crm/types'
 import { dbErrorResponse } from '@/lib/http/errors'
+import { followupView } from '@/lib/replydesk/followups'
+import { getReplyDeskConfig, liveStore } from '@/lib/replydesk/store'
 import { parseJsonBody, uuidParam } from '@/lib/http/json'
 
 /**
@@ -39,6 +41,16 @@ const Patch = z
   })
   .strict()
 
+/** The lead's follow-up schedule, read-only. An extra on the sheet: if it cannot be read the deal still loads. */
+async function followups(dealId: string) {
+  try {
+    const [thread, cfg] = await Promise.all([liveStore.getThread(dealId), getReplyDeskConfig()])
+    return followupView(thread, cfg)
+  } catch {
+    return null
+  }
+}
+
 export async function GET(req: Request, ctx: Ctx) {
   const auth = await requireOwner(req)
   if (!auth.ok) return auth.response
@@ -61,6 +73,7 @@ export async function GET(req: Request, ctx: Ctx) {
       lead,
       campaign_name: names.get(deal.campaign_id) ?? null,
       awaiting_close: awaiting[id] ?? null,
+      followups: await followups(id),
     }
     return NextResponse.json(body)
   } catch (err) {

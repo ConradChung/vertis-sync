@@ -1,4 +1,5 @@
 import type { Json } from '@/lib/db/types'
+import type { FollowupView } from '@/lib/replydesk/followups'
 
 /** CRM rows and route shapes (client-safe). SQL: supabase/migrations/20261026035*_lume_crm_*.sql */
 
@@ -86,6 +87,8 @@ export interface CrmDealDetail {
   lead: Record<string, Json> | null
   campaign_name: string | null
   awaiting_close: string | null
+  /** The lead's follow-up schedule (reply desk), read-only; null when it has none or could not be read. */
+  followups?: FollowupView | null
 }
 
 /** `PATCH /api/crm/deals/[id]` answer. */

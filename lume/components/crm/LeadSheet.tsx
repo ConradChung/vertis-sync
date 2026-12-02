@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { CloseDialog } from '@/components/crm/CloseDialog'
+import { PilotTimeline, FollowupSchedule } from '@/components/crm/DealTimelines'
 import { PilotPanel } from '@/components/crm/PilotLine'
 import { LeadAvatar, RelTime, SourceBadge } from '@/components/crm/parts'
 import { useCrmDeal } from '@/hooks/useCrm'
@@ -139,6 +140,8 @@ function LeadSheetBody({ dealId, onChanged }: { dealId: string; onChanged: () =>
           </p>
         )}
         <PilotPanel deal={d} busy={busy} onSave={(b, ok) => save(b, ok)} />
+        <PilotTimeline deal={d} />
+        <FollowupSchedule followups={data.followups} />
       </SheetHeader>
 
       <Tabs defaultValue="timeline" className="flex-1 px-5 pt-4">
