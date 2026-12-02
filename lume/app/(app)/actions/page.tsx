@@ -40,7 +40,7 @@ export default async function ApprovalsPage() {
             {decided.map((r) => {
               const cap = capOf(r.kind, r.payload)
               return (
-                <li key={r.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2 text-[12.5px]">
+                <li key={r.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2 text-[12px]">
                   <Link href={`/actions/${r.id}`} className="min-w-0 flex-1 truncate text-fg hover:underline">
                     {typeof r.payload?.summary === 'string' ? r.payload.summary : kindLabel(r.kind)}
                   </Link>

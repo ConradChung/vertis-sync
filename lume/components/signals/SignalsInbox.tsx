@@ -181,7 +181,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
   const everything = counts ? counts.new + counts.working + counts.replied + counts.dropped : null
 
   return (
-    <Surface className="gap-3">
+    <Surface className="gap-3 border-0 bg-transparent p-0">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Status" className="flex items-center gap-1 overflow-x-auto text-[13px] whitespace-nowrap [scrollbar-width:none] max-sm:-mx-1 max-sm:w-full">
           {(['all', ...SIGNAL_STATUSES] as const).map((s) => (
@@ -190,7 +190,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
               type="button"
               aria-pressed={status === s}
               onClick={() => setStatus(s)}
-              className={cn('h-8 rounded-lg px-2.5 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', status === s ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
+              className={cn('h-7 rounded-full px-2.5 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', status === s ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
             >
               {s === 'all' ? 'All' : STATUS_LABEL[s]}
               {counts && <span className="ml-1.5 text-[12px] text-fg-46 tabular-nums">{s === 'all' ? everything : counts[s]}</span>}
@@ -204,7 +204,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
             aria-pressed={min500}
             title="Only accounts with 500 or more doors"
             onClick={() => setMin500((v) => !v)}
-            className={cn('h-8 rounded-lg px-2.5 text-[13px] tabular-nums outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', min500 ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
+            className={cn('h-7 rounded-full px-2.5 text-[13px] tabular-nums outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', min500 ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
           >
             {MIN_DOORS_FILTER}+ doors
           </button>
@@ -243,7 +243,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
 
       {rows.length > 0 && (
         <div className="flex flex-col">
-          <div data-heads className={cn('hidden gap-x-5 border-b border-border pb-2.5 text-[13px] text-fg-46 xl:grid', GRID[view])}>
+          <div data-heads className={cn('hidden h-8 items-center gap-x-4 border-b border-border text-[12px] text-fg-46 xl:grid', GRID[view])}>
             {[...HEADS[view], 'Touches', 'Status', 'Pipeline'].map((h) =>
               h === 'Doors' ? (
                 <button
@@ -496,7 +496,7 @@ function DoorsCell({ r }: { r: SignalRow }) {
   return (
     <div data-doors className="flex min-w-0 items-center justify-end gap-1.5 text-right">
       {r.doors ? (
-        <span title={doorsTitle(r.doors)} className="text-[14px] font-medium text-fg tabular-nums">
+        <span title={doorsTitle(r.doors)} className="text-[13px] font-medium text-fg tabular-nums">
           {formatDoors(r.doors.count)}
         </span>
       ) : editable ? (
@@ -542,7 +542,7 @@ function CompanyCell({ r }: { r: SignalRow }) {
   const who = contact ? [contact.name, contact.title].filter(Boolean).join(', ') : ''
   return (
     <div className="min-w-0" title={[who, r.phone].filter(Boolean).join(' · ') || undefined}>
-      <p className="flex min-w-0 items-baseline gap-2 text-[14px]">
+      <p className="flex min-w-0 items-baseline gap-2 text-[13px]">
         <span className="min-w-0 shrink-[0.3] truncate font-medium text-fg">{r.name}</span>
         {r.domain && (
           <a href={'https://' + r.domain} target="_blank" rel="noreferrer" className="inline-flex min-w-0 shrink-[3] items-center gap-1 truncate text-[13px] text-fg-46 hover:text-fg max-sm:hidden">
@@ -574,7 +574,7 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
     return (
       <>
         <div className="min-w-0">
-          <p className="truncate text-[14px] text-fg">
+          <p className="truncate text-[13px] text-fg">
             <Ext href={l?.linkedin} className="font-medium">{l?.person ?? r.contacts[0]?.name ?? r.name}</Ext>
             <span className="ml-2 text-[13px] text-fg-46">{[l?.person_title, r.name !== l?.person ? r.name : null].filter(Boolean).join(' · ')}</span>
           </p>
@@ -596,7 +596,7 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
     const author = d?.author?.replace(/^u\//, '')
     return (
       <>
-        <p className="truncate text-[14px] font-medium text-fg">
+        <p className="truncate text-[13px] font-medium text-fg">
           <Ext href={author ? 'https://www.reddit.com/user/' + encodeURIComponent(author) : null}>{author ? 'u/' + author : r.name}</Ext>
         </p>
         <p className="truncate text-[13px] text-fg-70">{d?.subreddit ? <Ext href={'https://www.reddit.com/r/' + encodeURIComponent(d.subreddit)}>r/{d.subreddit}</Ext> : <Muted>—</Muted>}</p>

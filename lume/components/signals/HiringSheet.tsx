@@ -105,7 +105,7 @@ function Row({ row, onDone }: { row: HiringRow; onDone: () => void }) {
         </span>
         <span className="min-w-0">
           <Ext href={row.source_url} title="Open the source">
-            <span className="truncate text-[13.5px] text-fg">{row.role_title ?? row.headline ?? 'Signal'}</span>
+            <span className="truncate text-[13px] text-fg">{row.role_title ?? row.headline ?? 'Signal'}</span>
             <ExternalLink className="size-3 shrink-0 text-fg-46" />
           </Ext>
           {row.signal === 'expansion' && row.headline && <span className="line-clamp-2 text-[11.5px] text-fg-46">{row.headline}</span>}
@@ -255,7 +255,7 @@ export function HiringSheet() {
 
       {error && !data && <p className="text-[12px] text-fg-46">Couldn&apos;t load the sheet.</p>}
       {!data && !error && <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" aria-label="Loading" />}
-      {data && data.rows.length === 0 && <p className="py-6 text-center text-[12.5px] text-fg-46">{skipped ? 'Nothing filtered out.' : 'No signals here yet. New ones land after each run.'}</p>}
+      {data && data.rows.length === 0 && <p className="py-6 text-center text-[12px] text-fg-46">{skipped ? 'Nothing filtered out.' : 'No signals here yet. New ones land after each run.'}</p>}
       {data && data.rows.length > 0 && (
         <ul className="-mx-3 flex flex-col">
           {data.rows.map((r) => (

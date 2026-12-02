@@ -179,7 +179,7 @@ export function ProjectView({ id }: { id: string }) {
       <div className="glass mx-auto flex max-w-xl flex-col items-center rounded-panel p-10 text-center" role="status">
         <FolderOpen className="size-6 text-fg-46" />
         <h1 className="mt-3 text-[18px] font-semibold text-fg">This project isn&apos;t here</h1>
-        <p className="mt-1 text-[14px] text-fg-46">It was deleted, or the link is wrong.</p>
+        <p className="mt-1 text-[13px] text-fg-46">It was deleted, or the link is wrong.</p>
         <Link href="/agent" className={cn(buttonVariants(), 'mt-5')}>
           Back to Agent
         </Link>
@@ -237,7 +237,7 @@ export function ProjectView({ id }: { id: string }) {
         <div className="flex min-w-0 flex-col gap-5">
           <section className="glass rounded-panel p-4 sm:p-5" aria-labelledby="pi-title">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 id="pi-title" className="text-[14px] font-semibold text-fg">
+              <h2 id="pi-title" className="text-[13px] font-semibold text-fg">
                 Instructions
               </h2>
               <span className={cn('text-[12px]', save === 'error' ? 'text-red' : 'text-fg-46')} role="status" aria-live="polite">
@@ -254,13 +254,13 @@ export function ProjectView({ id }: { id: string }) {
                 void persist(instructions)
               }}
               placeholder="e.g. Roofers in Austin. Never order more than 2k leads. Tone: casual."
-              className="min-h-40 text-[14px] leading-6"
+              className="min-h-40 text-[13px] leading-6"
             />
             <p className="mt-2 text-[12px] text-fg-46">Lume follows these in every chat in this project.</p>
           </section>
 
           <section className="glass rounded-panel p-4 sm:p-5" aria-labelledby="pv-title">
-            <h2 id="pv-title" className="mb-2 text-[14px] font-semibold text-fg">
+            <h2 id="pv-title" className="mb-2 text-[13px] font-semibold text-fg">
               Linked vertical
             </h2>
             <SimpleSelect aria-label="Linked vertical" value={project.vertical_id ?? ''} onValueChange={(v) => void linkVertical(v)} options={verticalOptions} />
@@ -270,7 +270,7 @@ export function ProjectView({ id }: { id: string }) {
           </section>
 
           <section className="glass rounded-panel p-4 sm:p-5" aria-labelledby="pc-title">
-            <h2 id="pc-title" className="mb-2 text-[14px] font-semibold text-fg">
+            <h2 id="pc-title" className="mb-2 text-[13px] font-semibold text-fg">
               Chats
             </h2>
             {conversations.length === 0 ? (
@@ -295,7 +295,7 @@ export function ProjectView({ id }: { id: string }) {
 
         <section className="glass flex min-w-0 flex-col gap-4 rounded-panel p-4 sm:p-5" aria-labelledby="pk-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="pk-title" className="text-[14px] font-semibold text-fg">
+            <h2 id="pk-title" className="text-[13px] font-semibold text-fg">
               Files and notes
             </h2>
             <span className="text-[12px] text-fg-46 tabular-nums">

@@ -117,7 +117,7 @@ export function TagChip({ table, id, verticalId, name, onChanged, revalidate, di
                 type="button"
                 onClick={() => void pick(o.id)}
                 className={cn(
-                  'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-white/8',
+                  'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-white/8',
                   o.id ? 'text-fg' : 'text-fg-46'
                 )}
               >
@@ -132,7 +132,7 @@ export function TagChip({ table, id, verticalId, name, onChanged, revalidate, di
             <button
               type="button"
               onClick={() => setDraft('')}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-fg-70 hover:bg-white/8 hover:text-fg"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] text-fg-70 hover:bg-white/8 hover:text-fg"
             >
               <Plus className="size-3.5" aria-hidden /> New tag
             </button>
@@ -152,7 +152,7 @@ export function TagChip({ table, id, verticalId, name, onChanged, revalidate, di
                 onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setDraft(null))}
                 placeholder="Tag name, e.g. Recruiting"
                 aria-label="New tag name"
-                className="h-8 min-w-0 flex-1 rounded-lg bg-white/8 px-2.5 text-[12.5px] text-fg outline-none placeholder:text-fg-46"
+                className="h-8 min-w-0 flex-1 rounded-lg bg-white/8 px-2.5 text-[12px] text-fg outline-none placeholder:text-fg-46"
               />
               <button type="submit" disabled={!draft.trim() || busy} className="h-8 rounded-lg bg-primary px-2.5 text-[12px] font-medium text-primary-foreground disabled:opacity-50">
                 Add

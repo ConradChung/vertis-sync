@@ -12,7 +12,7 @@ import { tabOf } from '@/components/signals/SignalsNav'
 import { cn } from '@/lib/utils'
 
 const ROW =
-  'sb-item group/row relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-[15px] font-medium text-fg-70 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring'
+  'sb-item group/row relative flex h-7 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-fg-70 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring'
 const ROW_ACTIVE = 'bg-surface-2 text-fg hover:bg-surface-2 light:bg-surface-3 light:hover:bg-surface-3'
 
 /**
@@ -45,7 +45,7 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
         onFocus={() => warm(t.href)}
         className={cn(ROW, active && ROW_ACTIVE, opts.railActive && 'sb-parent-active')}
       >
-        <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+        <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
         <span className="sb-label flex-1 truncate">{t.label}</span>
         {t.step && (
           <span data-step aria-hidden className="sb-label text-[12px] font-normal text-fg-24 tabular-nums">
@@ -58,9 +58,9 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
   }
 
   return (
-    <nav aria-label="Main" className="flex flex-col gap-4">
+    <nav aria-label="Main" className="flex flex-col gap-3.5">
       {SIDEBAR.map((g) => (
-        <section key={g.id} aria-label={g.title ?? 'Main'} className="flex flex-col gap-0.5">
+        <section key={g.id} aria-label={g.title ?? 'Main'} className="flex flex-col gap-px">
           {g.title &&
             (g.collapsible ? (
               <button
@@ -68,20 +68,20 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
                 aria-expanded={volume}
                 aria-controls={`sb-${g.id}`}
                 onClick={() => setVolume((v) => !v)}
-                className="sb-label flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-fg-46 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+                className="sb-label flex h-6 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium text-fg-46 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {g.title}
                 <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', !volume && '-rotate-90')} strokeWidth={1.75} />
               </button>
             ) : (
-              <p className="sb-label flex h-7 items-center px-2.5 text-[13px] font-medium text-fg-46">{g.title}</p>
+              <p className="sb-label flex h-6 items-center px-2 text-[12px] font-medium text-fg-46">{g.title}</p>
             ))}
-          <div id={`sb-${g.id}`} className={cn('flex flex-col gap-0.5', g.collapsible && !volume && 'sb-collapsed-group hidden')}>
+          <div id={`sb-${g.id}`} className={cn('flex flex-col gap-px', g.collapsible && !volume && 'sb-collapsed-group hidden')}>
             {g.tabs.map((t) =>
               t.href === '/signals' ? (
-                <div key={t.href} className="flex flex-col gap-0.5">
+                <div key={t.href} className="flex flex-col gap-px">
                   {link(t, { current: false, railActive: signalSub !== null })}
-                  <ul aria-label="Signals sources" className="sb-sub relative ml-[19px] flex flex-col gap-0.5 border-l border-border pl-3">
+                  <ul aria-label="Signals sources" className="sb-sub relative ml-[15px] flex flex-col gap-px border-l border-border pl-3">
                     {SIGNAL_SUBS.map((s) => {
                       const active = signalSub === s.id
                       return (
@@ -91,7 +91,7 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
                             aria-current={active ? 'page' : undefined}
                             onClick={onNavigate}
                             onPointerEnter={() => warm(s.href)}
-                            className={cn('flex h-9 items-center rounded-lg px-2.5 text-[15px] text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', active && ROW_ACTIVE, active && 'font-medium')}
+                            className={cn('flex h-7 items-center rounded-lg px-2 text-[13px] font-medium text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', active && ROW_ACTIVE, active && 'font-medium')}
                           >
                             {s.label}
                           </Link>
@@ -124,8 +124,8 @@ export function Brand({ className }: { className?: string }) {
 /** The fixed left sidebar (sm and up): 264px, or a 64px icon rail when collapsed. */
 export function Sidebar({ pathname, warm, pending, collapsed, onToggle }: { pathname: string; warm: (href: string) => void; pending: number; collapsed: boolean; onToggle: () => void }) {
   return (
-    <aside aria-label="Sidebar" data-collapsed={collapsed ? '1' : '0'} className="sb-desktop fixed inset-y-0 left-0 z-30 flex h-dvh w-(--sidebar-w) flex-col border-r border-border bg-sidebar max-sm:hidden">
-      <div className="sb-head flex h-14 shrink-0 items-center justify-between gap-2 px-4">
+    <aside aria-label="Sidebar" data-collapsed={collapsed ? '1' : '0'} className="sb-desktop fixed inset-y-0 left-0 z-30 flex h-dvh w-(--sidebar-w) flex-col bg-sidebar max-sm:hidden">
+      <div className="sb-head flex h-11 shrink-0 items-center justify-between gap-2 px-3">
         <Brand />
         <button
           type="button"

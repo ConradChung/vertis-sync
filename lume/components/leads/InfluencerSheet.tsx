@@ -124,7 +124,7 @@ export function InfluencerSheet({ batchId, name }: { batchId: string; name: stri
     <GlassCard className="min-w-0 gap-0 py-0" aria-label="Influencer candidates">
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[15px] font-medium text-fg">{name}</h2>
+          <h2 className="truncate text-[13px] font-medium text-fg">{name}</h2>
           <p className="text-[11.5px] text-fg-46">
             Influencer candidates · {d.batch.status} · {usd(d.batch.spent_usd)} spent{d.batch.max_lookup_usd != null ? ` of ${usd(d.batch.max_lookup_usd)} cap` : ''} ·{' '}
             {Object.entries(d.counts)

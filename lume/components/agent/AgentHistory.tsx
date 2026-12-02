@@ -325,7 +325,7 @@ export function AgentHistory({
   return (
     <nav aria-label="Chat history" className={cn('flex min-h-0 flex-col', className)}>
       <div className="flex gap-1.5">
-        <Button variant="ghost" className="h-10 min-w-0 flex-1 justify-start gap-2.5 rounded-xl bg-(--glass-fill) px-3 text-[13.5px] font-medium hover:bg-white/10" onClick={onNew} disabled={busy}>
+        <Button variant="ghost" className="h-10 min-w-0 flex-1 justify-start gap-2.5 rounded-xl bg-(--glass-fill) px-3 text-[13px] font-medium hover:bg-white/10" onClick={onNew} disabled={busy}>
           <SquarePen className="size-4" /> New chat
         </Button>
         <Button variant="ghost" size="icon" className="size-10 shrink-0 rounded-xl text-fg-70 hover:bg-white/10" onClick={() => setCreating(true)} aria-label="New project" title="New project">
@@ -577,7 +577,7 @@ function ProjectRow({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        'group relative flex h-9 items-center rounded-xl text-[13.5px] text-fg-70 transition-colors hover:bg-white/[0.06] hover:text-fg',
+        'group relative flex h-9 items-center rounded-xl text-[13px] text-fg-70 transition-colors hover:bg-white/[0.06] hover:text-fg',
         over === 'into' && 'bg-primary/10 text-fg ring-1 ring-primary'
       )}
     >
@@ -701,7 +701,7 @@ function HistoryItem({
         e.dataTransfer.effectAllowed = 'move'
       }}
       className={cn(
-        'group relative flex h-9 items-center rounded-xl text-[13.5px] text-fg-70 transition-colors hover:bg-white/[0.06] hover:text-fg',
+        'group relative flex h-9 items-center rounded-xl text-[13px] text-fg-70 transition-colors hover:bg-white/[0.06] hover:text-fg',
         active && 'bg-white/[0.08] font-medium text-fg'
       )}
     >

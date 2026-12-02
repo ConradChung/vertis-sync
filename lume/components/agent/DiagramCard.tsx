@@ -95,7 +95,7 @@ export function DiagramCard({ diagram }: { diagram: Diagram }) {
 export function DiagramChip({ diagram, active, onView }: { diagram: Diagram | null; active?: boolean; onView: () => void }) {
   if (!diagram)
     return (
-      <p className="diagram-pop flex w-fit items-center gap-2 rounded-full border border-dashed border-line px-3 py-1.5 text-[12.5px] text-fg-46" role="status">
+      <p className="diagram-pop flex w-fit items-center gap-2 rounded-full border border-dashed border-line px-3 py-1.5 text-[12px] text-fg-46" role="status">
         <Loader2 className="size-3.5 animate-spin text-positive" /> Drawing pipeline…
       </p>
     )
@@ -106,7 +106,7 @@ export function DiagramChip({ diagram, active, onView }: { diagram: Diagram | nu
       aria-pressed={!!active}
       aria-label={`Pipeline · ${diagram.title || 'Untitled'} · ${diagram.nodes.length} steps — ${active ? 'showing in panel' : 'view'}`}
       className={cn(
-        'diagram-pop group flex w-fit max-w-full items-center gap-2 rounded-full border border-line bg-muted/50 py-1.5 pr-2 pl-1.5 text-left text-[12.5px] transition-colors hover:border-primary/50 hover:bg-muted',
+        'diagram-pop group flex w-fit max-w-full items-center gap-2 rounded-full border border-line bg-muted/50 py-1.5 pr-2 pl-1.5 text-left text-[12px] transition-colors hover:border-primary/50 hover:bg-muted',
         active && 'border-primary/60 bg-lime/10'
       )}
     >

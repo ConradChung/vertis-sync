@@ -86,7 +86,7 @@ export function ActionPlan({ action }: { action: ActionView }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="eyebrow">{action.kind.replaceAll('_', ' ')}</div>
-          <p className="mt-2 text-[15px] leading-snug font-medium text-fg">{action.summary}</p>
+          <p className="mt-2 text-[13px] leading-snug font-medium text-fg">{action.summary}</p>
         </div>
         <span
           className={cn(

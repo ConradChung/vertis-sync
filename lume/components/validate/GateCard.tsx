@@ -173,7 +173,7 @@ export function GateCard({ gate, focused, busy, countOpen, onAction, onCountOpen
           </time>
           <TagChip table={gate.target_table} id={gate.target_id} verticalId={gate.vertical_id} name={gate.vertical_name} revalidate={['/api/gates']} disabled={busy} />
         </p>
-        <h3 id={titleId} className="mt-1 truncate text-[13.5px] font-semibold text-fg">
+        <h3 id={titleId} className="mt-1 truncate text-[13px] font-semibold text-fg">
           {gate.title ?? gate.kind}
         </h3>
         {gate.subtitle && <p className="mt-0.5 text-[12px] leading-snug text-fg-70">{gate.subtitle}</p>}

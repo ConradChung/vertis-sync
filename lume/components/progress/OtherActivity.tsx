@@ -71,7 +71,7 @@ export function ProgressCard({ item, now }: { item: ProgressItem; now: number })
               <TagChip table={item.tag_table ?? null} id={item.key.slice(item.key.indexOf(':') + 1)} verticalId={item.vertical_id} name={item.vertical_name} revalidate={[PROGRESS_KEY]} />
             )}
           </p>
-          <p className="truncate text-[13.5px] font-medium text-fg" title={item.title}>
+          <p className="truncate text-[13px] font-medium text-fg" title={item.title}>
             {item.title}
           </p>
         </div>
@@ -112,7 +112,7 @@ export function OtherActivity({ data }: { data: ProgressPayload | undefined }) {
   return (
     <section aria-label="Other activity" className="flex flex-col">
       <details className="group" open={running.length > 0 && running.length <= 2 ? true : undefined}>
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12.5px] font-medium text-fg-70 select-none hover:text-fg [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] font-medium text-fg-70 select-none hover:text-fg [&::-webkit-details-marker]:hidden">
           <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden />
           Other activity
           <span className="font-mono text-[11px] font-normal text-fg-46 tabular-nums">

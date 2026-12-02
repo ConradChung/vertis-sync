@@ -97,7 +97,7 @@ export function AgentSidePanel({
       disabled={!count}
       onClick={() => onTab(t)}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] text-fg-46 transition-colors disabled:opacity-40 max-sm:h-9 max-sm:px-3.5 max-sm:text-[13.5px]',
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] text-fg-46 transition-colors disabled:opacity-40 max-sm:h-9 max-sm:px-3.5 max-sm:text-[13px]',
         showTab === t ? 'bg-surface-3 text-fg' : 'hover:text-fg'
       )}
     >

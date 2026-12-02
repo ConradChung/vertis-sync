@@ -99,7 +99,7 @@ export function SkillMenu({
         className={
           compact
             ? 'grid size-9 shrink-0 place-items-center rounded-full text-fg-46 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:text-fg'
-            : 'inline-flex h-8 items-center gap-1.5 rounded-full border border-(--glass-border) bg-(--glass-fill) px-3 text-[12.5px] text-fg-70 transition-colors outline-none hover:border-primary/50 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:border-primary/60 data-popup-open:text-fg'
+            : 'inline-flex h-8 items-center gap-1.5 rounded-full border border-(--glass-border) bg-(--glass-fill) px-3 text-[12px] text-fg-70 transition-colors outline-none hover:border-primary/50 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:border-primary/60 data-popup-open:text-fg'
         }
       >
         {compact ? (
@@ -116,9 +116,9 @@ export function SkillMenu({
         <DropdownMenuGroup>
           <DropdownMenuLabel>Saved skills</DropdownMenuLabel>
           {list.items === null ? (
-            <p className="px-2 py-2 text-[12.5px] text-fg-46">Loading…</p>
+            <p className="px-2 py-2 text-[12px] text-fg-46">Loading…</p>
           ) : items.length === 0 ? (
-            <p className="px-2 py-2 text-[12.5px] leading-5 text-fg-46">
+            <p className="px-2 py-2 text-[12px] leading-5 text-fg-46">
               {list.error ?? 'No skills yet. After the agent builds a pipeline, save it here to run it again.'}
             </p>
           ) : (
@@ -174,12 +174,12 @@ export function SkillCard({
         <BookMarked className="mt-0.5 size-4 shrink-0 text-positive" />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <h3 className="truncate text-[14px] font-semibold text-fg">{skill.name}</h3>
+            <h3 className="truncate text-[13px] font-semibold text-fg">{skill.name}</h3>
             <span className="shrink-0 font-mono text-[11px] text-fg-46">
               {stepCount(skill)} · {lastRunLabel(skill.last_run_at)}
             </span>
           </div>
-          {skill.description && <p className="mt-0.5 text-[12.5px] leading-5 text-fg-46">{skill.description}</p>}
+          {skill.description && <p className="mt-0.5 text-[12px] leading-5 text-fg-46">{skill.description}</p>}
           <ol className="mt-2 flex flex-wrap gap-1.5" aria-label="Steps">
             {skill.steps.map((st, i) => (
               <li key={i} className="rounded-full border border-line bg-white/4 px-2.5 py-0.5 text-[11.5px] text-fg-70">
@@ -284,8 +284,8 @@ export function ManageSkills({ open, onOpenChange, list }: { open: boolean; onOp
                   ) : (
                     <div className="flex items-start gap-3">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-[14px] font-semibold text-fg">{s.name}</h3>
-                        <p className="mt-0.5 text-[12.5px] leading-5 text-fg-46">{s.description || 'No description.'}</p>
+                        <h3 className="text-[13px] font-semibold text-fg">{s.name}</h3>
+                        <p className="mt-0.5 text-[12px] leading-5 text-fg-46">{s.description || 'No description.'}</p>
                       </div>
                       {s.builtin ? (
                         <span className="rounded-control border border-line px-2 py-0.5 font-mono text-[11px] text-fg-46">Built-in</span>
@@ -301,7 +301,7 @@ export function ManageSkills({ open, onOpenChange, list }: { open: boolean; onOp
                       )}
                     </div>
                   )}
-                  <ol className="mt-3 flex flex-col gap-1 text-[12.5px] text-fg-70" aria-label={`${s.name} steps`}>
+                  <ol className="mt-3 flex flex-col gap-1 text-[12px] text-fg-70" aria-label={`${s.name} steps`}>
                     {s.steps.map((st, i) => (
                       <li key={i} className="flex gap-2">
                         <span className="w-4 shrink-0 text-right font-mono text-fg-46">{i + 1}</span>

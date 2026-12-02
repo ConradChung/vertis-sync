@@ -9,10 +9,10 @@ import { breadcrumbFor } from '@/components/shell/nav'
 /** Section › page, with the page's icon; the page is the current location. Renders just "Lume" off the menu. */
 export function Breadcrumb({ pathname }: { pathname: string }) {
   const crumb = breadcrumbFor(pathname)
-  if (!crumb) return <span className="text-[14px] font-medium text-fg">Lume</span>
+  if (!crumb) return <span className="text-[13px] font-medium text-fg">Lume</span>
   const Icon = crumb.icon
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[14px]">
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[13px]">
       {/* The section always shows, on phones too, so the header reads the same on every page ("Signals › Hiring", never "Hiring" alone). */}
       <span data-crumb-section className="shrink-0 text-fg-46">
         {crumb.section}
@@ -50,7 +50,7 @@ export function AppHeader({ pathname, operator, onMenu }: { pathname: string; op
         onClick={() => window.dispatchEvent(new Event('lume:open-palette'))}
         aria-label="Search"
         title="Search (⌘K)"
-        className="flex h-9 items-center gap-2 rounded-lg border border-border px-2.5 text-[14px] text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring max-sm:size-9 max-sm:justify-center max-sm:border-0 max-sm:px-0 sm:w-56"
+        className="flex h-9 items-center gap-2 rounded-lg border border-border px-2.5 text-[13px] text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring max-sm:size-9 max-sm:justify-center max-sm:border-0 max-sm:px-0 sm:w-56"
       >
         <Search className="size-4 shrink-0" strokeWidth={1.75} />
         <span className="flex-1 text-left max-sm:hidden">Search</span>

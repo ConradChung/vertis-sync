@@ -16,7 +16,7 @@ import { usePendingCount } from '@/hooks/usePendingCount'
 export { TABS, isActiveTab } from '@/components/shell/tabs'
 
 /**
- * The app frame: a fixed left sidebar (sm and up; 264px, collapsible to an
+ * The app frame: a fixed left sidebar (sm and up; 232px, collapsible to an
  * icon rail that the browser remembers), the page column with its header bar,
  * and on phones the bottom tab bar plus a slide-in drawer opened from the
  * header. Alt + a step's number or a tab's letter jumps there from anywhere;
@@ -80,7 +80,7 @@ export function TopBar({ operator = null, children }: { operator?: string | null
       <Sheet open={drawer} onOpenChange={setDrawer}>
         <SheetContent side="left" showCloseButton={false} className="w-[280px] max-w-[85vw] gap-0 rounded-none bg-sidebar p-0 sm:hidden">
           <SheetTitle className="sr-only">Navigate</SheetTitle>
-          <div className="flex h-14 shrink-0 items-center px-4 pt-[env(safe-area-inset-top)]">
+          <div className="flex h-11 shrink-0 items-center px-3 pt-[env(safe-area-inset-top)]">
             <Brand />
           </div>
           <div className="thin-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-6" data-drawer>
@@ -89,8 +89,10 @@ export function TopBar({ operator = null, children }: { operator?: string | null
         </SheetContent>
       </Sheet>
       <div className="app-main">
-        <AppHeader pathname={pathname} operator={operator} onMenu={() => setDrawer(true)} />
-        {children}
+        <div className="app-panel">
+          <AppHeader pathname={pathname} operator={operator} onMenu={() => setDrawer(true)} />
+          {children}
+        </div>
       </div>
       <CommandPalette />
     </>

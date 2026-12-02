@@ -461,7 +461,7 @@ export function ValidatedPreviewDialog({ jobId, name, open, onOpenChange }: { jo
         )}
       >
         <div className="flex min-w-0 flex-col gap-0.5 px-4 pt-4 pr-12">
-          <DialogTitle className="min-w-0 text-[15px] font-semibold text-fg">
+          <DialogTitle className="min-w-0 text-[13px] font-semibold text-fg">
             <RenamableName jobId={jobId} name={title} />
           </DialogTitle>
           <DialogDescription className="truncate text-[11.5px] text-fg-46">

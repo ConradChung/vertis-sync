@@ -14,7 +14,7 @@ export default function HiringSignalPage() {
     <div className="flex flex-col gap-5">
       <SignalsInbox fixedSource="hiring" />
       <section aria-label="Drafts and decisions" className="flex flex-col gap-3">
-        <h2 className="text-[14px] font-medium text-fg-46">Drafts and decisions</h2>
+        <h2 className="text-[13px] font-medium text-fg-46">Drafts and decisions</h2>
         <HiringSheet />
       </section>
     </div>

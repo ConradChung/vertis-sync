@@ -122,7 +122,7 @@ function Chip({ name, detail, working, onRemove, disabled }: { name: string; det
         {working ? <Loader2 className="size-4 motion-safe:animate-spin" /> : <FileSpreadsheet className="size-4" />}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-[12.5px] font-medium text-fg" title={name}>
+        <span className="block truncate text-[12px] font-medium text-fg" title={name}>
           {name}
         </span>
         <span className="block truncate text-[11px] text-fg-46">{detail}</span>

@@ -64,7 +64,7 @@ export function AgentStatus({ active, label, className }: { active: boolean; lab
       role="status"
       aria-live="polite"
       className={cn(
-        'glass mx-auto flex w-fit max-w-full items-center gap-2.5 rounded-full border border-line px-3.5 py-1.5 text-[12.5px] text-fg-70 shadow-sm',
+        'glass mx-auto flex w-fit max-w-full items-center gap-2.5 rounded-full border border-line px-3.5 py-1.5 text-[12px] text-fg-70 shadow-sm',
         'animate-in fade-in slide-in-from-bottom-1 duration-200',
         className
       )}

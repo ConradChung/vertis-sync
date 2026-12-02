@@ -176,7 +176,7 @@ export function NodeDetails({
   if (d.data?.length)
     sections.push(
       <Section key="data" title="Data" index={i++}>
-        <dl className="divide-y divide-line overflow-hidden rounded-control border border-line text-[12.5px]">
+        <dl className="divide-y divide-line overflow-hidden rounded-control border border-line text-[12px]">
           {d.data.map((row, k) => (
             <div key={k} className="grid grid-cols-[40%_1fr] gap-2 px-2.5 py-1.5">
               <dt className="text-fg-46">{row.label}</dt>
@@ -199,7 +199,7 @@ export function NodeDetails({
   if (d.owner || d.cost || d.eta)
     sections.push(
       <Section key="meta" title="Who · cost · time" index={i++}>
-        <dl className="grid grid-cols-3 gap-2 text-[12.5px]">
+        <dl className="grid grid-cols-3 gap-2 text-[12px]">
           {[
             ['Who acts', d.owner],
             ['Cost', d.cost],
@@ -216,7 +216,7 @@ export function NodeDetails({
   if (d.risks?.length)
     sections.push(
       <Section key="risks" title="Risks" index={i++}>
-        <ul className="space-y-1 text-[12.5px] text-fg-70">
+        <ul className="space-y-1 text-[12px] text-fg-70">
           {d.risks.map((r, k) => (
             <li key={k} className="flex gap-1.5">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-fg-46" /> {r}
@@ -228,7 +228,7 @@ export function NodeDetails({
   if (d.decision?.length)
     sections.push(
       <Section key="decision" title="Open decisions" index={i++}>
-        <ul className="space-y-1.5 rounded-control border border-(--chart-line)/60 bg-lime/[.08] p-2.5 text-[12.5px] text-fg">
+        <ul className="space-y-1.5 rounded-control border border-(--chart-line)/60 bg-lime/[.08] p-2.5 text-[12px] text-fg">
           {d.decision.map((q, k) => (
             <li key={k} className="flex gap-1.5">
               <CircleHelp className="mt-0.5 size-3.5 shrink-0 text-positive" /> {q}
@@ -240,7 +240,7 @@ export function NodeDetails({
   if (d.links?.length)
     sections.push(
       <Section key="links" title="Links" index={i++}>
-        <ul className="space-y-1 text-[12.5px] text-fg-70">
+        <ul className="space-y-1 text-[12px] text-fg-70">
           {d.links.map((l, k) => (
             <li key={k}>
               <LinkOut url={l.url}>{l.label}</LinkOut>
@@ -259,12 +259,12 @@ export function NodeDetails({
       <header className="flex items-start gap-2 border-b border-line px-4 pt-3.5 pb-3">
         <Icon className="mt-0.5 size-4 shrink-0 text-fg-46" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] leading-tight font-semibold text-fg">{node.label}</h2>
+          <h2 className="text-[13px] leading-tight font-semibold text-fg">{node.label}</h2>
           <p className="mt-1 flex items-center gap-1.5 text-[11px] tracking-wide text-fg-46 uppercase">
             <StatusBadge status={STATUS[node.state]} />
             {STATE_LABEL[node.state]} · {node.kind}
           </p>
-          {node.detail && <p className="mt-1.5 text-[12.5px] leading-snug text-fg-70">{node.detail}</p>}
+          {node.detail && <p className="mt-1.5 text-[12px] leading-snug text-fg-70">{node.detail}</p>}
         </div>
         <button
           type="button"
@@ -287,7 +287,7 @@ export function NodeDetails({
           type="button"
           onClick={onPrev ?? undefined}
           disabled={!onPrev}
-          className="inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors hover:text-fg disabled:opacity-35 max-sm:h-10 max-sm:px-3 max-sm:text-[14px]"
+          className="inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors hover:text-fg disabled:opacity-35 max-sm:h-10 max-sm:px-3 max-sm:text-[13px]"
           aria-label="Previous step"
         >
           <ChevronLeft className="size-3.5" /> Prev
@@ -299,7 +299,7 @@ export function NodeDetails({
           type="button"
           onClick={onNext ?? undefined}
           disabled={!onNext}
-          className="inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors hover:text-fg disabled:opacity-35 max-sm:h-10 max-sm:px-3 max-sm:text-[14px]"
+          className="inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors hover:text-fg disabled:opacity-35 max-sm:h-10 max-sm:px-3 max-sm:text-[13px]"
           aria-label="Next step"
         >
           Next <ChevronRight className="size-3.5" />

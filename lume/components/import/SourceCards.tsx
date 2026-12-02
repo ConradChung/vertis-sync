@@ -50,7 +50,7 @@ function CardShell({ icon, title, sub, children, label }: { icon: ReactNode; tit
           {icon}
         </span>
         <div className="min-w-0">
-          <h2 className="text-[14px] font-semibold text-fg">{title}</h2>
+          <h2 className="text-[13px] font-semibold text-fg">{title}</h2>
           <p className="text-[12px] text-fg-46">{sub}</p>
         </div>
       </div>
@@ -339,7 +339,7 @@ function CsvCard({ onCreated }: SourceCardsProps) {
               id="xlsx-sheet"
               value={choice.picked}
               onChange={(e) => setChoice({ ...choice, picked: e.target.value })}
-              className="h-8 rounded-control border border-line bg-background px-2 text-[12.5px] text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-8 rounded-control border border-line bg-background px-2 text-[12px] text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {choice.sheets.map((s) => (
                 <option key={s.name} value={s.name}>

@@ -11,7 +11,7 @@ const fmt = new Intl.NumberFormat('en-US')
 /** One row of the rail: the label left, a tabular figure right. */
 function Row({ label, value, muted, testId }: { label: string; value: string; muted?: boolean; testId?: string }) {
   return (
-    <div className="flex h-8 items-center justify-between gap-3 text-[14px]">
+    <div className="flex h-7 items-center justify-between gap-3 text-[13px]">
       <span className="min-w-0 truncate text-fg-70">{label}</span>
       <span data-testid={testId} className={cn('font-medium tabular-nums', muted ? 'text-fg-46' : 'text-fg')}>
         {value}

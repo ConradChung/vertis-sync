@@ -18,7 +18,7 @@ export function SettingsNav({ current }: { current: (typeof PAGES)[number]['href
           key={p.href}
           href={p.href}
           aria-current={p.href === current ? 'page' : undefined}
-          className={cn('shrink-0 rounded-md px-3 py-1.5', p.href === current ? 'bg-muted font-medium' : 'text-muted-foreground hover:bg-muted/60')}
+          className={cn('shrink-0 rounded-full px-3 py-1', p.href === current ? 'bg-muted font-medium' : 'text-muted-foreground hover:bg-muted/60')}
         >
           {p.label}
         </Link>

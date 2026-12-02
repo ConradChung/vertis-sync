@@ -178,7 +178,7 @@ export function LeadsPanel({ setId, refreshKey }: { setId: string; refreshKey: n
         </div>
         <div className="relative min-w-40 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-fg-46" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, category, city, domain" aria-label="Search leads" className="h-8 pl-8 text-[12.5px] max-sm:h-10" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, category, city, domain" aria-label="Search leads" className="h-8 pl-8 text-[12px] max-sm:h-10" />
         </div>
         {picked.size > 0 && (
           <Button
@@ -214,7 +214,7 @@ export function LeadsPanel({ setId, refreshKey }: { setId: string; refreshKey: n
               </label>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className={cn('truncate text-[14px] font-medium text-fg', r.status === 'excluded' && 'line-through')}>{r.item.name ?? '—'}</p>
+                  <p className={cn('truncate text-[13px] font-medium text-fg', r.status === 'excluded' && 'line-through')}>{r.item.name ?? '—'}</p>
                   {r.item.rating !== null && (
                     <span className="inline-flex shrink-0 items-center gap-1 text-[12px] tabular-nums text-fg-70">
                       <Star className="size-3 text-positive" />
@@ -224,7 +224,7 @@ export function LeadsPanel({ setId, refreshKey }: { setId: string; refreshKey: n
                   )}
                 </div>
                 <p className="truncate font-mono text-[11px] text-fg-46">{r.status === 'excluded' ? r.excluded_reason : r.item.domain ?? 'no website'}</p>
-                <div className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-fg-70">
+                <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-fg-70">
                   <span className="truncate">{[r.item.category, [r.item.city, r.item.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || '—'}</span>
                   <span className="flex shrink-0 items-center gap-1.5 text-fg-24">
                     <Globe className={cn('size-3.5', (r.item.website || r.item.domain) && 'text-positive')} aria-label={r.item.domain ? 'website' : 'no website'} />
@@ -242,7 +242,7 @@ export function LeadsPanel({ setId, refreshKey }: { setId: string; refreshKey: n
         </ul>
       ) : (
       <div className="thin-scroll min-h-0 flex-1 overflow-auto px-2">
-        <Table className="text-[12.5px]">
+        <Table className="text-[12px]">
           <TableHeader className="sticky top-0 z-[1] bg-[var(--glass-fill-strong)]">
             <TableRow>
               <TableHead className="w-8">
@@ -344,7 +344,7 @@ function SourceTable({
 }) {
   return (
     <div className="thin-scroll min-h-0 flex-1 overflow-auto px-2">
-      <Table className="text-[12.5px]" aria-label="Leads">
+      <Table className="text-[12px]" aria-label="Leads">
         <TableHeader className="sticky top-0 z-[1] bg-[var(--glass-fill-strong)]">
           <TableRow>
             <TableHead className="w-8">

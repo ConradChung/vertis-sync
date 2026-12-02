@@ -42,7 +42,7 @@ function Delta({ history, prevToDate }: { history: readonly number[] | undefined
     <span
       data-delta={up ? 'up' : 'down'}
       title="Conversations so far this week against the same point last week"
-      className={cn('absolute top-5 right-5 inline-flex h-6 items-center gap-1 rounded-lg px-2 text-[12px] font-medium tabular-nums', up ? 'bg-green/12 text-green' : 'bg-red/12 text-red')}
+      className={cn('absolute top-3 right-3 inline-flex h-5 sm:top-4 sm:right-4 items-center gap-1 rounded-lg px-2 text-[12px] font-medium tabular-nums', up ? 'bg-green/12 text-green' : 'bg-red/12 text-red')}
     >
       <Icon className="size-3" strokeWidth={2} aria-hidden />
       {Math.abs(d)}%
@@ -96,7 +96,7 @@ export function Scoreboard({
   return (
     <section aria-label={`Scoreboard, week of ${board.week.label}`} className={cn('flex flex-col gap-4', className)}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-[14px] font-medium text-fg-46">This week</h2>
+        <h2 className="text-[13px] font-medium text-fg-46">This week</h2>
         <span className="text-[13px] text-fg-46">{board.week.label}</span>
       </div>
       <div className={wide ? 'grid grid-cols-3 items-stretch gap-3 lg:grid-cols-[1fr_1fr_1fr_1.4fr]' : 'contents'}>
@@ -105,12 +105,12 @@ export function Scoreboard({
             const series = wide ? HISTORY_KEY[s.key](board) : undefined
             return (
               // Fixed slots (figure, label, chart) so the cards in this row share every y position.
-              <div key={s.key} data-card="stat" className={cn('relative', wide ? 'glass grid grid-rows-[40px_20px_auto] content-start gap-y-1.5 rounded-2xl p-3 sm:p-5' : 'flex flex-col gap-1.5')}>
+              <div key={s.key} data-card="stat" className={cn('relative', wide ? 'glass grid grid-rows-[32px_16px_auto] content-start gap-y-1 rounded-2xl p-3 sm:p-4' : 'flex flex-col gap-1.5')}>
                 {wide && s.key === 'conversations' && <Delta history={board.history} prevToDate={board.prev_to_date} />}
-                <dd data-stat={s.key} className="text-[40px] leading-10 font-semibold tracking-[-0.03em] text-fg tabular-nums">
+                <dd data-stat={s.key} className="text-[32px] leading-8 font-semibold tracking-[-0.03em] text-fg tabular-nums">
                   {board.counts[s.key]}
                 </dd>
-                <dt className="truncate text-[14px] leading-5 text-fg-46 max-sm:text-[12px] max-sm:tracking-tight">{s.label}</dt>
+                <dt className="truncate text-[12px] leading-4 text-fg-46">{s.label}</dt>
                 {wide && (
                   <DotMatrixChart
                     values={series ?? []}
@@ -126,7 +126,7 @@ export function Scoreboard({
             )
           })}
         </dl>
-        <div data-card="objection" className={cn('flex flex-col gap-2', wide && 'glass col-span-3 justify-between rounded-2xl p-3 sm:p-5 lg:col-span-1')}>
+        <div data-card="objection" className={cn('flex flex-col gap-2', wide && 'glass col-span-3 justify-between rounded-2xl p-3 sm:p-4 lg:col-span-1')}>
           <label htmlFor="top-objection" className="text-[13px] text-fg-46">
             Top objection
           </label>
@@ -145,14 +145,14 @@ export function Scoreboard({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur()
                 }}
-                className="h-10 w-full min-w-0 rounded-lg bg-secondary pr-20 pl-3 text-[14px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-8 w-full min-w-0 rounded-lg bg-secondary pr-20 pl-3 text-[13px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
               />
               <span aria-live="polite" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-fg-46">
                 {state === 'saving' ? 'Saving' : state === 'saved' ? 'Saved' : state === 'error' ? 'Not saved' : ''}
               </span>
             </div>
           ) : (
-            <p id="top-objection" className={cn('text-[14px]', saved ? 'text-fg' : 'text-fg-46')}>
+            <p id="top-objection" className={cn('text-[13px]', saved ? 'text-fg' : 'text-fg-46')}>
               {saved || 'Not written yet.'}
             </p>
           )}

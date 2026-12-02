@@ -46,7 +46,7 @@ export function RepliesList({ initial }: { initial: RepliesPayload }) {
 
   return (
     <Surface aria-label="Waiting for you" role="region" className="gap-4">
-      <p className="text-[14px] text-fg-46">
+      <p className="text-[13px] text-fg-46">
         {items.length === 0 ? (
           'Nothing waiting for you.'
         ) : (
@@ -91,7 +91,7 @@ export function ReplyRow({ reply: r, now }: { reply: ReplyWaiting; now: Date | n
         <span className="eyebrow">Positive reply</span>
         <WaitChip since={r.received_at} now={now} />
       </div>
-      <p className="text-[14px] leading-snug text-fg">
+      <p className="text-[13px] leading-snug text-fg">
         {who}
         {r.company && <span className="text-fg-70"> · {r.company}</span>}
       </p>
@@ -126,7 +126,7 @@ export function LinkedinRow({ item: r, now }: { item: LinkedinWaiting; now: Date
         <span className="eyebrow">LinkedIn · {LABEL[r.label] ?? r.label}</span>
         <WaitChip since={r.received_at} now={now} />
       </div>
-      <p className="text-[14px] leading-snug text-fg">
+      <p className="text-[13px] leading-snug text-fg">
         {r.name ?? 'LinkedIn reply'}
         {r.company && <span className="text-fg-70"> · {r.company}</span>}
       </p>

@@ -108,7 +108,7 @@ export function InfluencerRunDetail({ d }: { d: Detail }) {
           <ul className="flex flex-col">
             {d.posts.map((p) => (
               <li key={`${p.influencer_id}:${p.post_id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-2 hover:bg-white/[.04]">
-                <span className="min-w-0 text-[12.5px] text-fg">
+                <span className="min-w-0 text-[12px] text-fg">
                   {p.rank != null && <span className="mr-2 font-mono text-fg-46">#{p.rank}</span>}
                   {names.get(p.influencer_id) ?? 'Influencer'}
                   <span className="text-fg-46"> · {when(p.posted_at)}</span>
@@ -129,7 +129,7 @@ export function InfluencerRunDetail({ d }: { d: Detail }) {
             <ul className="flex flex-col">
               {d.signalPosts.map((p) => (
                 <li key={p.post_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-2 hover:bg-white/[.04]">
-                  <span className="text-[12.5px] text-fg">
+                  <span className="text-[12px] text-fg">
                     {when(p.posted_at)}
                     <span className="text-fg-46"> · reactions {p.reactions_status ?? '—'}</span>
                   </span>
@@ -148,13 +148,13 @@ export function InfluencerRunDetail({ d }: { d: Detail }) {
       <Section title="People" aside={`${fmt.format(people.passed.length)} passed · ${fmt.format(people.dropped.length)} dropped · ${fmt.format(people.known.length)} known / skipped`}>
         {d.reactorsTruncated && <p className="text-[11px] text-amber">Showing the first {fmt.format(MAX_REACTORS)} reactors of this run.</p>}
         <details open className="group flex flex-col gap-2">
-          <summary className="cursor-pointer list-none text-[12.5px] font-medium text-green [&::-webkit-details-marker]:hidden">Passed · {fmt.format(people.passed.length)}</summary>
+          <summary className="cursor-pointer list-none text-[12px] font-medium text-green [&::-webkit-details-marker]:hidden">Passed · {fmt.format(people.passed.length)}</summary>
           <div className="mt-2">
             <PeopleTable label="Passed" rows={people.passed} showReason={false} />
           </div>
         </details>
         <details className="group flex flex-col gap-2">
-          <summary className="cursor-pointer list-none text-[12.5px] font-medium text-red [&::-webkit-details-marker]:hidden">
+          <summary className="cursor-pointer list-none text-[12px] font-medium text-red [&::-webkit-details-marker]:hidden">
             Dropped · {fmt.format(people.dropped.length)}
             {people.dropReasons.length > 0 && <span className="ml-2 font-normal text-fg-46">{people.dropReasons.map((r) => `${r.reason}: ${fmt.format(r.count)}`).join(' · ')}</span>}
           </summary>
@@ -163,7 +163,7 @@ export function InfluencerRunDetail({ d }: { d: Detail }) {
           </div>
         </details>
         <details className="group flex flex-col gap-2">
-          <summary className="cursor-pointer list-none text-[12.5px] font-medium text-fg-70 [&::-webkit-details-marker]:hidden">Known / skipped · {fmt.format(people.known.length)}</summary>
+          <summary className="cursor-pointer list-none text-[12px] font-medium text-fg-70 [&::-webkit-details-marker]:hidden">Known / skipped · {fmt.format(people.known.length)}</summary>
           <div className="mt-2">
             <PeopleTable label="Known / skipped" rows={people.known} showReason />
           </div>
@@ -181,7 +181,7 @@ export function InfluencerRunDetail({ d }: { d: Detail }) {
         {d.exports.length > 0 && (
           <ul className="flex flex-col">
             {d.exports.map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[12.5px] hover:bg-white/[.04]">
+              <li key={e.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[12px] hover:bg-white/[.04]">
                 <span className="text-fg">
                   {fmt.format(e.row_count)} rows <span className="text-fg-46">· {when(e.created_at)}</span>
                 </span>

@@ -49,12 +49,12 @@ export function AgentPanel({ as, className }: { as?: string | null; className?: 
         )}
         {messages.map((m, i) =>
           m.role === 'user' ? (
-            <div key={i} className="ml-8 self-end rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-[14px] whitespace-pre-wrap text-fg">
+            <div key={i} className="ml-8 self-end rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-[13px] whitespace-pre-wrap text-fg">
               {m.content}
             </div>
           ) : (
             <div key={i} className="flex min-w-0 flex-col gap-3">
-              <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-fg-70">{m.content}</p>
+              <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-fg-70">{m.content}</p>
               {m.leads && m.leads.length > 0 && (
                 <div className="flex flex-col gap-2.5">
                   {m.leads.map((l) => (
@@ -90,7 +90,7 @@ export function AgentPanel({ as, className }: { as?: string | null; className?: 
           onKeyDown={onKeyDown}
           rows={1}
           placeholder="Find the property manager at Greystar in Dallas"
-          className="field-sizing-content max-h-36 min-h-11 flex-1 resize-none rounded-xl border border-input bg-transparent px-3 py-2.5 text-[14px] text-fg outline-none placeholder:text-fg-24 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 dark:bg-input/30"
+          className="field-sizing-content max-h-36 min-h-11 flex-1 resize-none rounded-xl border border-input bg-transparent px-3 py-2.5 text-[13px] text-fg outline-none placeholder:text-fg-24 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 dark:bg-input/30"
         />
         <Button type="submit" aria-label="Send" disabled={pending || !draft.trim()} className="size-11 shrink-0 rounded-xl">
           {pending ? <Spinner className="size-4" /> : <ArrowUp className="size-5" />}

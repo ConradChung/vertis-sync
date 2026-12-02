@@ -86,7 +86,7 @@ export function TodayScreen({ initial }: { initial: TodayPayload }) {
 
       <section aria-label="Do now" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[14px] font-medium text-fg-46">Do now</h2>
+          <h2 className="text-[13px] font-medium text-fg-46">Do now</h2>
           <span className="text-[13px] text-fg-46">{total === 0 ? 'clear' : `${total} waiting`}</span>
         </div>
         {data.errors.length > 0 && (
@@ -195,9 +195,9 @@ export function TodayScreen({ initial }: { initial: TodayPayload }) {
 /** One queue: a heading line and its rows. No card of its own and no rules between rows; space does the separating. */
 function Group({ title, count, href, linkLabel, empty, children }: { title: string; count: number; href: string; linkLabel: string; empty: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="glass flex min-w-0 flex-col gap-4 rounded-2xl p-5">
+    <section aria-label={title} className="glass flex min-w-0 flex-col gap-3 rounded-2xl p-4">
       <header className="flex items-baseline gap-3">
-        <h3 className={cn('text-[14px] font-medium', count > 0 ? 'text-fg' : 'text-fg-46')}>{title}</h3>
+        <h3 className={cn('text-[13px] font-medium', count > 0 ? 'text-fg' : 'text-fg-46')}>{title}</h3>
         <span data-count className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-secondary px-1.5 text-[12px] text-fg-70 tabular-nums">
           {count}
         </span>
@@ -218,9 +218,9 @@ function Chip({ children }: { children: ReactNode }) {
 
 function Row({ title, detail, right, late, children }: { title: string; detail?: string; right?: ReactNode; late?: boolean; children?: ReactNode }) {
   return (
-    <li className="flex h-12 items-center gap-x-4">
+    <li className="flex h-[52px] items-center gap-x-4">
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 text-[14px] text-fg" title={title}>
+        <p className="flex items-center gap-2 text-[13px] text-fg" title={title}>
           {late && <span aria-hidden data-late className="size-1.5 shrink-0 rounded-full bg-primary" />}
           <span className="truncate">{title}</span>
         </p>
@@ -259,7 +259,7 @@ function AddTask({ today, onAdded }: { today: string; onAdded: () => void }) {
           maxLength={200}
           placeholder="Add a task for today"
           aria-label="Add a task for today"
-          className="h-8 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[14px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-8 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[13px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button size="sm" variant="secondary" className="rounded-lg" type="submit" disabled={busy || !title.trim()}>
           <Plus /> Add

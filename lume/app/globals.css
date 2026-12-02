@@ -77,29 +77,44 @@
   --color-fg-46: var(--fg-46);
   --color-fg-24: var(--fg-24);
 
+  /* Type: Linear-density scale. UI text is 13px; labels and headings 12px; no
+     in-page title above 16px. */
+  --text-xs: 12px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.45;
+  --text-base: 13px;
+  --text-base--line-height: 1.5;
+  --text-lg: 15px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 16px;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 16px;
+  --text-2xl--line-height: 1.35;
+
   /* Type */
   --font-sans: var(--font-geist-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-sans), "Inter", ui-sans-serif, system-ui, sans-serif; /* one typeface: see base */
   --font-heading: var(--font-sans);
 
-  /* Radius: the one place. Cards, panels, dialogs, menus, popovers 10px
-     (xl and up); buttons, inputs, selects, the active sidebar item 6px (lg);
-     chips and badges 4-6px (sm/md). Nested corners: inner = outer minus
+  /* Radius: the one place. The main panel, cards, dialogs, menus, popovers 8px
+     (xl and up); buttons, inputs, selects, nav items 6px (lg); chips 4px
+     (sm/md); selected tab chips are full pills. Nested corners: inner = outer minus
      padding, never below 2px. Full pills are for count dots and avatars only. */
   --radius-xs: 2px;
   --radius-sm: 4px;
-  --radius-md: 5px;
+  --radius-md: 4px;
   --radius-lg: 6px;
-  --radius-xl: 10px;
-  --radius-2xl: 10px;
-  --radius-3xl: 10px;
-  --radius-4xl: 10px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
   --radius-control: 6px;
   --radius-chip: 4px;
-  --radius-card: 10px;
-  --radius-panel: 10px;
-  --radius-panel-lg: 10px;
-  --radius-overlay: 10px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-panel-lg: 8px;
+  --radius-overlay: 8px;
 
   /* Motion */
   --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -124,35 +139,35 @@
   /* `--violet` is a legacy NAME for the neutral that used to be a second
      accent. It is near-white now; lime is the only accent. */
   --violet: oklch(0.93 0 0);
-  --lime: oklch(0.91 0.22 127);
+  --lime: oklch(0.9273 0.221 125.2); /* #C5FF32 */
   --forest: oklch(0.45 0.1 155); /* fallback only */
   --olive: oklch(0.45 0.1 125); /* lime's text-safe partner on light surfaces */
   --positive: var(--lime);
   --link: var(--lime);
   --lime-edge: transparent;
 
-  /* Two near-identical tones: the sidebar is pure black (#000), the main
-     section ONE flat near-black (#070707, oklch 0.13) that is only just
-     distinguishable from it, so the boundary is carried by the hairline. Cards
-     in the main section take the page colour and are drawn by their hairline
-     alone (--surface-1 = --surface-0). Lighter fills are for interaction and
-     small elements only: hover ~#101010 (--muted), inputs/chips/buttons
-     ~#141414 (--secondary), active sidebar item ~#161616 (--surface-2),
-     menus and dialogs ~#0c0c0c with a hairline (--glass-fill-strong). */
+  /* Exactly Linear (measured from the owner's workspace): the window, sidebar
+     and the main panel are all pure black (#000). The main area is told apart
+     only by its inset rounded outline (8px margin, 8px radius, a 1px #0D0D0D
+     hairline). Cards take the panel colour and are drawn by the same hairline
+     (--surface-1 = --surface-0). Lighter fills are for interaction and small
+     elements only: row hover #0B0B0C (--muted), active nav item / selected tab
+     / inputs / chips #161617 (--surface-2, --secondary), menus and dialogs
+     #0A0A0A with a hairline (--glass-fill-strong). */
   --side: oklch(0 0 0);
-  --surface-0: oklch(0.13 0 0);
-  --surface-1: oklch(0.13 0 0);
-  --surface-2: oklch(0.2 0 0);
-  --surface-3: oklch(0.235 0 0);
-  --hairline: oklch(1 0 0 / 0.09);
-  --hairline-strong: oklch(1 0 0 / 0.14);
+  --surface-0: oklch(0 0 0);
+  --surface-1: oklch(0 0 0);
+  --surface-2: oklch(0.2006 0.002 286);
+  --surface-3: oklch(0.24 0.002 286);
+  --hairline: oklch(1 0 0 / 0.051); /* = #0D0D0D on #000 */
+  --hairline-strong: oklch(1 0 0 / 0.09);
 
   /* Old glass names, kept so existing call sites resolve: now flat and solid. */
   --glass-fill: var(--surface-1);
   --glass-border: var(--hairline);
   --glass-highlight: transparent;
   --glass-shadow: 0 0 #0000;
-  --glass-fill-strong: oklch(0.155 0 0);
+  --glass-fill-strong: oklch(0.1448 0 0);
   --primary-glow: 0 0 #0000;
   --bar-fill: var(--surface-1);
   --bar-shadow: 0 0 #0000;
@@ -168,9 +183,9 @@
      tertiary ~45 % (placeholders and disabled only). --fg-70 is the step
      between primary and secondary for body copy. */
   --fg: oklch(0.985 0 0);
-  --fg-70: oklch(0.8 0 0);
-  --fg-46: oklch(0.68 0 0);
-  --fg-24: oklch(0.5 0 0);
+  --fg-70: oklch(0.8889 0.0027 286.3); /* #DADADC secondary */
+  --fg-46: oklch(0.6 0.003 286.3); /* ~#818183 muted: Linear's #7B7B7D lifted a hair to keep 4.5:1 on the #161617 input fill */
+  --fg-24: oklch(0.45 0 0);
   --fg-35: oklch(0.45 0 0);
   --line: var(--hairline);
 
@@ -187,21 +202,21 @@
   --violet-soft: var(--fg-70);
 
   --radius: 6px; /* controls */
-  --topbar-h: 56px;
-  --sidebar-w: 264px;
+  --topbar-h: 44px;
+  --sidebar-w: 232px;
 
   /* shadcn semantic */
   --background: var(--surface-0);
   --foreground: var(--fg);
   --card: var(--surface-1);
   --card-foreground: var(--fg);
-  --popover: oklch(0.155 0 0);
+  --popover: oklch(0.1448 0 0);
   --popover-foreground: var(--fg);
   --primary: var(--lime);
   --primary-foreground: oklch(0.15 0 0);
-  --secondary: oklch(1 0 0 / 0.052);
+  --secondary: oklch(1 0 0 / 0.086); /* = #161617 on #000 */
   --secondary-foreground: var(--fg);
-  --muted: oklch(1 0 0 / 0.036);
+  --muted: oklch(1 0 0 / 0.043); /* = #0B0B0C on #000 */
   --muted-foreground: var(--fg-46);
   --accent: oklch(1 0 0 / 0.045);
   --accent-foreground: var(--fg);
@@ -218,7 +233,7 @@
   --sidebar-foreground: var(--fg);
   --sidebar-primary: var(--lime);
   --sidebar-primary-foreground: oklch(0.15 0 0);
-  --sidebar-accent: oklch(1 0 0 / 0.052);
+  --sidebar-accent: oklch(1 0 0 / 0.086);
   --sidebar-accent-foreground: var(--fg);
   --sidebar-border: var(--hairline);
   --sidebar-ring: var(--ring);
@@ -288,13 +303,13 @@
   }
   html {
     @apply font-sans;
-    background-color: var(--background);
+    background-color: var(--side);
   }
   body {
     @apply text-foreground;
-    background: var(--background);
+    background: var(--side);
     min-height: 100dvh;
-    font-size: 14px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
     text-rendering: optimizeLegibility;
   }
@@ -334,15 +349,26 @@
      the page column beside it. The collapsed state is set on <html> before
      paint (see app/layout.tsx), so there is no jump. */
   .app-main {
-    min-height: 100dvh;
-    padding-left: var(--sidebar-w);
+    height: 100dvh;
+    padding: 8px 8px 8px var(--sidebar-w);
+  }
+  /* The main area: an inset rounded panel with a hairline, scrolling inside
+     itself (its header sticks to its top). Full-bleed on phones. */
+  .app-panel {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--surface-0);
   }
   /* Full-width page: fluid with side padding, capped only on ultra-wide. */
   .shell {
     width: 100%;
     max-width: 1920px;
     margin: 0 auto;
-    padding: 1.25rem 1.5rem 2rem;
+    padding: 16px 20px 24px;
   }
   .brand {
     display: inline-flex;
@@ -365,7 +391,7 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   /* Feed / sheet motion hooks. */
@@ -482,11 +508,22 @@ html[data-sidebar='collapsed'] .sb-desktop .sb-badge {
     --gap-title: 16px;
     --gap-card: 12px;
     --gap-section: 20px;
-    --topbar-h: calc(env(safe-area-inset-top) + 56px);
+    --topbar-h: calc(env(safe-area-inset-top) + 44px);
     --bottombar-h: calc(env(safe-area-inset-bottom) + 86px);
   }
+  html,
+  body {
+    background: var(--background);
+  }
   .app-main {
-    padding-left: 0;
+    height: auto;
+    padding: 0;
+  }
+  .app-panel {
+    height: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
   }
   .shell {
     padding: var(--page-pt) var(--gutter) calc(var(--bottombar-h) + var(--page-pb));
@@ -758,7 +795,7 @@ html[data-chat] [data-top-band] {
 /* /operator check-in page (Phase G5): plain, static, no motion. Read by a
    browsing Grok Bot, so semantic HTML with just enough styling to scan. */
 .operator-page { max-width: 72rem; font-size: 0.875rem; line-height: 1.5; }
-.operator-page h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 0.5rem; }
+.operator-page h1 { font-size: 1rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 0.5rem; }
 .operator-page h2 { font-size: 1.125rem; font-weight: 600; margin: 1.75rem 0 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
 .operator-page h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.25rem; }
 .operator-page pre { background: color-mix(in oklab, var(--foreground) 6%, transparent); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.75rem; overflow-x: auto; font-size: 0.8125rem; }

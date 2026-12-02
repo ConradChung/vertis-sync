@@ -473,7 +473,7 @@ export function AgentChat() {
             <Button variant="ghost" size="icon" className="size-10" onClick={() => setSheetOpen(true)} aria-label="Open menu">
               <Menu className="size-5" />
             </Button>
-            <p className="min-w-0 flex-1 truncate px-1 text-center text-[15px] font-medium text-fg">{listed?.title || (messages.length ? 'Chat' : 'New chat')}</p>
+            <p className="min-w-0 flex-1 truncate px-1 text-center text-[13px] font-medium text-fg">{listed?.title || (messages.length ? 'Chat' : 'New chat')}</p>
             {hasPanel && (
               <Button variant="ghost" size="icon" className="size-10" onClick={() => setPanelOpen(true)} aria-label={`Show ${diagrams.length ? 'pipeline' : 'leads'}`}>
                 <PanelRight className="size-5" />
@@ -715,7 +715,7 @@ export function AgentChat() {
                         : 'Ask Lume anything — press / to focus'
                 }
                 aria-describedby="agent-composer-hint"
-                className="max-h-[220px] min-h-10 flex-1 resize-none bg-transparent py-2 focus-visible:outline-none! text-[15px] leading-6 text-fg outline-none placeholder:text-fg-24 disabled:opacity-60 max-sm:max-h-[136px] max-sm:text-[16px]"
+                className="max-h-[220px] min-h-10 flex-1 resize-none bg-transparent py-2 focus-visible:outline-none! text-[13px] leading-6 text-fg outline-none placeholder:text-fg-24 disabled:opacity-60 max-sm:max-h-[136px] max-sm:text-[16px]"
               />
               {phone && (
                 <SkillMenu
@@ -860,7 +860,7 @@ function MissingConversation({ onNew }: { onNew: () => void }) {
     <div className="flex min-h-[46vh] flex-col items-center justify-center text-center" role="status">
       <MessageSquareDashed className="size-6 text-fg-46" />
       <h2 className="mt-3 text-[18px] font-semibold text-fg">This chat isn&apos;t here</h2>
-      <p className="mt-1 text-[14px] text-fg-46">It was deleted, or the link is wrong.</p>
+      <p className="mt-1 text-[13px] text-fg-46">It was deleted, or the link is wrong.</p>
       <Button className="mt-5" onClick={onNew}>
         Start a new chat
       </Button>
@@ -872,7 +872,7 @@ function EmptyState({ hello, onPick, disabled }: { hello: string; onPick: (t: st
   return (
     <div className="flex min-h-[46vh] flex-col items-center justify-center text-center">
       <h2 className="text-[30px] font-semibold tracking-[-0.8px] text-fg">{hello}.</h2>
-      <p className="mt-2 text-[15px] text-fg-46">Ask about orders, gates, campaigns or rules — or tell me what to run.</p>
+      <p className="mt-2 text-[13px] text-fg-46">Ask about orders, gates, campaigns or rules — or tell me what to run.</p>
       <div className="mt-7 flex max-w-[620px] flex-wrap justify-center gap-2">
         {SUGGESTIONS.map((s) => (
           <button
@@ -923,7 +923,7 @@ function Message({
             </div>
           )}
           {m.files && m.files.length > 0 && <MessageFileChips files={m.files} />}
-          {m.text && <div className="rounded-2xl bg-white/8 px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap text-fg">{m.text}</div>}
+          {m.text && <div className="rounded-2xl bg-white/8 px-4 py-2.5 text-[13px] leading-6 whitespace-pre-wrap text-fg">{m.text}</div>}
         </div>
       </div>
     )

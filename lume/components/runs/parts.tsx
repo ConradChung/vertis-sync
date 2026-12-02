@@ -121,12 +121,12 @@ export function SpendMeter({ bar, label = 'Spent vs cap' }: { bar: SpendBar; lab
 export function ErrorNote({ error }: { error: string | null | undefined }) {
   if (!error) return null
   return (
-    <p className="rounded-lg bg-red/10 px-3 py-2 text-[12.5px] break-words text-red" role="note">
+    <p className="rounded-lg bg-red/10 px-3 py-2 text-[12px] break-words text-red" role="note">
       {error}
     </p>
   )
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-[12.5px] text-fg-46">{children}</p>
+  return <p className="text-[12px] text-fg-46">{children}</p>
 }
