@@ -1,6 +1,7 @@
 'use client'
 
 import { DotMatrixChart } from '@/components/ui/dot-matrix-chart'
+import { StageGlyph } from '@/components/ui/marks'
 import { GlassCard } from '@/components/ui/glass-card'
 import { isPilotStage, MAIN_LINE } from '@/lib/crm/stages'
 import type { CrmBoardResponse } from '@/lib/crm/types'
@@ -9,10 +10,13 @@ import { cn } from '@/lib/utils'
 const fmt = new Intl.NumberFormat('en-US')
 
 /** One row of the rail: the label left, a tabular figure right. */
-function Row({ label, value, muted, testId }: { label: string; value: string; muted?: boolean; testId?: string }) {
+function Row({ label, value, muted, testId, stage }: { label: string; value: string; muted?: boolean; testId?: string; stage?: string }) {
   return (
     <div className="flex h-7 items-center justify-between gap-3 text-[13px]">
-      <span className="min-w-0 truncate text-fg-70">{label}</span>
+      <span className="flex min-w-0 items-center gap-2 text-fg-70">
+        {stage && <StageGlyph stage={stage} />}
+        <span className="truncate">{label}</span>
+      </span>
       <span data-testid={testId} className={cn('font-medium tabular-nums', muted ? 'text-fg-46' : 'text-fg')}>
         {value}
       </span>
@@ -47,7 +51,7 @@ export function CrmRail({ data }: { data: CrmBoardResponse }) {
   const pilot = data.stages.filter((s) => isPilotStage(s.name))
   const side = data.stages.filter((s) => !(MAIN_LINE as readonly string[]).includes(s.name) && !isPilotStage(s.name))
 
-  const stageRow = (name: string) => <Row key={name} label={name} value={fmt.format(counts[name] ?? 0)} muted={(counts[name] ?? 0) === 0} />
+  const stageRow = (name: string) => <Row key={name} stage={name} label={name} value={fmt.format(counts[name] ?? 0)} muted={(counts[name] ?? 0) === 0} />
   return (
     <GlassCard size="sm" className="gap-5 px-4" aria-label="Pipeline summary">
       {pilot.length > 0 && <Section title="Path to paid">{pilot.map((s) => stageRow(s.name))}</Section>}

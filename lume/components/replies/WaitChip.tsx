@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * How long a row has waited, as a small chip: neutral grey until it passes
- * 5 minutes, then a tinted red chip (the one high-signal status on the page).
+ * 5 minutes, then the same chip with red text (an alarm, the one place red
+ * text stays; no tinted fill).
  */
 export function WaitChip({ since, now, className }: { since: string; now: Date | number; className?: string }) {
   const w = waitingOf(since, now)
@@ -15,7 +16,8 @@ export function WaitChip({ since, now, className }: { since: string; now: Date |
       title={w.overdue ? 'Waiting over 5 minutes' : 'Waiting'}
       className={cn(
         'inline-flex h-6 shrink-0 items-center gap-1 rounded-lg px-2 text-[12px] tabular-nums',
-        w.overdue ? 'bg-red/15 font-medium text-red' : 'bg-secondary text-fg-46',
+        'bg-secondary',
+        w.overdue ? 'font-medium text-red' : 'text-fg-46',
         className
       )}
     >

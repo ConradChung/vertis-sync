@@ -2,6 +2,7 @@
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { StageGlyph } from '@/components/ui/marks'
 import { initials, relShort } from '@/lib/crm/client'
 import { cn } from '@/lib/utils'
 
@@ -23,21 +24,13 @@ export function SourceBadge({ source }: { source: string }) {
   )
 }
 
-const CLOSED_GOOD = new Set(['Won', 'Meeting booked', 'Interested', 'Conversation', 'Demo', 'Pilot', 'Paid'])
-const CLOSED_BAD = new Set(['Lost', 'Bounced'])
-
 export function StageBadge({ stage, className }: { stage: string; className?: string }) {
   return (
     <Badge
-      variant="outline"
-      className={cn(
-        'h-5 rounded-lg px-2 text-[11px] font-normal whitespace-nowrap',
-        CLOSED_GOOD.has(stage) && 'border-transparent bg-green/12 text-green',
-        CLOSED_BAD.has(stage) && 'border-transparent bg-destructive/10 text-destructive',
-        !CLOSED_GOOD.has(stage) && !CLOSED_BAD.has(stage) && 'border-border bg-(--glass-fill) text-muted-foreground',
-        className
-      )}
+      variant="secondary"
+      className={cn('h-5 gap-1.5 rounded-sm px-1.5 text-[11px] font-normal whitespace-nowrap text-fg-70', className)}
     >
+      <StageGlyph stage={stage} className="size-3" />
       {stage}
     </Badge>
   )

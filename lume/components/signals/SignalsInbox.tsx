@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SimpleSelect } from '@/components/ui/simple-select'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Dot, SOURCE_TONE, StatusGlyph } from '@/components/ui/marks'
 import { Surface } from '@/components/shell/Surface'
 import { phoneHref } from '@/components/portal/format'
 import { fetchJson } from '@/hooks/fetcher'
@@ -36,13 +37,6 @@ const STATUS_LABEL: Record<SignalStatus, string> = {
   working: 'Working',
   replied: 'Replied',
   dropped: 'Dropped',
-}
-/** A small coloured dot beside the (neutral) status select: colour is a signal, never a fill. */
-const STATUS_DOT: Record<SignalStatus, string> = {
-  new: 'bg-fg-46',
-  working: 'bg-amber',
-  replied: 'bg-green',
-  dropped: 'bg-fg-24',
 }
 const TOUCH_ICON: Record<TouchChannel, typeof Mail> = { email: Mail, linkedin: MessageSquare, call: Phone }
 const TOUCH_LABEL: Record<TouchChannel, string> = {
@@ -329,11 +323,11 @@ function Row({
       </div>
       <div className="flex items-center gap-2 max-xl:justify-end xl:contents">
         <div className="relative">
-          <span aria-hidden className={cn('pointer-events-none absolute top-1/2 left-2.5 z-10 size-1.5 -translate-y-1/2 rounded-full', STATUS_DOT[r.status])} />
+          <StatusGlyph status={r.status} className="pointer-events-none absolute top-1/2 left-2 z-10 -translate-y-1/2" />
           <SimpleSelect
             aria-label={'Status of ' + r.name}
             size="sm"
-            className="w-28 pl-6"
+            className="w-28 pl-7"
             value={r.status}
             disabled={busy}
             onValueChange={(v) => {
@@ -565,7 +559,13 @@ function detailOf<S extends SignalDetail['source']>(l: LatestSignal | undefined,
 }
 
 /** A small neutral chip (source, tier). */
-const Chip = ({ children }: { children: ReactNode }) => <span className="inline-flex h-5 shrink-0 items-center rounded-md bg-secondary px-1.5 text-[12px] whitespace-nowrap text-fg-70">{children}</span>
+/** A small neutral chip with the source's mark: colour is the dot, the text stays grey. */
+const Chip = ({ children, source }: { children: ReactNode; source?: SignalSource }) => (
+  <span className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-sm bg-secondary px-1.5 text-[12px] whitespace-nowrap text-fg-70">
+    {source && <Dot tone={SOURCE_TONE[source]} />}
+    {children}
+  </span>
+)
 
 function cellsFor(view: View, r: SignalRow): ReactNode {
   if (view === 'comment') {
@@ -650,7 +650,7 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
         </p>
         <span data-sources className="flex shrink-0 items-center gap-1">
           {r.sources.map((src) => (
-            <Chip key={src}>{SOURCE_LABEL[src]}</Chip>
+            <Chip key={src} source={src}>{SOURCE_LABEL[src]}</Chip>
           ))}
         </span>
         {r.newest.at && (

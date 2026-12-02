@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { Children, useEffect, useState, type ReactNode } from 'react'
 import useSWR from 'swr'
-import { ArrowRight, Check, Plus } from 'lucide-react'
+import { ArrowRight, Check, Clock, Plus } from 'lucide-react'
+import { Dot, SOURCE_LABEL_TONE, type Tone } from '@/components/ui/marks'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { WaitChip } from '@/components/replies/WaitChip'
@@ -41,7 +42,7 @@ const SECTION_WORDS: Record<string, string> = {
  * One full-width surface: the scoreboard across the top, then the four
  * queues in two columns on desktop (replies, check-ins and tasks beside the
  * longer signals list; one column on a phone), set apart by space.
- * The accent colour marks only what is late.
+ * Red marks only what is late; an orange clock marks a follow-up that is due.
  */
 export function TodayScreen({ initial }: { initial: TodayPayload }) {
   const { data = initial, mutate } = useSWR<TodayPayload>(TODAY_KEY, fetchJson, { fallbackData: initial, refreshInterval: 60_000, revalidateOnFocus: true })
@@ -125,6 +126,7 @@ export function TodayScreen({ initial }: { initial: TodayPayload }) {
                   title={`${c.company ?? c.name ?? c.email} — day ${c.day}`}
                   detail={`${c.name && c.company ? `${c.name} · ` : ''}due ${shortDate(c.due_date)}${c.days_late > 0 ? ` · ${c.days_late} d late` : ' · today'}`}
                   late={c.days_late > 0}
+                  planned
                 >
                   <Link href={`/crm?campaign=${encodeURIComponent(c.campaign_id)}&deal=${c.deal_id}`} className="text-[13px] text-fg-70 hover:text-fg">
                     Open deal
@@ -174,7 +176,7 @@ export function TodayScreen({ initial }: { initial: TodayPayload }) {
                   right={
                     <span className="flex flex-wrap justify-end gap-1">
                       {s.sources.map((src) => (
-                        <Chip key={src}>{src}</Chip>
+                        <Chip key={src} tone={SOURCE_LABEL_TONE[src]}>{src}</Chip>
                       ))}
                     </span>
                   }
@@ -212,16 +214,22 @@ function Group({ title, count, href, linkLabel, empty, children }: { title: stri
 }
 
 /** A small neutral chip (source, status). */
-function Chip({ children }: { children: ReactNode }) {
-  return <span className="inline-flex h-6 items-center rounded-lg bg-secondary px-2 text-[12px] whitespace-nowrap text-fg-70">{children}</span>
+function Chip({ children, tone }: { children: ReactNode; tone?: Tone }) {
+  return (
+    <span className="inline-flex h-5 items-center gap-1.5 rounded-sm bg-secondary px-1.5 text-[12px] whitespace-nowrap text-fg-70">
+      {tone && <Dot tone={tone} />}
+      {children}
+    </span>
+  )
 }
 
-function Row({ title, detail, right, late, children }: { title: string; detail?: string; right?: ReactNode; late?: boolean; children?: ReactNode }) {
+function Row({ title, detail, right, late, planned, children }: { title: string; detail?: string; right?: ReactNode; late?: boolean; planned?: boolean; children?: ReactNode }) {
   return (
     <li className="flex h-[52px] items-center gap-x-4">
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[13px] text-fg" title={title}>
-          {late && <span aria-hidden data-late className="size-1.5 shrink-0 rounded-full bg-primary" />}
+          {planned && <Clock aria-hidden className="size-3.5 shrink-0 text-orange" strokeWidth={1.75} />}
+          {late && <span aria-hidden data-late className="size-1.5 shrink-0 rounded-full bg-red" />}
           <span className="truncate">{title}</span>
         </p>
         {detail && <p className="truncate text-[13px] text-fg-46" title={detail}>{detail}</p>}

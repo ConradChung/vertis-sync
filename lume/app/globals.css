@@ -68,6 +68,10 @@
   --color-violet-soft: var(--violet-soft);
   --color-green: var(--green);
   --color-amber: var(--amber);
+  --color-yellow: var(--yellow);
+  --color-indigo: var(--indigo);
+  --color-orange: var(--orange);
+  --color-slate: var(--slate);
   --color-red: var(--red);
   --color-cyan: var(--cyan);
 
@@ -189,10 +193,22 @@
   --fg-35: oklch(0.45 0 0);
   --line: var(--hairline);
 
-  /* Status colours: only ever inside small tinted chips. */
-  --green: oklch(0.8 0.17 155);
-  --amber: oklch(0.82 0.15 82);
-  --red: oklch(0.72 0.18 25);
+  /* Accent marks, sampled from the owner's Linear. Small marks only (14-18px
+     glyphs and dots: source and stage icons, health dots); never fills,
+     borders, buttons or large text. Lime (above) stays the primary accent.
+       yellow  in progress / working · Hiring · default project-type icon
+       indigo  done / won / paid / sent · Post comments
+       orange  waiting or planned · Influencers
+       green   health / live
+       red     overdue / error / alarm
+       slate   Reddit · neutral project icon */
+  --yellow: oklch(0.7983 0.1621 86.1); /* #EBB409 */
+  --indigo: oklch(0.4999 0.1803 275.5); /* #4B51C7 */
+  --orange: oklch(0.7197 0.1534 53.5); /* #ED863A */
+  --green: oklch(0.6647 0.1814 144.9); /* #36AF44 */
+  --red: oklch(0.667 0.1746 21); /* #EC5F64 */
+  --slate: oklch(0.6497 0.0335 258.9); /* #8390A4 */
+  --amber: var(--yellow); /* legacy name for the working/attention colour */
   --cyan: oklch(0.8 0 0);
 
   /* Legacy names → palette */
@@ -271,9 +287,14 @@
   --fg-24: oklch(0.58 0 0);
   --fg-35: oklch(0.65 0 0);
 
-  --green: oklch(0.45 0.13 155);
-  --amber: oklch(0.5 0.12 70);
-  --red: oklch(0.5 0.19 25);
+  /* Same hues, darkened only as far as needed to hold 3:1 on white. */
+  --yellow: oklch(0.66 0.15 86);
+  --indigo: oklch(0.5 0.18 275.5);
+  --orange: oklch(0.62 0.16 53.5);
+  --green: oklch(0.55 0.16 145);
+  --red: oklch(0.58 0.2 21);
+  --slate: oklch(0.55 0.04 259);
+  --amber: var(--yellow);
   --cyan: oklch(0.32 0 0);
 
   --violet-soft: var(--fg);

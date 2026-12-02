@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Check, ChevronDown, ChevronUp, Copy, ExternalLink, Mail, Phone, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SimpleSelect } from '@/components/ui/simple-select'
+import { Dot } from '@/components/ui/marks'
 import { fetchJson } from '@/hooks/fetcher'
 import { copyText, SIGNAL_LABEL, SKIP_LABEL, type HiringRow } from '@/lib/hiring/view'
 import { cn } from '@/lib/utils'
@@ -155,7 +156,11 @@ function Row({ row, onDone }: { row: HiringRow; onDone: () => void }) {
             <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full min-w-0 flex-col items-start gap-0.5 text-left" aria-expanded={open}>
               <span className="flex w-full items-center gap-1.5">
                 <span className="truncate font-medium text-fg">{row.draft_subject}</span>
-                {row.draft_status === 'needs_edit' && <span className="shrink-0 rounded-md bg-amber/12 px-1.5 py-px text-[10.5px] text-amber">Needs edit</span>}
+                {row.draft_status === 'needs_edit' && (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-secondary px-1.5 py-px text-[11px] text-fg-70">
+                    <Dot tone="orange" /> Needs edit
+                  </span>
+                )}
                 {open ? <ChevronUp className="size-3.5 shrink-0 text-fg-46" /> : <ChevronDown className="size-3.5 shrink-0 text-fg-46" />}
               </span>
               {!open && <span className="line-clamp-2 text-fg-46">{row.draft_body}</span>}
@@ -228,13 +233,15 @@ export function HiringSheet() {
             const on = data?.config.lanes[l] ?? false
             const last = data?.last_runs[l]
             return (
-              <span key={l} className={cn('flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px]', on ? 'bg-green/10 text-green' : 'bg-white/[0.04] text-fg-46')} title={last ? `Last run ${day(last.started_at)} · ${last.status}` : 'No run yet'}>
-                <span className={cn('size-1.5 rounded-full', on ? 'bg-green' : 'bg-fg-24')} />
+              <span key={l} className="flex items-center gap-1.5 rounded-sm bg-secondary px-2 py-1 text-[12px] text-fg-70" title={last ? `Last run ${day(last.started_at)} · ${last.status}` : 'No run yet'}>
+                <Dot tone={on ? 'green' : 'grey'} />
                 {SIGNAL_LABEL[l]} {on ? 'on' : 'off'}
               </span>
             )
           })}
-          {data?.config.dry_run && <span className="rounded-lg bg-amber/10 px-2 py-1 text-[12px] text-amber">Dry run: notices stay in Lume</span>}
+          {data?.config.dry_run && <span className="flex items-center gap-1.5 rounded-sm bg-secondary px-2 py-1 text-[12px] text-fg-70">
+              <Dot tone="yellow" /> Dry run: notices stay in Lume
+            </span>}
         </div>
         {data && (
           <span className="font-mono text-[12px] text-fg-46 tabular-nums">

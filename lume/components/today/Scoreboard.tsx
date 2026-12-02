@@ -42,9 +42,9 @@ function Delta({ history, prevToDate }: { history: readonly number[] | undefined
     <span
       data-delta={up ? 'up' : 'down'}
       title="Conversations so far this week against the same point last week"
-      className={cn('absolute top-3 right-3 inline-flex h-5 sm:top-4 sm:right-4 items-center gap-1 rounded-lg px-2 text-[12px] font-medium tabular-nums', up ? 'bg-green/12 text-green' : 'bg-red/12 text-red')}
+      className="absolute top-3 right-3 inline-flex h-5 items-center gap-1 rounded-sm bg-secondary px-1.5 text-[12px] font-medium text-fg-70 tabular-nums sm:top-4 sm:right-4"
     >
-      <Icon className="size-3" strokeWidth={2} aria-hidden />
+      <Icon className={cn('size-3', up ? 'text-green' : 'text-fg-46')} strokeWidth={2} aria-hidden />
       {Math.abs(d)}%
     </span>
   )

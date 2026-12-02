@@ -16,6 +16,7 @@ import {
 import { Hourglass } from 'lucide-react'
 import { PilotLine } from '@/components/crm/PilotLine'
 import { Badge } from '@/components/ui/badge'
+import { StageGlyph } from '@/components/ui/marks'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { CampaignBadge, LeadAvatar, RelTime, SourceBadge } from '@/components/crm/parts'
 import { conversions, countByStage } from '@/lib/crm/stages'
@@ -125,6 +126,7 @@ function Column({
       )}
     >
       <header className="flex items-center gap-2 px-4 pt-3 pb-2">
+        <StageGlyph stage={stage.name} />
         <h3 className="truncate text-sm font-medium text-foreground">{stage.name}</h3>
         <Badge variant="secondary" className="h-5 rounded-lg px-1.5 text-[12px] tabular-nums">
           {count}
@@ -205,8 +207,8 @@ export function DealCard({
         <SourceBadge source={d.source} />
         {showCampaign && <CampaignBadge name={campaignName(d.campaign_id)} />}
         {awaiting && (
-          <Badge variant="outline" className="h-5 gap-1 rounded-lg border-transparent bg-amber/12 px-2 text-[11px] font-normal text-amber">
-            <Hourglass size={11} strokeWidth={1.75} aria-hidden /> Awaiting approval
+          <Badge variant="secondary" className="h-5 gap-1 rounded-sm px-1.5 text-[11px] font-normal text-fg-70">
+            <Hourglass size={11} strokeWidth={1.75} aria-hidden className="text-orange" /> Awaiting approval
           </Badge>
         )}
       </div>
