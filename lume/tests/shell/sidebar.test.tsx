@@ -45,7 +45,7 @@ describe('navigation structure', () => {
       ['more', 'More', false],
       ['admin', 'Admin', false],
     ])
-    expect(SIDEBAR[0].tabs.map((t) => t.label)).toEqual(['Today', 'Signals', 'Pipeline', 'Replies', 'Agent'])
+    expect(SIDEBAR[0].tabs.map((t) => t.label)).toEqual(['Today', 'Live', 'Signals', 'Pipeline', 'Replies', 'Agent'])
     expect(SIDEBAR[1].tabs.map((t) => t.label)).toEqual(['Import', 'Leads', 'Progress', 'Rotate', 'Campaigns'])
     expect(SIDEBAR[2].tabs.map((t) => t.label)).toEqual(['Calendar', 'Overview', 'Approvals'])
     expect(SIDEBAR[3].tabs.map((t) => t.label)).toEqual(['Playground', 'Operator', 'Settings'])
@@ -213,5 +213,12 @@ describe('AppHeader', () => {
   it('shows no operator chip for the owner', () => {
     render(<AppHeader pathname="/today" onMenu={vi.fn()} />)
     expect(screen.queryByText('Operator:')).toBeNull()
+  })
+})
+
+describe('Live in the navigation', () => {
+  it('sits directly under Today in the first group and has its own breadcrumb', () => {
+    expect(SIDEBAR[0].tabs.slice(0, 2).map((t) => t.label)).toEqual(['Today', 'Live'])
+    expect(breadcrumbFor('/live')).toMatchObject({ section: 'Workspace', page: 'Live' })
   })
 })

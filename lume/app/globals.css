@@ -834,3 +834,13 @@ html[data-chat] [data-top-band] {
 .operator-page .muted { color: var(--muted-foreground); }
 .operator-page .urgent { color: var(--destructive); font-weight: 600; }
 .operator-page a { text-decoration: underline; }
+
+/* /live: a pulse makes one lap of its ring (about 3 s); this page animates regardless of the OS reduced-motion setting. */
+@keyframes live-lap {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
