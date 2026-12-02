@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+import { DotMatrixChart } from '@/components/ui/dot-matrix-chart'
 import type { Scoreboard as Board } from '@/lib/scoreboard/count'
 import { sendJson } from '@/lib/validate/client'
 import { cn } from '@/lib/utils'
@@ -10,6 +12,32 @@ const STATS: { key: keyof Board['counts']; label: string }[] = [
   { key: 'pilots_started', label: 'Pilots started' },
   { key: 'pilots_paid', label: 'Pilots paid' },
 ]
+
+/** Percent change of this week's conversations on last week's, as the small chip in the card corner. Only where last week had some (a real comparison). */
+export function deltaOf(history: readonly number[] | undefined): number | null {
+  if (!history || history.length < 2) return null
+  const prev = history[history.length - 2]
+  const cur = history[history.length - 1]
+  if (!(prev > 0) || cur === prev) return null
+  return Math.round(((cur - prev) / prev) * 1000) / 10
+}
+
+function Delta({ history }: { history: readonly number[] | undefined }) {
+  const d = deltaOf(history)
+  if (d === null) return null
+  const up = d > 0
+  const Icon = up ? ArrowUp : ArrowDown
+  return (
+    <span
+      data-delta={up ? 'up' : 'down'}
+      title="Conversations this week against last week"
+      className={cn('absolute top-5 right-5 inline-flex h-6 items-center gap-1 rounded-lg px-2 text-[12px] font-medium tabular-nums', up ? 'bg-green/12 text-green' : 'bg-red/12 text-red')}
+    >
+      <Icon className="size-3" strokeWidth={2} aria-hidden />
+      {Math.abs(d)}%
+    </span>
+  )
+}
 
 /**
  * This week's scoreboard: three counts from the CRM and the one line the
@@ -55,23 +83,35 @@ export function Scoreboard({
   }
 
   return (
-    <section aria-label={`Scoreboard, week of ${board.week.label}`} className={cn('flex flex-col gap-6', className)}>
+    <section aria-label={`Scoreboard, week of ${board.week.label}`} className={cn('flex flex-col gap-4', className)}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-[15px] font-medium text-fg">This week</h2>
-        <span className="font-mono text-[12px] text-fg-46">{board.week.label}</span>
+        <h2 className="text-[14px] font-medium text-fg-46">This week</h2>
+        <span className="text-[13px] text-fg-46">{board.week.label}</span>
       </div>
-      <div className={wide ? 'grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-x-16' : 'contents'}>
-        <dl className="grid grid-cols-3 gap-4">
+      <div className={wide ? 'grid gap-3 lg:grid-cols-[1fr_1fr_1fr_1.5fr]' : 'contents'}>
+        <dl className={wide ? 'contents' : 'grid grid-cols-3 gap-4'}>
           {STATS.map((s) => (
-            <div key={s.key} className="flex flex-col gap-2">
-              <dd data-stat={s.key} className="font-mono text-[40px] leading-none font-medium text-fg tabular-nums max-sm:text-[32px]">
+            <div key={s.key} className={cn('relative flex flex-col gap-1.5', wide && 'glass rounded-2xl p-5')}>
+              {wide && s.key === 'conversations' && <Delta history={board.history} />}
+              <dd data-stat={s.key} className="text-[40px] leading-none font-semibold tracking-[-0.03em] text-fg tabular-nums">
                 {board.counts[s.key]}
               </dd>
-              <dt className="text-[13px] text-fg-46">{s.label}</dt>
+              <dt className="text-[14px] text-fg-46">{s.label}</dt>
+              {wide && s.key === 'conversations' && (
+                <DotMatrixChart
+                  values={board.history ?? []}
+                  rows={6}
+                  colsPerValue={2}
+                  gapCols={1}
+                  emptyColumns={23}
+                  label={board.history ? `Conversations per week, last ${board.history.length} weeks` : 'Conversations per week: no history yet'}
+                  className="mt-3"
+                />
+              )}
             </div>
           ))}
         </dl>
-        <div className="flex flex-col gap-2">
+        <div className={cn('flex flex-col gap-2', wide && 'glass justify-between rounded-2xl p-5')}>
           <label htmlFor="top-objection" className="text-[13px] text-fg-46">
             Top objection
           </label>
@@ -90,9 +130,9 @@ export function Scoreboard({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur()
                 }}
-                className="h-10 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[14px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-10 min-w-0 flex-1 rounded-lg bg-secondary px-3 text-[14px] text-fg outline-none placeholder:text-fg-24 focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <span aria-live="polite" className="w-16 shrink-0 font-mono text-[11px] text-fg-46">
+              <span aria-live="polite" className="w-16 shrink-0 text-[12px] text-fg-46">
                 {state === 'saving' ? 'Saving' : state === 'saved' ? 'Saved' : state === 'error' ? 'Not saved' : ''}
               </span>
             </div>

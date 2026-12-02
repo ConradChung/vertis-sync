@@ -3,8 +3,8 @@ import { waitingOf } from '@/lib/replies/waiting'
 import { cn } from '@/lib/utils'
 
 /**
- * How long a row has waited. Plain grey text until it passes 5 minutes;
- * then it takes the accent fill, the one high-signal status on the page.
+ * How long a row has waited, as a small chip: neutral grey until it passes
+ * 5 minutes, then a tinted red chip (the one high-signal status on the page).
  */
 export function WaitChip({ since, now, className }: { since: string; now: Date | number; className?: string }) {
   const w = waitingOf(since, now)
@@ -14,8 +14,8 @@ export function WaitChip({ since, now, className }: { since: string; now: Date |
       data-overdue={w.overdue ? '1' : undefined}
       title={w.overdue ? 'Waiting over 5 minutes' : 'Waiting'}
       className={cn(
-        'inline-flex h-6 shrink-0 items-center gap-1 font-mono text-[12px] tabular-nums',
-        w.overdue ? 'rounded-full bg-primary px-2 font-medium text-primary-foreground' : 'text-fg-46',
+        'inline-flex h-6 shrink-0 items-center gap-1 rounded-lg px-2 text-[12px] tabular-nums',
+        w.overdue ? 'bg-red/15 font-medium text-red' : 'bg-secondary text-fg-46',
         className
       )}
     >

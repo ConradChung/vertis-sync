@@ -29,7 +29,7 @@ export const OPEN_PALETTE_EVENT = 'lume:open-palette'
 
 type View = 'board' | 'table'
 
-const PRESSED = 'aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary'
+const PRESSED = 'aria-pressed:bg-surface-2 aria-pressed:text-foreground aria-pressed:hover:bg-surface-2'
 
 /**
  * The CRM console: breadcrumb + [Board|Table] + ⌘K (+ a campaign switcher on
@@ -265,7 +265,7 @@ export function CrmWorkspace({
 
 function NoDeals({ all }: { all: boolean }) {
   return (
-    <Empty className="glass h-full min-h-[360px] rounded-xl border-0">
+    <Empty className="glass h-full min-h-[360px] rounded-2xl border-0">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Users strokeWidth={1.75} />
@@ -284,12 +284,12 @@ function LoadingSkeleton() {
     <div className="flex gap-6" aria-busy aria-label="Loading pipeline">
       <div className="w-[240px] shrink-0 space-y-2.5">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-20 w-full rounded-xl" />
+          <Skeleton key={i} className="h-20 w-full rounded-2xl" />
         ))}
       </div>
       <div className="flex flex-1 gap-3 overflow-hidden">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[420px] w-[264px] shrink-0 rounded-xl" />
+          <Skeleton key={i} className="h-[420px] w-[280px] shrink-0 rounded-2xl" />
         ))}
       </div>
     </div>

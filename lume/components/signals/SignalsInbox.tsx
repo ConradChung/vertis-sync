@@ -36,6 +36,13 @@ const STATUS_LABEL: Record<SignalStatus, string> = {
   replied: 'Replied',
   dropped: 'Dropped',
 }
+/** Status as a small tinted chip: colour is a signal (working amber, replied green), never decoration. */
+const STATUS_TONE: Record<SignalStatus, string> = {
+  new: '',
+  working: 'border-transparent bg-amber/12 text-amber dark:bg-amber/12',
+  replied: 'border-transparent bg-green/12 text-green dark:bg-green/12',
+  dropped: 'text-fg-46',
+}
 const TOUCH_LABEL: Record<TouchChannel, string> = {
   email: 'Email',
   linkedin: 'LinkedIn',
@@ -172,19 +179,19 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
   const everything = counts ? counts.new + counts.working + counts.replied + counts.dropped : null
 
   return (
-    <Surface className="gap-8">
+    <Surface className="gap-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div role="group" aria-label="Status" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+        <div role="group" aria-label="Status" className="flex flex-wrap items-center gap-1 text-[13px]">
           {(['all', ...SIGNAL_STATUSES] as const).map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={status === s}
               onClick={() => setStatus(s)}
-              className={cn('outline-none hover:text-fg focus-visible:underline', status === s ? 'font-medium text-fg' : 'text-fg-46')}
+              className={cn('h-8 rounded-lg px-2.5 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', status === s ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
             >
               {s === 'all' ? 'All' : STATUS_LABEL[s]}
-              {counts && <span className="ml-1 font-mono text-[12px] text-fg-46 tabular-nums">{s === 'all' ? everything : counts[s]}</span>}
+              {counts && <span className="ml-1.5 text-[12px] text-fg-46 tabular-nums">{s === 'all' ? everything : counts[s]}</span>}
             </button>
           ))}
         </div>
@@ -194,7 +201,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
             aria-pressed={min500}
             title="Only accounts with 500 or more doors"
             onClick={() => setMin500((v) => !v)}
-            className={cn('text-[13px] outline-none hover:text-fg focus-visible:underline', min500 ? 'font-medium text-fg' : 'text-fg-46')}
+            className={cn('h-8 rounded-lg px-2.5 text-[13px] tabular-nums outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', min500 ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
           >
             {MIN_DOORS_FILTER}+
           </button>
@@ -216,7 +223,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
               onChange={(e) => setTyped(e.target.value)}
               placeholder={view === 'reddit' ? 'Search author' : 'Search company or person'}
               aria-label="Search"
-              className="h-8 w-full rounded-lg sm:w-60 bg-secondary pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-8 w-full rounded-lg sm:w-60 bg-secondary pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-fg-24 focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
         </div>
@@ -232,8 +239,8 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
       {data && rows.length === 0 && <p className="text-[13px] text-fg-46">{everything === 0 ? 'No signal accounts yet.' : 'No accounts match.'}</p>}
 
       {rows.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <div data-heads className={cn('hidden gap-x-5 text-[12px] text-fg-46 xl:grid', GRID[view])}>
+        <div className="flex flex-col">
+          <div data-heads className={cn('hidden gap-x-5 border-b border-border pb-2.5 text-[13px] text-fg-46 xl:grid', GRID[view])}>
             {[...HEADS[view], 'Touches', 'Status', 'Pipeline'].map((h) =>
               h === 'Doors' ? (
                 <button
@@ -241,7 +248,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
                   type="button"
                   aria-label={'Sort by doors' + (doorSort ? (doorSort === 'desc' ? ', highest first' : ', lowest first') : '')}
                   onClick={() => setDoorSort((d) => (d === null ? 'desc' : d === 'desc' ? 'asc' : null))}
-                  className={cn('inline-flex items-center gap-1 text-left outline-none hover:text-fg focus-visible:underline', doorSort && 'text-fg')}
+                  className={cn('inline-flex items-center gap-1 text-right outline-none hover:text-fg focus-visible:underline xl:justify-self-end', doorSort && 'text-fg')}
                 >
                   Doors
                   {doorSort === 'desc' ? <ArrowDown className="size-3" strokeWidth={1.75} aria-hidden /> : doorSort === 'asc' ? <ArrowUp className="size-3" strokeWidth={1.75} aria-hidden /> : null}
@@ -253,7 +260,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
               )
             )}
           </div>
-          <ul aria-label="Signal accounts" className="flex flex-col gap-7">
+          <ul aria-label="Signal accounts" className="flex flex-col divide-y divide-border">
             {rows.map((r) => (
               <Row key={r.key} row={r} view={view} dealId={r.deal_id ?? made[r.key] ?? null} busy={busy.has(r.key)} onPatch={patch} onAdd={addToPipeline} />
             ))}
@@ -309,7 +316,7 @@ function Row({
   onAdd: (r: SignalRow) => void
 }) {
   return (
-    <li data-key={r.key} className={cn('grid gap-x-5 gap-y-2 xl:items-center', GRID[view])}>
+    <li data-key={r.key} className={cn('grid gap-x-5 gap-y-2 py-3 xl:items-center', GRID[view])}>
       {cellsFor(view, r)}
 
       <div className="max-xl:mt-1">
@@ -324,7 +331,7 @@ function Row({
         <SimpleSelect
           aria-label={'Status of ' + r.name}
           size="sm"
-          className="w-28"
+          className={cn('w-28', STATUS_TONE[r.status])}
           value={r.status}
           disabled={busy}
           onValueChange={(v) => {
@@ -480,22 +487,22 @@ const doorsTitle = (d: DoorCount) => {
 function DoorsCell({ r }: { r: SignalRow }) {
   const held = r.held ?? []
   return (
-    <div data-doors className="min-w-0">
+    <div data-doors className="min-w-0 xl:text-right">
       <p className="mb-1 text-[12px] text-fg-46 xl:hidden">Doors</p>
       {r.doors ? (
-        <span title={doorsTitle(r.doors)} className="font-mono text-[13px] text-fg tabular-nums">
+        <span title={doorsTitle(r.doors)} className="text-[14px] font-medium text-fg tabular-nums">
           {formatDoors(r.doors.count)}
         </span>
       ) : (
         <Muted>Unknown</Muted>
       )}
       {!r.doors && held.length === 0 && typeof r.hiring_id === 'number' && (
-        <div className="mt-2">
+        <div className="mt-2 xl:flex xl:justify-end">
           <HiringUnits id={r.hiring_id} name={r.name} />
         </div>
       )}
       {held.length > 0 && (
-        <div className="mt-2 flex flex-col gap-2">
+        <div className="mt-2 flex flex-col gap-2 xl:items-end">
           {held.map((h) => (
             <HeldUnits key={h.id} id={h.id} name={h.name} />
           ))}
@@ -521,7 +528,7 @@ function DateCell({ at }: { at: string | null | undefined }) {
 function CompanyCell({ r }: { r: SignalRow }) {
   const tel = phoneHref(r.phone)
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 overflow-hidden">
       <p className="truncate text-[14px] font-medium text-fg">{r.name}</p>
       {(r.domain || tel) && (
         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] text-fg-46">
@@ -634,10 +641,16 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
             r.newest.label
           )}
         </p>
-        <p className="mt-1 flex flex-wrap gap-x-3 text-[12px] text-fg-46">
-          <span data-sources>{r.sources.map((s) => SOURCE_LABEL[s]).join(' · ')}</span>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-fg-46">
+          <span data-sources className="flex flex-wrap gap-1">
+            {r.sources.map((s) => (
+              <span key={s} className="inline-flex h-5 items-center rounded-md bg-secondary px-1.5 text-[12px] text-fg-70">
+                {SOURCE_LABEL[s]}
+              </span>
+            ))}
+          </span>
           {r.newest.at && (
-            <time dateTime={r.newest.at} className="font-mono tabular-nums">
+            <time dateTime={r.newest.at} className="tabular-nums">
               {day(r.newest.at)}
             </time>
           )}

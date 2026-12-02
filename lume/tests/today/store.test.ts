@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
   getScoreboard: vi.fn(),
+  getConversationHistory: vi.fn(),
   loadAllRows: vi.fn(),
   loadWaitingReplies: vi.fn(),
   getPilotDeals: vi.fn(),
   listOpenTasksDue: vi.fn(),
 }))
-vi.mock('@/lib/scoreboard/store', () => ({ getScoreboard: m.getScoreboard }))
+vi.mock('@/lib/scoreboard/store', () => ({ getScoreboard: m.getScoreboard, getConversationHistory: m.getConversationHistory }))
 vi.mock('@/lib/signals/store', () => ({ loadAllRows: m.loadAllRows }))
 vi.mock('@/lib/replies/store', () => ({ loadWaitingReplies: m.loadWaitingReplies }))
 vi.mock('@/lib/crm/service', () => ({ getPilotDeals: m.getPilotDeals }))
@@ -30,6 +31,7 @@ const signal = (key: string, name: string, o: Record<string, unknown> = {}) => (
 beforeEach(() => {
   vi.clearAllMocks()
   m.getScoreboard.mockResolvedValue(board)
+  m.getConversationHistory.mockResolvedValue([0, 1, 0, 2, 1, 0, 3, 4])
   m.loadAllRows.mockResolvedValue({
     failed: [],
     rows: [
@@ -70,7 +72,7 @@ describe('loadToday (the Today queue)', () => {
   it('queues untouched signals, replies waiting over 5 minutes, check-ins due and tasks due', async () => {
     const t = await loadToday(now)
     expect(t.today).toBe('2026-11-26')
-    expect(t.scoreboard).toEqual(board)
+    expect(t.scoreboard).toEqual({ ...board, history: [0, 1, 0, 2, 1, 0, 3, 4] })
     // Only accounts still new with no touch ticked; a touched or working one is not in the queue,
     // and a Reddit-only account is research, not a lead: not listed and not counted.
     expect(t.queue.signals.total).toBe(1)

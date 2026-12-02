@@ -8,7 +8,7 @@ export function NavBadge({ count, className }: { count: number | null | undefine
   return (
     <span
       data-nav-badge
-      className={cn('inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber px-1 font-mono text-[10.5px] leading-none font-semibold text-black tabular-nums', className)}
+      className={cn('inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--amber)_18%,var(--surface-1))] px-1.5 text-[11px] leading-none font-medium text-amber tabular-nums', className)}
     >
       {text}
       <span className="sr-only"> waiting for approval</span>

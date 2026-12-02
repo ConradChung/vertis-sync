@@ -359,7 +359,7 @@ export function ProgressSkeleton() {
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading progress">
       <div className="flex gap-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[76px] w-[212px] shrink-0 rounded-xl bg-(--glass-fill) p-3.5 backdrop-blur-xl">
+          <div key={i} className="h-[76px] w-[212px] shrink-0 rounded-xl bg-(--glass-fill) p-3.5">
             <ShimmerBar className="h-3 w-3/4" />
           </div>
         ))}

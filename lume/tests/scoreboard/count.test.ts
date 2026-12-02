@@ -68,3 +68,27 @@ describe('countScoreboard', () => {
     expect(countScoreboard([], [], week)).toEqual({ conversations: 0, pilots_started: 0, pilots_paid: 0 })
   })
 })
+
+describe('conversation history (the Today chart)', () => {
+  it('is eight Monday-to-Monday weeks, oldest first, ending with the current one', async () => {
+    const { historyWeeks, HISTORY_WEEKS } = await import('@/lib/scoreboard/count')
+    const weeks = historyWeeks(new Date('2026-11-26T20:00:00Z'))
+    expect(weeks).toHaveLength(HISTORY_WEEKS)
+    expect(weeks[weeks.length - 1].start).toBe('2026-11-23')
+    expect(weeks[0].start).toBe('2026-10-05')
+    for (let i = 1; i < weeks.length; i++) expect(weeks[i - 1].end).toBe(weeks[i].start)
+  })
+
+  it('counts each deal once per week it entered Conversation, and ignores other stages', async () => {
+    const { conversationHistory, historyWeeks } = await import('@/lib/scoreboard/count')
+    const weeks = historyWeeks(new Date('2026-11-26T20:00:00Z'))
+    const changes = [
+      { deal_id: 'a', to: 'Conversation', occurred_at: '2026-11-24T15:00:00Z' },
+      { deal_id: 'a', to: 'Conversation', occurred_at: '2026-11-25T15:00:00Z' },
+      { deal_id: 'b', to: 'Conversation', occurred_at: '2026-11-17T15:00:00Z' },
+      { deal_id: 'c', to: 'Paid', occurred_at: '2026-11-24T15:00:00Z' },
+      { deal_id: 'd', to: 'Conversation', occurred_at: '2026-09-01T15:00:00Z' },
+    ]
+    expect(conversationHistory(changes, weeks)).toEqual([0, 0, 0, 0, 0, 0, 1, 1])
+  })
+})

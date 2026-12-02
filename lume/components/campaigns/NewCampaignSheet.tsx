@@ -85,7 +85,7 @@ function fromSuggestion(d: SuggestResponse): FormState {
 export function NewCampaignSheet(p: NewCampaignSheetProps) {
   return (
     <Sheet open={p.open} onOpenChange={p.onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto border-0 bg-black/85 backdrop-blur-2xl sm:max-w-lg">
+      <SheetContent side="right" className="w-full overflow-y-auto border-0 bg-black/85 sm:max-w-lg">
         {p.open && <NewCampaignForm key={srcKey(p.jobId, p.listId)} {...p} />}
       </SheetContent>
     </Sheet>

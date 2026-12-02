@@ -59,7 +59,7 @@ export function RunSwitcher({ runs, selectedId, statusOf, onSelect, loaded = tru
   }, [runs, q])
 
   if (loaded && runs.length === 0) {
-    return <p className="rounded-xl bg-(--glass-fill) px-4 py-3 text-[12.5px] text-fg-46 backdrop-blur-xl">No CSV runs in the last 4 months — import one and it shows up here.</p>
+    return <p className="rounded-xl bg-(--glass-fill) px-4 py-3 text-[12.5px] text-fg-46">No CSV runs in the last 4 months — import one and it shows up here.</p>
   }
 
   let lastMonth = ''
@@ -74,7 +74,7 @@ export function RunSwitcher({ runs, selectedId, statusOf, onSelect, loaded = tru
       >
         <PopoverTrigger
           aria-label={selected ? `CSV: ${selected.title}. Change CSV` : 'Choose a CSV'}
-          className="flex h-12 max-w-full min-w-0 items-center gap-3 rounded-2xl bg-(--glass-fill) pr-3 pl-4 text-left backdrop-blur-xl outline-none transition-colors hover:bg-(--glass-fill-strong) focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-(--glass-fill-strong) sm:min-w-[380px]"
+          className="flex h-12 max-w-full min-w-0 items-center gap-3 rounded-2xl bg-(--glass-fill) pr-3 pl-4 text-left outline-none transition-colors hover:bg-(--glass-fill-strong) focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-(--glass-fill-strong) sm:min-w-[380px]"
         >
           {selected ? (
             <>
@@ -92,7 +92,7 @@ export function RunSwitcher({ runs, selectedId, statusOf, onSelect, loaded = tru
           <span className="font-mono text-[11px] text-fg-46 tabular-nums">{runs.length}</span>
           <ChevronDown className="size-4 shrink-0 text-fg-46" aria-hidden />
         </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={8} className="w-[min(440px,calc(100vw-2rem))] gap-2 rounded-2xl bg-black/75 p-2 ring-0 backdrop-blur-2xl">
+        <PopoverContent align="start" sideOffset={8} className="w-[min(440px,calc(100vw-2rem))] gap-2 rounded-2xl bg-black/75 p-2 ring-0">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-fg-46" aria-hidden />
             <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter CSVs…" aria-label="Filter CSVs" className="h-9 pl-8 text-[12.5px]" />

@@ -29,7 +29,7 @@ export function RotationQueues() {
   const blockers = data.tags.flatMap((t) => t.campaigns).filter((c) => c.active > 0 && /paused|stopped/i.test(c.status ?? ''))
 
   return (
-    <section aria-label="Lead bank by tag" className="flex flex-col gap-3 rounded-2xl bg-(--glass-fill) p-4 backdrop-blur-xl sm:p-5">
+    <section aria-label="Lead bank by tag" className="flex flex-col gap-3 rounded-2xl bg-(--glass-fill) p-4 sm:p-5">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 className="text-[15px] font-semibold text-fg">Lead bank → Instantly</h2>
         <p className="font-mono text-[11.5px] text-fg-46 tabular-nums">

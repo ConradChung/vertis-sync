@@ -223,7 +223,7 @@ function Details({ node, run, job }: { node: FlowNode; run: RunSummary; job: Job
 }
 
 /** Nested panels (barriers, names, no-location) sit as quiet wells inside the one dark surface. */
-const WELLS = '[&_[data-slot=card]]:border-transparent [&_[data-slot=card]]:bg-white/[0.045] [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:backdrop-blur-none'
+const WELLS = '[&_[data-slot=card]]:border-transparent [&_[data-slot=card]]:bg-white/[0.045] [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:'
 
 /**
  * The selected step: heading and state, one line on what it means, the

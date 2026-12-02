@@ -219,7 +219,7 @@ export function HiringSheet() {
   const { data, error, mutate } = useSWR<Payload>(`/api/signals/hiring?${qs}`, fetchJson, { refreshInterval: 60_000 })
 
   return (
-    <section aria-label="Hiring Ops Signal" className="flex flex-col gap-4 rounded-2xl bg-(--glass-fill) p-4 backdrop-blur-xl sm:p-5">
+    <section aria-label="Hiring Ops Signal" className="flex flex-col gap-4 rounded-2xl bg-(--glass-fill) p-4 sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <div className="flex flex-wrap items-center gap-2" aria-label="Lanes">
           {(['hiring', 'new_manager', 'expansion'] as const).map((l) => {

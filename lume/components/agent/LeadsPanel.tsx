@@ -243,7 +243,7 @@ export function LeadsPanel({ setId, refreshKey }: { setId: string; refreshKey: n
       ) : (
       <div className="thin-scroll min-h-0 flex-1 overflow-auto px-2">
         <Table className="text-[12.5px]">
-          <TableHeader className="sticky top-0 z-[1] bg-[var(--glass-fill-strong)] backdrop-blur-md">
+          <TableHeader className="sticky top-0 z-[1] bg-[var(--glass-fill-strong)]">
             <TableRow>
               <TableHead className="w-8">
                 <Checkbox
@@ -345,7 +345,7 @@ function SourceTable({
   return (
     <div className="thin-scroll min-h-0 flex-1 overflow-auto px-2">
       <Table className="text-[12.5px]" aria-label="Leads">
-        <TableHeader className="sticky top-0 z-[1] bg-[var(--glass-fill-strong)] backdrop-blur-md">
+        <TableHeader className="sticky top-0 z-[1] bg-[var(--glass-fill-strong)]">
           <TableRow>
             <TableHead className="w-8">
               <Checkbox checked={allOnPage} onCheckedChange={(v) => onAll(!!v)} aria-label="Select all on this page" />

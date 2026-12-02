@@ -99,7 +99,7 @@ export function SkillMenu({
         className={
           compact
             ? 'grid size-9 shrink-0 place-items-center rounded-full text-fg-46 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:text-fg'
-            : 'inline-flex h-8 items-center gap-1.5 rounded-full border border-(--glass-border) bg-(--glass-fill) px-3 text-[12.5px] text-fg-70 backdrop-blur-md transition-colors outline-none hover:border-primary/50 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:border-primary/60 data-popup-open:text-fg'
+            : 'inline-flex h-8 items-center gap-1.5 rounded-full border border-(--glass-border) bg-(--glass-fill) px-3 text-[12.5px] text-fg-70 transition-colors outline-none hover:border-primary/50 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:border-primary/60 data-popup-open:text-fg'
         }
       >
         {compact ? (

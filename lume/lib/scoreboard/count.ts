@@ -1,4 +1,6 @@
 import type { Week } from '@/lib/scoreboard/week'
+import { weekOf } from '@/lib/scoreboard/week'
+import { addDays } from '@/lib/crm/pilot'
 
 /** The weekly scoreboard's three counts (pure). */
 export interface ScoreCounts {
@@ -43,8 +45,24 @@ export function countScoreboard(changes: readonly StageChange[], starts: readonl
   return { conversations: entered('Conversation'), pilots_started: started.size, pilots_paid: entered('Paid') }
 }
 
+/** How many weeks of Conversation history the Today chart draws (this week last). */
+export const HISTORY_WEEKS = 8
+
+/** The `HISTORY_WEEKS` weeks ending with the one holding `now`, oldest first (pure). */
+export function historyWeeks(now: Date | string | number = new Date(), n: number = HISTORY_WEEKS): Week[] {
+  const cur = weekOf(now)
+  return Array.from({ length: n }, (_, i) => weekOf(`${addDays(cur.start, -7 * (n - 1 - i))}T12:00:00Z`))
+}
+
+/** Deals that entered Conversation in each week, oldest first (pure; one count per deal per week). */
+export function conversationHistory(changes: readonly StageChange[], weeks: readonly Week[]): number[] {
+  return weeks.map((w) => countScoreboard(changes, [], w).conversations)
+}
+
 export interface Scoreboard {
   week: Pick<Week, 'start' | 'end' | 'label'>
   counts: ScoreCounts
+  /** Conversations per week for the last `HISTORY_WEEKS` weeks, oldest first, this week last. Absent when it could not be read. */
+  history?: number[]
   top_objection: string | null
 }

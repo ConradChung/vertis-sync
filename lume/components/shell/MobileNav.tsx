@@ -2,25 +2,21 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Ellipsis, Search } from 'lucide-react'
-import { ThemeToggle } from '@/components/theme/ThemeToggle'
-import { OperatorChip } from '@/components/shell/OperatorChip'
+import { Ellipsis } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { APPROVALS_HREF, TABS, isActiveTab } from '@/components/shell/tabs'
 import { NavBadge } from '@/components/shell/NavBadge'
-import { ADMIN, MORE, NAV, VOLUME, type NavTab } from '@/components/shell/nav'
+import { ADMIN, MORE, VOLUME, type NavTab } from '@/components/shell/nav'
 import { cn } from '@/lib/utils'
-import { LumeMark } from './LumeMark'
-
-const openPalette = () => window.dispatchEvent(new Event('lume:open-palette'))
 
 /** The agent chat itself (not its project pages): full-screen on phones. */
 export const isChatRoute = (pathname: string) => pathname === '/agent'
 
 /**
- * Phone navigation (below `sm`): a slim glass header (logo, current page,
- * search, theme) and a floating bottom tab bar with the five primary tabs plus
- * More, which opens a sheet with the Volume and Admin groups. Both respect the safe-area insets.
+ * Phone navigation (below `sm`): a flat bottom tab bar with the five primary
+ * tabs plus More, which opens a sheet with the Volume, More and Admin groups.
+ * The header (with the drawer button, search and theme) is the shared
+ * AppHeader. Both respect the safe-area insets.
  */
 /**
  * Tracks the visual viewport so phone layouts can size to the space above the
@@ -56,13 +52,10 @@ function useVisualViewport() {
 export function MobileNav({
   pathname,
   warm,
-  operator = null,
   pending = 0,
 }: {
   pathname: string
   warm: (href: string) => void
-  /** Grok Bot operator chip label (vertical name or "Master"), when one holds the session. */
-  operator?: string | null
   /** Awaiting pending actions: a badge on the Replies tab in the bottom bar. */
   pending?: number
 }) {
@@ -80,7 +73,6 @@ export function MobileNav({
   }, [chat])
   const [more, setMore] = useState(false)
   useEffect(() => setMore(false), [pathname])
-  const current: NavTab | undefined = NAV.find((t) => isActiveTab(pathname, t.href))
   const primary = TABS.filter((t) => t.primary)
   const rest = TABS.filter((t) => !t.primary)
   const restActive = rest.some((t) => isActiveTab(pathname, t.href))
@@ -89,26 +81,7 @@ export function MobileNav({
     <>
       {!chat && (
       <>
-      <header className="mobile-top glass fixed inset-x-3 z-30 flex h-12 items-center gap-1 rounded-full bg-(--bar-fill) pr-1.5 pl-4 shadow-(--bar-shadow) backdrop-blur-xl sm:hidden">
-        <Link href="/today" className="brand shrink-0" aria-label="Lume home">
-          <LumeMark className="h-3.5 w-auto shrink-0 text-fg" />
-          <span>lume</span>
-        </Link>
-        {current && (
-          <span className="ml-2 truncate border-l border-border pl-2.5 text-[14px] text-fg-70">
-            {current.step && <span aria-hidden className="mr-1 font-mono text-fg-46">{current.step}</span>}
-            {current.label}
-          </span>
-        )}
-        <span className="flex-1" />
-        {operator && <OperatorChip label={operator} className="max-w-[9rem]" />}
-        <button type="button" onClick={openPalette} aria-label="Search" className="grid size-10 place-items-center rounded-full text-fg-70 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring">
-          <Search className="size-[18px]" strokeWidth={1.75} />
-        </button>
-        <ThemeToggle />
-      </header>
-
-      <nav aria-label="Primary" className="mobile-bottom glass fixed inset-x-3 z-30 flex h-16 items-stretch rounded-[22px] bg-(--bar-fill) p-1.5 shadow-(--bar-shadow) backdrop-blur-xl sm:hidden">
+      <nav aria-label="Primary" className="mobile-bottom fixed inset-x-0 bottom-0 z-30 flex h-[var(--bottombar-h)] items-stretch gap-1 border-t border-border bg-background px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] sm:hidden">
         {primary.map((t) => {
           const active = isActiveTab(pathname, t.href)
           const Icon = t.icon
@@ -119,13 +92,13 @@ export function MobileNav({
               aria-current={active ? 'page' : undefined}
               onPointerDown={() => warm(t.href)}
               className={cn(
-                'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10.5px] font-medium text-fg-46 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                active && 'bg-primary text-primary-foreground dark:shadow-(--primary-glow) light:ring-1 light:ring-(--lime-edge)'
+                'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium text-fg-46 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                active && 'bg-surface-2 text-fg'
               )}
             >
-              <Icon className="size-5" strokeWidth={active ? 2 : 1.75} aria-hidden />
+              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
               {t.label}
-              {t.href === APPROVALS_HREF && <NavBadge count={pending} className="absolute top-1 right-[calc(50%-22px)]" />}
+              {t.href === APPROVALS_HREF && <NavBadge count={pending} className="absolute top-0.5 right-[calc(50%-24px)]" />}
             </Link>
           )
         })}
@@ -135,8 +108,8 @@ export function MobileNav({
           aria-haspopup="dialog"
           aria-expanded={more}
           className={cn(
-            'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10.5px] font-medium text-fg-46 outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            restActive && 'bg-primary text-primary-foreground light:ring-1 light:ring-(--lime-edge)'
+            'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium text-fg-46 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            restActive && 'bg-surface-2 text-fg'
           )}
         >
           <Ellipsis className="size-5" strokeWidth={1.75} aria-hidden />
@@ -147,10 +120,11 @@ export function MobileNav({
       )}
 
       <Sheet open={more} onOpenChange={setMore}>
-        <SheetContent side="bottom" className="rounded-t-[24px] px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+        <SheetContent side="bottom" className="rounded-t-2xl px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
           <SheetTitle className="sr-only">Navigate</SheetTitle>
           <NavGroup title="Volume" tabs={VOLUME} pathname={pathname} warm={warm} />
-          <NavGroup title="Admin" tabs={[...ADMIN, ...MORE]} pathname={pathname} warm={warm} />
+          <NavGroup title="More" tabs={MORE} pathname={pathname} warm={warm} />
+          <NavGroup title="Admin" tabs={ADMIN} pathname={pathname} warm={warm} />
         </SheetContent>
       </Sheet>
     </>
@@ -162,7 +136,7 @@ function NavGroup({ title, tabs, pathname, warm }: { title: string; tabs: NavTab
   if (!tabs.length) return null
   return (
     <section className="mb-3 last:mb-0">
-      <p className="px-1 pb-2 text-[12px] font-medium tracking-[0.12em] text-fg-46 uppercase">{title}</p>
+      <p className="px-1 pb-2 text-[13px] font-medium text-fg-46">{title}</p>
       <ul className="grid grid-cols-2 gap-2">
         {tabs.map((t) => {
           const active = isActiveTab(pathname, t.href)
@@ -174,11 +148,11 @@ function NavGroup({ title, tabs, pathname, warm }: { title: string; tabs: NavTab
                 onPointerDown={() => warm(t.href)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-14 items-center gap-3 rounded-2xl border border-line px-4 text-[15px] text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  active && 'border-transparent bg-primary text-primary-foreground'
+                  'flex h-14 items-center gap-3 rounded-lg border border-border px-4 text-[15px] text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  active && 'bg-surface-2'
                 )}
               >
-                {t.step ? <span aria-hidden className="font-mono text-[13px] opacity-70">{t.step}</span> : null}
+                {t.step ? <span aria-hidden className="text-[13px] text-fg-46">{t.step}</span> : null}
                 <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                 {t.label}
               </Link>

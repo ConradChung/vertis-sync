@@ -4,7 +4,7 @@ import { EngagementMarks, LeadLinks, LocalTimeLabel, PhoneLink, RatingMark, Repl
 import { locationLine } from './format'
 
 const th =
-  'h-10 bg-(--surface) px-2 text-left align-middle text-[11px] font-medium tracking-wide whitespace-nowrap text-fg-46 uppercase backdrop-blur-xl shadow-[inset_0_-1px_0_0_var(--line)]'
+  'h-10 bg-(--surface) px-2 text-left align-middle text-[11px] font-medium tracking-wide whitespace-nowrap text-fg-46 uppercase shadow-[inset_0_-1px_0_0_var(--line)]'
 const td = 'px-2 py-2 align-middle'
 
 /**

@@ -109,7 +109,7 @@ export function TagChip({ table, id, verticalId, name, onChanged, revalidate, di
       >
         {text}
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={6} className="w-56 gap-0 rounded-xl bg-black/70 p-1 ring-0 backdrop-blur-2xl light:bg-white/70">
+      <PopoverContent align="start" sideOffset={6} className="w-56 gap-0 rounded-xl bg-black/70 p-1 ring-0 light:bg-white/70">
         <ul role="listbox" aria-label="Tags" className="flex flex-col">
           {options.map((o) => (
             <li key={o.id ?? 'untagged'} role="option" aria-selected={o.id === shown}>

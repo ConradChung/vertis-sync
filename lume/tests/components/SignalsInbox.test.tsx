@@ -77,7 +77,7 @@ describe('SignalsInbox', () => {
     expect(rows).toHaveLength(2)
     const acme = rows[0]
     expect(within(acme).getByText('Acme PM')).toBeTruthy()
-    expect(acme.querySelector('[data-sources]')?.textContent).toBe('Hiring · Post comment · Influencer reaction')
+    expect([...acme.querySelectorAll('[data-sources] > span')].map((c) => c.textContent)).toEqual(['Hiring', 'Post comment', 'Influencer reaction'])
     expect(within(acme).getByRole('link', { name: 'Hiring: Regional PM' }).getAttribute('href')).toBe('https://jobs.example/1')
     expect(within(acme).getByText('Nov 25')).toBeTruthy()
     expect(within(acme).getByText('3 signals')).toBeTruthy()

@@ -21,8 +21,8 @@ export const REPLIES_KEY = '/api/replies'
  * LinkedIn replies (SendPilot) have their drafted answer in the Slack thread.
  * Approvals keep their Confirm / Cancel (the same decide route as
  * `/actions/<id>`); a reply opens in Instantly or its deal. Nothing sends from here.
- * One full-width surface; rows sit in a grid (two columns on desktop, three
- * on very wide screens, one on a phone), set apart by space alone.
+ * One flat surface; rows are one column with hairline separators, the
+ * waiting timer a chip that turns red past 5 minutes.
  */
 export function RepliesList({ initial }: { initial: RepliesPayload }) {
   const { data, mutate } = useSWR<RepliesPayload>(REPLIES_KEY, fetchJson, {
@@ -45,8 +45,8 @@ export function RepliesList({ initial }: { initial: RepliesPayload }) {
   const late = overdueCount(items, now)
 
   return (
-    <Surface aria-label="Waiting for you" role="region" className="gap-8">
-      <p className="text-[13px] text-fg-46">
+    <Surface aria-label="Waiting for you" role="region" className="gap-4">
+      <p className="text-[14px] text-fg-46">
         {items.length === 0 ? (
           'Nothing waiting for you.'
         ) : (
@@ -57,7 +57,7 @@ export function RepliesList({ initial }: { initial: RepliesPayload }) {
         )}
       </p>
       {items.length > 0 && (
-        <ul className="grid gap-x-16 gap-y-10 lg:grid-cols-2 2xl:grid-cols-3">
+        <ul className="flex flex-col divide-y divide-border">
           {items.map((it) =>
             it.type === 'approval' ? (
               <ApprovalRow
@@ -65,7 +65,7 @@ export function RepliesList({ initial }: { initial: RepliesPayload }) {
                 item={it.approval}
                 now={now}
                 wait={<WaitChip since={it.since} now={now} />}
-                className=""
+                className="py-4 first:pt-0 last:pb-0"
                 onDecided={() => {
                   void mutate()
                   void mutateGlobal(PENDING_KEY)
@@ -86,7 +86,7 @@ export function RepliesList({ initial }: { initial: RepliesPayload }) {
 export function ReplyRow({ reply: r, now }: { reply: ReplyWaiting; now: Date | number }) {
   const who = r.lead_name ?? r.lead_email
   return (
-    <li className="flex flex-col gap-2" data-kind="positive_reply">
+    <li className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0" data-kind="positive_reply">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="eyebrow">Positive reply</span>
         <WaitChip since={r.received_at} now={now} />
@@ -121,7 +121,7 @@ const LABEL: Record<string, string> = { interested: 'Interested', question: 'Que
 /** A LinkedIn reply: the drafted answer is in the Slack thread under the SendPilot notification. */
 export function LinkedinRow({ item: r, now }: { item: LinkedinWaiting; now: Date | number }) {
   return (
-    <li className="flex flex-col gap-2" data-kind="linkedin_reply">
+    <li className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0" data-kind="linkedin_reply">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="eyebrow">LinkedIn · {LABEL[r.label] ?? r.label}</span>
         <WaitChip since={r.received_at} now={now} />

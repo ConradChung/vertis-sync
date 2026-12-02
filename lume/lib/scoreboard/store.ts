@@ -1,7 +1,7 @@
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
 import { DbError } from '@/lib/db/service'
-import { countScoreboard, type PilotStart, type Scoreboard, type StageChange } from '@/lib/scoreboard/count'
+import { conversationHistory, countScoreboard, historyWeeks, type PilotStart, type Scoreboard, type StageChange } from '@/lib/scoreboard/count'
 import { weekOf, type Week } from '@/lib/scoreboard/week'
 
 /**
@@ -60,6 +60,14 @@ export async function setTopObjection(weekStart: string, text: string | null): P
     .upsert({ week_start: weekStart, top_objection: value, updated_at: new Date().toISOString() }, { onConflict: 'week_start' })
   if (res.error) throw new DbError('scoreboard.setTopObjection', res.error)
   return value
+}
+
+/** Conversations entered per week over the last eight weeks (read only; the Today chart). */
+export async function getConversationHistory(now: Date = new Date(), campaignIds?: readonly string[]): Promise<number[]> {
+  const weeks = historyWeeks(now)
+  if (campaignIds && campaignIds.length === 0) return weeks.map(() => 0)
+  const span: Week = { ...weeks[weeks.length - 1], start_iso: weeks[0].start_iso }
+  return conversationHistory(await stageChanges(span, campaignIds), weeks)
 }
 
 export async function getScoreboard(now: Date = new Date(), campaignIds?: readonly string[]): Promise<Scoreboard> {

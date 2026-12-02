@@ -1,6 +1,6 @@
 'use client'
 
-import { Spark } from '@/components/overview/parts'
+import { DotMatrixChart } from '@/components/ui/dot-matrix-chart'
 import { GlassCard } from '@/components/ui/glass-card'
 import { isPilotStage, MAIN_LINE } from '@/lib/crm/stages'
 import type { CrmBoardResponse } from '@/lib/crm/types'
@@ -84,7 +84,7 @@ export function CrmRail({ data }: { data: CrmBoardResponse }) {
         delta={`${diff > 0 ? '+' : ''}${diff} replies vs prior 7d`}
         tone={diff > 0 ? 'up' : diff < 0 ? 'down' : 'muted'}
       >
-        <Spark data={data.replies_14d} variant="area" className="mt-1 h-10" label={`Replies per day, last ${data.replies_14d.length} days`} />
+        <DotMatrixChart values={data.replies_14d} rows={5} colsPerValue={1} gapCols={0} label={`Replies per day, last ${data.replies_14d.length} days`} className="mt-2" />
       </Tile>
       <Tile
         label="Follow-ups due"

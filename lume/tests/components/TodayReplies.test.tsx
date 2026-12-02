@@ -39,10 +39,11 @@ describe('WaitChip', () => {
     expect(container.querySelector('[data-overdue]')).toBeNull()
     rerender(<WaitChip since="2026-11-26T18:45:00Z" now={NOW} />)
     expect(container.querySelector('[data-overdue]')?.textContent).toContain('1 h 15 min')
-    // Flagged takes the one accent; not flagged stays grey.
-    expect(container.querySelector('[data-overdue]')?.className).toContain('bg-primary')
+    // Flagged is a tinted red chip; not flagged stays a neutral grey chip.
+    expect(container.querySelector('[data-overdue]')?.className).toContain('text-red')
     rerender(<WaitChip since="2026-11-26T19:57:00Z" now={NOW} />)
-    expect(container.querySelector('[data-wait]')?.className).not.toContain('bg-primary')
+    expect(container.querySelector('[data-wait]')?.className).not.toContain('text-red')
+    expect(container.querySelector('[data-wait]')?.className).toContain('rounded-lg')
   })
 })
 

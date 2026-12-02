@@ -487,7 +487,7 @@ export function AgentChat() {
         {/* Desktop: the chat's controls float in the top row between the corner controls, so the
             conversation gets the full height (like the phone header). Phones use the slim header above. */}
         {!phone && (
-        <div className="glass fixed top-4 left-1/2 z-30 flex h-11 max-w-[calc(100vw-24rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-2xl bg-(--bar-fill) px-1.5 shadow-(--bar-shadow) backdrop-blur-xl [scrollbar-width:none] max-sm:hidden">
+        <div className="glass absolute top-3 left-1/2 z-10 flex h-11 max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl px-1.5 [scrollbar-width:none] max-sm:hidden">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -552,7 +552,7 @@ export function AgentChat() {
               const away = gap > 240
               setAwayFromBottom((a) => (a === away ? a : away))
             }}
-            className="thin-scroll scroll-fade-bottom min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pt-3 sm:px-8 sm:pt-7"
+            className="thin-scroll scroll-fade-bottom min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pt-3 sm:px-8 sm:pt-[68px]"
             aria-live="polite"
             aria-busy={busy || chat.loading}
           >
@@ -583,7 +583,7 @@ export function AgentChat() {
               type="button"
               onClick={jumpToBottom}
               aria-label="Jump to latest message"
-              className="absolute bottom-3 left-1/2 z-10 inline-flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-[var(--glass-fill-strong)] text-fg shadow-lg backdrop-blur hover:bg-surface"
+              className="absolute bottom-3 left-1/2 z-10 inline-flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-[var(--glass-fill-strong)] text-fg shadow-lg hover:bg-surface"
             >
               <ArrowDown className="size-4" />
             </button>
@@ -880,7 +880,7 @@ function EmptyState({ hello, onPick, disabled }: { hello: string; onPick: (t: st
             type="button"
             disabled={disabled}
             onClick={() => onPick(s)}
-            className="rounded-full border border-(--glass-border) bg-(--glass-fill) px-3.5 py-2 backdrop-blur-md text-[13px] text-fg-70 transition-colors hover:border-primary/50 hover:bg-white/8 hover:text-fg disabled:opacity-50"
+            className="rounded-full border border-(--glass-border) bg-(--glass-fill) px-3.5 py-2 text-[13px] text-fg-70 transition-colors hover:border-primary/50 hover:bg-white/8 hover:text-fg disabled:opacity-50"
           >
             {s}
           </button>

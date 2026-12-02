@@ -18,7 +18,7 @@ describe('nav groups (90-day regroup)', () => {
     for (const href of ['/overview', '/import', '/import/leads', '/progress', '/calendar', '/rotate', '/campaigns', '/crm', '/agent', '/playground', '/actions', '/operator', '/settings']) {
       expect(hrefs, href).toContain(href)
     }
-    expect(MORE.map((t) => t.href)).toEqual(['/overview', '/actions', '/calendar'])
+    expect(MORE.map((t) => t.href)).toEqual(['/calendar', '/overview', '/actions'])
     expect(new Set(NAV.map((t) => t.key).filter(Boolean)).size).toBe(NAV.filter((t) => t.key).length)
   })
 
