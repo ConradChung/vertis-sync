@@ -37,13 +37,13 @@ export function AgentMemory({ open, onOpenChange }: { open: boolean; onOpenChang
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full max-w-full p-5 pt-[calc(env(safe-area-inset-top)+3rem)] sm:w-[26rem] sm:pt-12">
-        <SheetTitle className="flex items-center gap-2 text-[15px]">
+        <SheetTitle className="flex items-center gap-2 text-[13px]">
           <Brain className="size-4 text-positive" /> Memory
         </SheetTitle>
-        <SheetDescription className="mt-1 text-[12.5px] text-fg-46">
+        <SheetDescription className="mt-1 text-[12px] text-fg-46">
           What Lume learned in earlier chats. It reads these at the start of every chat. Forget anything wrong.
         </SheetDescription>
-        {error && <p className="mt-4 text-[12.5px] text-destructive">{error}</p>}
+        {error && <p className="mt-4 text-[12px] text-destructive">{error}</p>}
         <ul className="mt-4 flex flex-col gap-2 overflow-y-auto" aria-label="Saved memories">
           {items === null ? (
             <li className="text-[13px] text-fg-46">Loading…</li>

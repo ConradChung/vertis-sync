@@ -163,7 +163,7 @@ export function IcpCheck({ jobId, banked, gates, onRequested, ...gateProps }: Ic
     <section aria-label="ICP check" className="flex min-w-0 flex-col gap-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-[17px] leading-tight font-semibold tracking-tight text-fg">ICP check</h2>
-        <p className="max-w-[68ch] text-[12.5px] leading-relaxed text-fg-70">
+        <p className="max-w-[68ch] text-[12px] leading-relaxed text-fg-70">
           One web lookup per company: what it does, what it manages (residential, multifamily, commercial), roughly how many doors, and whether it fits. Nothing is spent until you confirm.
         </p>
       </header>

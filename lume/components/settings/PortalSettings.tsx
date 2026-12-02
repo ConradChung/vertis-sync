@@ -42,7 +42,7 @@ export function PortalSettings() {
   return (
     <section className="flex max-w-xl flex-col gap-4">
       <div>
-        <h2 className="text-[15px] font-semibold text-fg">Client portal</h2>
+        <h2 className="text-[13px] font-semibold text-fg">Client portal</h2>
         <p className="mt-1 text-[13px] text-fg-70">
           A read-only lead list for a client, built for calling from a phone. They see only their own leads — none of Lume.
         </p>

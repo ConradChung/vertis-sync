@@ -91,8 +91,8 @@ export function PlaygroundScreen() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] tracking-[0.18em] text-fg-46 uppercase">Showcase</p>
-          <h1 className="text-[26px] font-semibold tracking-tight text-fg">Playground</h1>
+          <p className="eyebrow max-sm:hidden">Showcase</p>
+          <h1 className="mt-[5px] text-2xl leading-tight font-semibold tracking-tight text-fg max-sm:mt-0">Playground</h1>
         </div>
         <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
           {catalogLoading ? (

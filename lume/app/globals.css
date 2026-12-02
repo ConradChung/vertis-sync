@@ -7,8 +7,7 @@
 
 /* ------------------------------------------------------------------ */
 /* Tokens → Tailwind                                                   */
-/* Two themes (dark, light) over <AppBackground />'s quiet gradient.   */
-/* Surfaces use the glass recipe (--glass-fill/-border/-highlight).     */
+/* Two themes (dark, light): flat solid surfaces, hairline borders.     */
 /* ------------------------------------------------------------------ */
 @theme inline {
   /* shadcn semantic palette */
@@ -53,12 +52,15 @@
   --color-forest: var(--forest);
   --color-olive: var(--olive);
   --color-link: var(--link);
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-hairline: var(--hairline);
   --color-positive: var(--positive);
 
-  /* Legacy Lume names, remapped onto the four-colour palette so pages that
-     still use them stay on-brand until they are restyled:
-       green → lime (positive/live) · amber → violet (needs you)
-       cyan → white/70 (neutral)    · red → destructive */
+  /* Legacy Lume names, now real tokens: green/amber/red are status colours
+     used only inside small tinted chips; violet is a neutral. */
   --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-surface: var(--surface);
@@ -66,6 +68,10 @@
   --color-violet-soft: var(--violet-soft);
   --color-green: var(--green);
   --color-amber: var(--amber);
+  --color-yellow: var(--yellow);
+  --color-indigo: var(--indigo);
+  --color-orange: var(--orange);
+  --color-slate: var(--slate);
   --color-red: var(--red);
   --color-cyan: var(--cyan);
 
@@ -75,23 +81,44 @@
   --color-fg-46: var(--fg-46);
   --color-fg-24: var(--fg-24);
 
+  /* Type: Linear-density scale. UI text is 13px; labels and headings 12px; no
+     in-page title above 16px. */
+  --text-xs: 12px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.45;
+  --text-base: 13px;
+  --text-base--line-height: 1.5;
+  --text-lg: 15px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 16px;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 16px;
+  --text-2xl--line-height: 1.35;
+
   /* Type */
   --font-sans: var(--font-geist-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-mono: var(--font-geist-sans), "Inter", ui-sans-serif, system-ui, sans-serif; /* one typeface: see base */
   --font-heading: var(--font-sans);
 
-  /* Radius: one scale from --radius (0.5rem) */
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --radius-control: var(--radius);
-  /* Panels match the glass cards (rounded-xl / rounded-2xl). */
-  --radius-panel: calc(var(--radius) * 1.5);
-  --radius-panel-lg: calc(var(--radius) * 2);
+  /* Radius: the one place. The main panel, cards, dialogs, menus, popovers 8px
+     (xl and up); buttons, inputs, selects, nav items 6px (lg); chips 4px
+     (sm/md); selected tab chips are full pills. Nested corners: inner = outer minus
+     padding, never below 2px. Full pills are for count dots and avatars only. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
+  --radius-control: 6px;
+  --radius-chip: 4px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-panel-lg: 8px;
+  --radius-overlay: 8px;
 
   /* Motion */
   --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -103,182 +130,189 @@
 
 /* ------------------------------------------------------------------ */
 /* Raw tokens, per theme (next-themes puts `dark` / `light` on <html>). */
-/* Components only reference tokens. Dark is the default.              */
+/* Space black: flat surfaces, hairline borders, depth by lightness.   */
+/* Every colour is OKLCH, defined here and nowhere else. Dark default. */
 /* ------------------------------------------------------------------ */
 :root,
 :root.dark {
   color-scheme: dark;
 
   /* Brand */
-  --black: #000000;
-  --white: #ffffff;
-  /* `--violet` is a legacy NAME: the palette is black / white / lime (+ red)
-     only, so the old automation/agent/"needs you" accent is now a neutral —
-     near-white in dark, ink in light. Every `*-violet*` class follows it. */
-  --violet: #e8e8e8;
-  --lime: #c6ff33;
-  --forest: #1f6b3a; /* fallback only; no longer a visible primary */
-  /* Olive: lime's text-safe partner on light surfaces (5.7:1 on glass). */
-  --olive: #4a6b00;
-  /* Text-safe "positive" colour: lime on dark, olive on light. */
+  --black: oklch(0 0 0);
+  --white: oklch(1 0 0);
+  /* `--violet` is a legacy NAME for the neutral that used to be a second
+     accent. It is near-white now; lime is the only accent. */
+  --violet: oklch(0.93 0 0);
+  --lime: oklch(0.9273 0.221 125.2); /* #C5FF32 */
+  --forest: oklch(0.45 0.1 155); /* fallback only */
+  --olive: oklch(0.45 0.1 125); /* lime's text-safe partner on light surfaces */
   --positive: var(--lime);
-  /* Inline links: lime on dark; ink + lime underline on light (.link-accent). */
   --link: var(--lime);
-  /* Thin dark edge for lime fills / focus on light; none on dark. */
   --lime-edge: transparent;
 
-  /* Glass recipe */
-  /* Glass is tinted near-black so text stays readable over the bright gradient (owner, 2026-11-09). */
-  --glass-fill: rgba(0, 0, 0, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-highlight: rgba(255, 255, 255, 0.12);
+  /* Exactly Linear (measured from the owner's workspace): the window, sidebar
+     and the main panel are all pure black (#000). The main area is told apart
+     only by its inset rounded outline (8px margin, 8px radius, a 1px #0D0D0D
+     hairline). Cards take the panel colour and are drawn by the same hairline
+     (--surface-1 = --surface-0). Lighter fills are for interaction and small
+     elements only: row hover #0B0B0C (--muted), active nav item / selected tab
+     / inputs / chips #161617 (--surface-2, --secondary), menus and dialogs
+     #0A0A0A with a hairline (--glass-fill-strong). */
+  --side: oklch(0 0 0);
+  --surface-0: oklch(0 0 0);
+  --surface-1: oklch(0 0 0);
+  --surface-2: oklch(0.2006 0.002 286);
+  --surface-3: oklch(0.24 0.002 286);
+  --hairline: oklch(1 0 0 / 0.051); /* = #0D0D0D on #000 */
+  --hairline-strong: oklch(1 0 0 / 0.09);
+
+  /* Old glass names, kept so existing call sites resolve: now flat and solid. */
+  --glass-fill: var(--surface-1);
+  --glass-border: var(--hairline);
+  --glass-highlight: transparent;
   --glass-shadow: 0 0 #0000;
-  /* Overlays (popovers, dialogs, sheets) sit over content, not the
-     background, so they use a denser fill of the same recipe. */
-  --glass-fill-strong: rgba(6, 6, 6, 0.9);
-  --primary-glow: 0 0 24px -6px var(--lime);
-  /* Floating tab bar */
-  --bar-fill: rgba(0, 0, 0, 0.6);
-  --bar-shadow: inset 0 1px 0 0 var(--glass-highlight), 0 12px 32px -12px rgba(0, 0, 0, 0.7);
-  --dot-glow: 0 0 8px currentColor;
+  --glass-fill-strong: oklch(0.1448 0 0);
+  --primary-glow: 0 0 #0000;
+  --bar-fill: var(--surface-1);
+  --bar-shadow: 0 0 #0000;
+  --dot-glow: 0 0 #0000;
 
   /* Charts */
   --chart-line: var(--lime);
   --chart-area: var(--lime);
   --chart-point: var(--lime);
-  --chart-glow: drop-shadow(0 0 6px currentColor);
+  --chart-glow: none;
 
-  /* Neutrals: white at alpha */
-  --fg: #ffffff;
-  /* Raised for readability (owner, 2026-11-09). */
-  --fg-70: rgba(255, 255, 255, 0.82);
-  --fg-46: rgba(255, 255, 255, 0.66); /* muted */
-  --fg-24: rgba(255, 255, 255, 0.42); /* faint */
-  --fg-35: rgba(255, 255, 255, 0.42); /* disabled / idle */
-  --line: rgba(255, 255, 255, 0.13);
+  /* Text: primary near-white, secondary ~65 % lightness (6:1 on cards),
+     tertiary ~45 % (placeholders and disabled only). --fg-70 is the step
+     between primary and secondary for body copy. */
+  --fg: oklch(0.985 0 0);
+  --fg-70: oklch(0.8889 0.0027 286.3); /* #DADADC secondary */
+  --fg-46: oklch(0.6 0.003 286.3); /* ~#818183 muted: Linear's #7B7B7D lifted a hair to keep 4.5:1 on the #161617 input fill */
+  --fg-24: oklch(0.45 0 0);
+  --fg-35: oklch(0.45 0 0);
+  --line: var(--hairline);
+
+  /* Accent marks, sampled from the owner's Linear. Small marks only (14-18px
+     glyphs and dots: source and stage icons, health dots); never fills,
+     borders, buttons or large text. Lime (above) stays the primary accent.
+       yellow  in progress / working · Hiring · default project-type icon
+       indigo  done / won / paid / sent · Post comments
+       orange  waiting or planned · Influencers
+       green   health / live
+       red     overdue / error / alarm
+       slate   Reddit · neutral project icon */
+  --yellow: oklch(0.7983 0.1621 86.1); /* #EBB409 */
+  --indigo: oklch(0.4999 0.1803 275.5); /* #4B51C7 */
+  --orange: oklch(0.7197 0.1534 53.5); /* #ED863A */
+  --green: oklch(0.6647 0.1814 144.9); /* #36AF44 */
+  --red: oklch(0.667 0.1746 21); /* #EC5F64 */
+  --slate: oklch(0.6497 0.0335 258.9); /* #8390A4 */
+  --amber: var(--yellow); /* legacy name for the working/attention colour */
+  --cyan: oklch(0.8 0 0);
 
   /* Legacy names → palette */
-  --bg: #050505;
-  --panel: rgba(8, 8, 8, 0.82);
-  --surface: rgba(6, 6, 6, 0.9); /* sticky headers: dense + blurred so rows hide */
-  --violet-soft: rgba(255, 255, 255, 0.82);
-  --green: var(--lime);
-  --amber: var(--violet);
-  --cyan: rgba(255, 255, 255, 0.7);
-  --red: var(--destructive);
+  --bg: var(--surface-0);
+  --panel: var(--surface-1);
+  --surface: var(--surface-1);
+  --violet-soft: var(--fg-70);
 
-  --radius: 0.5rem;
-  --topbar-h: 60px; /* corner controls: 16 px offset + 44 px square */
+  --radius: 6px; /* controls */
+  --topbar-h: 44px;
+  --sidebar-w: 232px;
 
   /* shadcn semantic */
-  --background: #050505;
-  --foreground: #ffffff;
-  --card: var(--glass-fill);
-  --card-foreground: #ffffff;
-  --popover: var(--glass-fill-strong);
-  --popover-foreground: #ffffff;
+  --background: var(--surface-0);
+  --foreground: var(--fg);
+  --card: var(--surface-1);
+  --card-foreground: var(--fg);
+  --popover: oklch(0.1448 0 0);
+  --popover-foreground: var(--fg);
   --primary: var(--lime);
-  --primary-foreground: #000000;
-  --secondary: rgba(255, 255, 255, 0.08);
-  --secondary-foreground: #ffffff;
-  --muted: rgba(255, 255, 255, 0.05);
-  --muted-foreground: rgba(255, 255, 255, 0.66);
-  --accent: color-mix(in oklab, var(--lime) 12%, transparent);
-  --accent-foreground: #ffffff;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: rgba(255, 255, 255, 0.13);
-  --input: rgba(255, 255, 255, 0.18);
-  --ring: var(--lime);
+  --primary-foreground: oklch(0.15 0 0);
+  --secondary: oklch(1 0 0 / 0.086); /* = #161617 on #000 */
+  --secondary-foreground: var(--fg);
+  --muted: oklch(1 0 0 / 0.043); /* = #0B0B0C on #000 */
+  --muted-foreground: var(--fg-46);
+  --accent: oklch(1 0 0 / 0.045);
+  --accent-foreground: var(--fg);
+  --destructive: var(--red);
+  --border: var(--hairline);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.91 0.22 127 / 0.6);
   --chart-1: var(--lime);
-  --chart-2: rgba(255, 255, 255, 0.6);
-  --chart-3: #ffffff;
-  --chart-4: rgba(255, 255, 255, 0.4);
-  --chart-5: var(--destructive);
-  --sidebar: #050505;
-  --sidebar-foreground: #ffffff;
+  --chart-2: oklch(1 0 0 / 0.6);
+  --chart-3: oklch(1 0 0);
+  --chart-4: oklch(1 0 0 / 0.4);
+  --chart-5: var(--red);
+  --sidebar: var(--side);
+  --sidebar-foreground: var(--fg);
   --sidebar-primary: var(--lime);
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: rgba(255, 255, 255, 0.05);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: var(--border);
+  --sidebar-primary-foreground: oklch(0.15 0 0);
+  --sidebar-accent: oklch(1 0 0 / 0.086);
+  --sidebar-accent-foreground: var(--fg);
+  --sidebar-border: var(--hairline);
   --sidebar-ring: var(--ring);
 }
 
-/* Light — "green tech / nature". Primary is still lime, but only as a FILL
-   with ink text (15:1) and a thin olive edge. Lime never carries text here:
-   links are ink with a lime underline, positive text is olive, chart lines
-   are a deeper lime (#5C8000) with lime area + points. `--white` is
-   remapped to ink so legacy `*-white/NN` neutrals (hairlines, hover tints,
-   faint text) invert instead of vanishing. */
+/* Light: the same structure inverted. White page, very light grey cards,
+   black at 8–12 % for borders, near-black text. Lime fills carry ink text;
+   lime never carries text here (olive does). `--white` is remapped to ink so
+   legacy `*-white/NN` neutrals invert instead of vanishing. */
 :root.light {
   color-scheme: light;
 
-  --ink: #0f1a12;
-  --white: #0f1a12;
-  --violet: #0f1a12;
+  --ink: oklch(0.15 0 0);
+  --white: oklch(0.15 0 0);
+  --violet: oklch(0.15 0 0);
   --positive: var(--olive);
-  --link: #0f1a12;
-  /* Light-grey edge on lime fills (never black). */
-  --lime-edge: rgba(15, 26, 18, 0.12);
+  --link: oklch(0.15 0 0);
+  --lime-edge: oklch(0 0 0 / 0.12);
 
-  --glass-fill: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.7);
-  --glass-highlight: rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 8px 30px -12px rgba(20, 40, 20, 0.25);
-  --glass-fill-strong: rgba(255, 255, 255, 0.86);
-  --primary-glow: 0 0 #0000;
-  --bar-fill: rgba(255, 255, 255, 0.55);
-  --bar-shadow: inset 0 1px 0 0 var(--glass-highlight), 0 10px 30px -12px rgba(20, 40, 20, 0.3);
-  --dot-glow: 0 0 #0000;
+  --side: oklch(0.962 0 0);
+  --surface-0: oklch(1 0 0);
+  --surface-1: oklch(1 0 0);
+  --surface-2: oklch(0.955 0 0);
+  --surface-3: oklch(0.925 0 0);
+  --hairline: oklch(0 0 0 / 0.1);
+  --hairline-strong: oklch(0 0 0 / 0.16);
 
-  --chart-line: #5c8000; /* 4.2:1 on glass */
+  --chart-line: oklch(0.5 0.13 125);
   --chart-area: var(--lime);
-  --chart-point: var(--lime);
-  --chart-glow: none;
+  --chart-point: oklch(0.64 0.19 127); /* lime deep enough to read on white (3:1) */
 
-  --fg: #0f1a12;
-  --fg-70: rgba(15, 26, 18, 0.8);
-  --fg-46: rgba(15, 26, 18, 0.68);
-  --fg-24: rgba(15, 26, 18, 0.5);
-  --fg-35: rgba(15, 26, 18, 0.35);
-  --line: rgba(15, 26, 18, 0.14);
+  --fg: oklch(0.15 0 0);
+  --fg-70: oklch(0.32 0 0);
+  --fg-46: oklch(0.45 0 0);
+  --fg-24: oklch(0.58 0 0);
+  --fg-35: oklch(0.65 0 0);
 
-  --bg: #f3f6f0;
-  --panel: rgba(255, 255, 255, 0.78);
-  --surface: rgba(240, 244, 236, 0.88);
-  --violet-soft: #0f1a12;
-  --green: var(--olive);
-  --amber: #0f1a12;
-  --cyan: rgba(15, 26, 18, 0.72);
+  /* Same hues, darkened only as far as needed to hold 3:1 on white. */
+  --yellow: oklch(0.66 0.15 86);
+  --indigo: oklch(0.5 0.18 275.5);
+  --orange: oklch(0.62 0.16 53.5);
+  --green: oklch(0.55 0.16 145);
+  --red: oklch(0.58 0.2 21);
+  --slate: oklch(0.55 0.04 259);
+  --amber: var(--yellow);
+  --cyan: oklch(0.32 0 0);
 
-  --background: #f3f6f0;
-  --foreground: #0f1a12;
-  --card-foreground: #0f1a12;
-  --popover-foreground: #0f1a12;
+  --violet-soft: var(--fg);
+  --glass-fill-strong: var(--surface-2);
+  --popover: var(--surface-2);
+
   --primary: var(--lime);
-  --primary-foreground: #0f1a12;
-  --secondary: rgba(15, 26, 18, 0.06);
-  --secondary-foreground: #0f1a12;
-  --muted: rgba(15, 26, 18, 0.05);
-  /* Brief: ink/55. Measured 4.2:1 on the glass → raised to /60 for AA. */
-  --muted-foreground: rgba(15, 26, 18, 0.68);
-  --accent: color-mix(in oklab, var(--lime) 22%, transparent);
-  --accent-foreground: #0f1a12;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: rgba(15, 26, 18, 0.14);
-  --input: rgba(15, 26, 18, 0.12);
-  /* Slightly deeper lime so the keyboard ring reads on white glass. */
-  --ring: #a8e01a;
-  --chart-1: #5c8000;
-  --chart-2: rgba(15, 26, 18, 0.55);
-  --chart-3: #0f1a12;
-  --chart-4: rgba(15, 26, 18, 0.4);
-  --sidebar: #f3f6f0;
-  --sidebar-foreground: #0f1a12;
-  --sidebar-primary: var(--lime);
-  --sidebar-primary-foreground: #0f1a12;
-  --sidebar-accent: rgba(15, 26, 18, 0.05);
-  --sidebar-accent-foreground: #0f1a12;
+  --primary-foreground: oklch(0.15 0 0);
+  --secondary: oklch(0 0 0 / 0.05);
+  --muted: oklch(0 0 0 / 0.04);
+  --accent: oklch(0 0 0 / 0.06);
+  --input: oklch(0 0 0 / 0.14);
+  --ring: oklch(0.7 0.2 127);
+  --chart-1: oklch(0.5 0.13 125);
+  --chart-2: oklch(0 0 0 / 0.55);
+  --chart-3: oklch(0.15 0 0);
+  --chart-4: oklch(0 0 0 / 0.4);
+  --sidebar-accent: oklch(0 0 0 / 0.06);
 }
 
 /* ------------------------------------------------------------------ */
@@ -290,17 +324,22 @@
   }
   html {
     @apply font-sans;
-    background-color: var(--background);
+    background-color: var(--side);
   }
-  /* The canvas colour lives on <html>; <body> stays transparent so the
-     fixed -z-10 <AppBackground /> paints above it (a body background would
-     paint over negative-z children). */
   body {
     @apply text-foreground;
-    background: transparent;
+    background: var(--side);
     min-height: 100dvh;
-    font-size: 14px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
     text-rendering: optimizeLegibility;
+  }
+  /* One typeface: `font-mono` is the sans with tabular figures. Real
+     monospace is kept for code only. */
+  pre,
+  code,
+  samp {
+    font-family: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 35%, transparent);
@@ -311,40 +350,46 @@
 /* Recipes                                                             */
 /* ------------------------------------------------------------------ */
 @layer components {
-  /* Glass recipe: blur + translucent fill + 1px translucent border + 1px
-     inner top highlight (+ a soft drop shadow in light). `.liquid-glass` /
-     `.surface-card` / `.surface` are older names for the same surface. */
+  /* Flat surface recipe (the old `.glass` names stay so call sites resolve):
+     a solid card step, a hairline border, no blur, no shadow. */
   .glass,
   .liquid-glass,
   .surface-card,
   .surface {
     background: var(--glass-fill);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 0 var(--glass-highlight), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
-    backdrop-filter: blur(24px) saturate(140%);
   }
-  /* Same recipe, denser fill, for overlays floating over content. */
+  /* Overlays (dialogs, sheets, menus): one step lighter, still solid. */
   .glass-overlay {
     background: var(--glass-fill-strong);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 0 var(--glass-highlight), 0 16px 40px -16px rgba(0, 0, 0, 0.45);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
-    backdrop-filter: blur(24px) saturate(140%);
   }
 
   /* Page scaffold */
+  /* The app frame: a fixed left sidebar (264px, or the 64px icon rail) and
+     the page column beside it. The collapsed state is set on <html> before
+     paint (see app/layout.tsx), so there is no jump. */
+  .app-main {
+    height: 100dvh;
+    padding: 8px 8px 8px var(--sidebar-w);
+  }
+  /* The main area: an inset rounded panel with a hairline, scrolling inside
+     itself (its header sticks to its top). Full-bleed on phones. */
+  .app-panel {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--surface-0);
+  }
   /* Full-width page: fluid with side padding, capped only on ultra-wide. */
   .shell {
     width: 100%;
     max-width: 1920px;
     margin: 0 auto;
-    padding: calc(var(--topbar-h) + 1.25rem) 2.5rem 2rem;
-  }
-  @media (max-width: 1023px) {
-    .shell {
-      padding-inline: 1.5rem;
-    }
+    padding: 16px 20px 24px;
   }
   .brand {
     display: inline-flex;
@@ -358,10 +403,8 @@
     text-decoration: none;
   }
   .eyebrow {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--muted-foreground);
   }
   .page-head {
@@ -369,7 +412,7 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
 
   /* Feed / sheet motion hooks. */
@@ -381,13 +424,68 @@
   }
 }
 
+/* Signals rows below xl: two columns (account | doors), the signal across, then touches | status+pipeline. */
+@media (max-width: 1279.98px) {
+  .sig-row > :nth-child(n + 3) {
+    grid-column: span 2;
+  }
+  .sig-row > :nth-last-child(-n + 2) {
+    grid-column: span 1;
+  }
+}
+
+/* Unlayered on purpose: these beat the Tailwind utilities on the same nodes. */
+:root:root[data-sidebar='collapsed'] {
+  --sidebar-w: 64px;
+}
+/* The icon rail (64px): labels, sub-items and headings go; icons stay centred. */
+html[data-sidebar='collapsed'] .sb-desktop .sb-label,
+html[data-sidebar='collapsed'] .sb-desktop .sb-sub {
+  display: none;
+}
+html[data-sidebar='collapsed'] .sb-desktop .sb-item {
+  justify-content: center;
+  padding-inline: 0;
+}
+html[data-sidebar='collapsed'] .sb-desktop .sb-head {
+  justify-content: center;
+  padding-inline: 6px;
+  gap: 4px;
+}
+html[data-sidebar='collapsed'] .sb-desktop .sb-toggle {
+  width: 28px;
+  height: 28px;
+}
+html[data-sidebar='collapsed'] .sb-desktop nav {
+  gap: 12px;
+}
+/* Collapse control: the two icons cross-fade (blurred) with the state on <html>. */
+html[data-sidebar='collapsed'] .sb-swap .sb-to-close {
+  opacity: 0;
+  filter: blur(4px);
+}
+html[data-sidebar='collapsed'] .sb-swap .sb-to-open {
+  opacity: 1;
+  filter: none;
+}
+/* In the rail the Signals tabs are hidden, so Signals itself carries the active pill. */
+html[data-sidebar='collapsed'] .sb-desktop .sb-parent-active {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+html.light[data-sidebar='collapsed'] .sb-desktop .sb-parent-active {
+  background: var(--surface-3);
+}
+html[data-sidebar='collapsed'] .sb-desktop .sb-badge {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  display: inline-flex;
+}
+
 /* Light mode never shows lime text: legacy `text-lime` call sites fall back
    to olive, stray `text-primary` to ink. Unlayered so they beat utilities. */
 /* Sticky table headers etc. sit over scrolling rows: blur what passes under. */
-.bg-surface {
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
 
 .light .text-lime {
   color: var(--positive);
@@ -424,24 +522,40 @@
 }
 @media (max-width: 639.98px) {
   :root {
-    --topbar-h: calc(env(safe-area-inset-top) + 66px);
+    /* One phone frame: a 16px gutter, the same gaps on every page. */
+    --gutter: 16px;
+    --page-pt: 16px;
+    --page-pb: 16px;
+    --gap-title: 16px;
+    --gap-card: 12px;
+    --gap-section: 20px;
+    --topbar-h: calc(env(safe-area-inset-top) + 44px);
     --bottombar-h: calc(env(safe-area-inset-bottom) + 86px);
   }
-  .shell {
-    padding: calc(var(--topbar-h) + 0.75rem) 1rem calc(var(--bottombar-h) + 1rem);
+  html,
+  body {
+    background: var(--background);
   }
-  .mobile-top {
-    top: calc(env(safe-area-inset-top) + 10px);
+  .app-main {
+    height: auto;
+    padding: 0;
+  }
+  .app-panel {
+    height: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .shell {
+    padding: var(--page-pt) var(--gutter) calc(var(--bottombar-h) + var(--page-pb));
   }
   .mobile-bottom {
-    bottom: calc(env(safe-area-inset-bottom) + 10px);
+    bottom: 0;
   }
-  /* The agent chat (html[data-chat], components/shell/MobileNav.tsx): no app
-     header or bottom bar — the chat's own slim header and drawer — and the page
-     never scrolls; only the message list does. */
+  /* The agent chat (html[data-chat], components/shell/MobileNav.tsx): same app
+     header and bottom bar as every page; the page never scrolls, only the
+     message list does. */
   html[data-chat] {
-    --topbar-h: 0px;
-    --bottombar-h: 0px;
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
@@ -467,16 +581,11 @@
   select {
     font-size: 16px !important;
   }
-  /* Glass is expensive on phones: lighter blur, same look. */
-  .glass,
-  .glass-overlay {
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-  }
   .page-head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: var(--gap-card);
+    margin-bottom: var(--gap-title);
   }
 }
 
@@ -517,112 +626,15 @@
   to { background-position: -200% 0; }
 }
 
-/* The agent page (html[data-chat], set on /agent by MobileNav) is full-page at every
-   width (owner, 2026-11-09): pure black, no wallpaper, no outlines, one colour for
-   every part — controls are a faint fill, not a box. Popovers keep their blur. */
+/* The agent page (html[data-chat], set on /agent by MobileNav) is full-page on
+   phones: no app header or bottom bar, the chat's own slim header instead. */
 :root[data-chat] {
-  --background: #000000;
-  --bg: #000000;
-  --glass-fill: rgba(255, 255, 255, 0.05);
-  --glass-border: transparent;
-  --glass-highlight: transparent;
-  --glass-shadow: 0 0 #0000;
-  --glass-fill-strong: rgba(16, 16, 16, 0.6);
-  --bar-fill: rgba(255, 255, 255, 0.06);
-  --bar-shadow: 0 0 #0000;
-  --border: rgba(255, 255, 255, 0.07);
-  --line: rgba(255, 255, 255, 0.07);
-  --input: rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
-:root.light[data-chat] {
-  --background: #ffffff;
-  --bg: #ffffff;
-  --glass-fill: rgba(15, 26, 18, 0.04);
-  --glass-fill-strong: rgba(255, 255, 255, 0.6);
-  --bar-fill: rgba(15, 26, 18, 0.05);
-  --border: rgba(15, 26, 18, 0.08);
-  --line: rgba(15, 26, 18, 0.08);
-}
-html[data-chat] body {
-  background: var(--background);
-}
-html[data-chat] [data-app-bg],
 html[data-chat] [data-top-band] {
-  /* The agent is solid black edge to edge; the frosted band would sit over its toolbar
-     (the chat's fixed layer is z-10, the band z-20) and blur it. */
   display: none;
 }
-html[data-chat] .glass {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
 
-/* App background (components/theme/AppBackground.tsx): a near-neutral base and
-   three soft-edged fields that drift over minutes. Low contrast on purpose;
-   the lime field is a tint, never a colour. All stops interpolate in oklch. */
-:root,
-:root.dark {
-  --bg-top: oklch(0.155 0.004 125);
-  --bg-bottom: oklch(0.12 0.002 125);
-  --bg-field-a: oklch(0.34 0.075 128 / 0.32);
-  --bg-field-b: oklch(0.27 0.012 250 / 0.45);
-  --bg-field-c: oklch(0.22 0.008 250 / 0.4);
-}
-:root.light {
-  --bg-top: oklch(0.975 0.005 120);
-  --bg-bottom: oklch(0.95 0.008 125);
-  --bg-field-a: oklch(0.93 0.075 125 / 0.5);
-  --bg-field-b: oklch(0.995 0.003 240 / 0.75);
-  --bg-field-c: oklch(0.93 0.008 230 / 0.4);
-}
-.app-bg {
-  background: linear-gradient(170deg in oklch, var(--bg-top), var(--bg-bottom));
-}
-.app-bg-field {
-  position: absolute;
-  width: 80vmax;
-  height: 80vmax;
-  border-radius: 9999px;
-  will-change: transform;
-}
-.app-bg-field-a {
-  top: -30vmax;
-  right: -20vmax;
-  background: radial-gradient(closest-side in oklch, var(--bg-field-a), transparent);
-  animation: blob-drift-a 70s ease-in-out infinite;
-}
-.app-bg-field-b {
-  bottom: -35vmax;
-  left: -25vmax;
-  background: radial-gradient(closest-side in oklch, var(--bg-field-b), transparent);
-  animation: blob-drift-b 90s ease-in-out infinite;
-}
-.app-bg-field-c {
-  top: 20vh;
-  left: 30vw;
-  width: 60vmax;
-  height: 60vmax;
-  background: radial-gradient(closest-side in oklch, var(--bg-field-c), transparent);
-  animation: blob-drift-c 110s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .app-bg-field {
-    animation: none;
-  }
-}
-@keyframes blob-drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(8vw, 6vh, 0) scale(1.08); }
-}
-@keyframes blob-drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-7vw, -5vh, 0) scale(1.1); }
-}
-@keyframes blob-drift-c {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  50% { transform: translate3d(-5vw, 7vh, 0) scale(0.95); }
-}
 @keyframes bar-shimmer {
   to {
     background-position: -200% 0;
@@ -804,7 +816,7 @@ html[data-chat] .glass {
 /* /operator check-in page (Phase G5): plain, static, no motion. Read by a
    browsing Grok Bot, so semantic HTML with just enough styling to scan. */
 .operator-page { max-width: 72rem; font-size: 0.875rem; line-height: 1.5; }
-.operator-page h1 { font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0 0.25rem; }
+.operator-page h1 { font-size: 1rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 0.5rem; }
 .operator-page h2 { font-size: 1.125rem; font-weight: 600; margin: 1.75rem 0 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
 .operator-page h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.25rem; }
 .operator-page pre { background: color-mix(in oklab, var(--foreground) 6%, transparent); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.75rem; overflow-x: auto; font-size: 0.8125rem; }

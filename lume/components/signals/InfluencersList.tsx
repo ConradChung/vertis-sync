@@ -66,7 +66,7 @@ export function InfluencersList() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className={r.active ? 'text-fg' : 'text-fg-46'}>
-                  <th scope="row" className="pr-4 text-[14px] font-medium">
+                  <th scope="row" className="pr-4 text-[13px] font-medium">
                     {/^https?:\/\//i.test(r.linkedin_url ?? '') ? (
                       <a href={r.linkedin_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                         {r.name} <ExternalLink className="size-3 opacity-60" strokeWidth={2} aria-hidden />

@@ -114,7 +114,7 @@ export function ApifyDetailView({ d }: { d: ApifyDetail }) {
           ['dataset', r.datasetId],
         ]}
       />
-      {r.statusMessage && <p className="text-[12.5px] text-fg-70">{r.statusMessage}</p>}
+      {r.statusMessage && <p className="text-[12px] text-fg-70">{r.statusMessage}</p>}
       <div className="flex flex-wrap gap-4">
         <ExtLink href={d.consoleUrl}>Open in the Apify console</ExtLink>
         {r.datasetId && <ExtLink href={`https://console.apify.com/storage/datasets/${encodeURIComponent(r.datasetId)}`}>Dataset</ExtLink>}

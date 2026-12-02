@@ -253,7 +253,7 @@ export function ProgressBoard(props: ProgressBoardProps) {
         <div className="flex min-w-0 flex-col gap-4">
           {nothingAtAll ? (
             <GlassCard className={`${SURFACE} items-center gap-2 py-14 text-center`}>
-              <p className="text-[15px] font-semibold text-fg">Nothing running, nothing waiting on you.</p>
+              <p className="text-[13px] font-semibold text-fg">Nothing running, nothing waiting on you.</p>
               <p className="text-[12px] text-fg-46">Import a CSV and its run shows up here, step by step.</p>
             </GlassCard>
           ) : !run ? (
@@ -340,7 +340,7 @@ function RunSkeleton({ missing }: { missing?: boolean }) {
   if (missing)
     return (
       <GlassCard className={`${SURFACE} items-center gap-2 py-12 text-center`}>
-        <p className="text-[14px] font-semibold text-fg">That run doesn&apos;t exist.</p>
+        <p className="text-[13px] font-semibold text-fg">That run doesn&apos;t exist.</p>
         <p className="text-[12px] text-fg-46">Pick one from the runs above.</p>
       </GlassCard>
     )
@@ -359,7 +359,7 @@ export function ProgressSkeleton() {
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading progress">
       <div className="flex gap-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[76px] w-[212px] shrink-0 rounded-xl bg-(--glass-fill) p-3.5 backdrop-blur-xl">
+          <div key={i} className="h-[76px] w-[212px] shrink-0 rounded-xl bg-(--glass-fill) p-3.5">
             <ShimmerBar className="h-3 w-3/4" />
           </div>
         ))}

@@ -5,18 +5,10 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'dark', setTheme: vi.fn() }) }))
 
 import { MobileNav } from '@/components/shell/MobileNav'
-import { TABS } from '@/components/shell/tabs'
 
 afterEach(cleanup)
 
 describe('MobileNav (phones)', () => {
-  it('shows the Operator chip only when a Grok Bot holds the session', () => {
-    const { rerender } = render(<MobileNav pathname="/overview" warm={vi.fn()} operator="Roofers" />)
-    expect(screen.getByText('Operator:').textContent).toBe('Operator: Roofers')
-    rerender(<MobileNav pathname="/overview" warm={vi.fn()} />)
-    expect(screen.queryByText('Operator:')).toBeNull()
-  })
-
   it('shows the five primary tabs plus More in the bottom bar, marking the current page', () => {
     render(<MobileNav pathname="/agent/projects/p1" warm={vi.fn()} />)
     const bar = screen.getByRole('navigation', { name: 'Primary' })
@@ -24,34 +16,32 @@ describe('MobileNav (phones)', () => {
     expect(links).toEqual(['Today', 'Signals', 'Pipeline', 'Replies', 'Agent'])
     expect(within(bar).getByRole('link', { name: 'Agent' }).getAttribute('aria-current')).toBe('page')
     expect(within(bar).getByRole('button', { name: 'More' })).toBeTruthy()
-    // Current page name in the slim header.
-    expect(screen.getAllByText('Agent').length).toBeGreaterThan(1)
+    // Flat bar sitting at the very bottom (the safe area is its own padding), not floating above it.
+    expect(bar.className).toContain('bottom-0')
+    expect(bar.className).not.toContain('rounded')
   })
 
-  it('opens More with every other tab, and labels the button with a secondary page when on one', () => {
-    const { rerender } = render(<MobileNav pathname="/today" warm={vi.fn()} />)
+  it('shows the waiting count on the Replies tab only when something is waiting', () => {
+    const { rerender } = render(<MobileNav pathname="/today" warm={vi.fn()} pending={0} />)
+    expect(document.querySelector('[data-nav-badge]')).toBeNull()
+    rerender(<MobileNav pathname="/today" warm={vi.fn()} pending={4} />)
+    expect(within(screen.getByRole('link', { name: /Replies/ })).getByText('4')).toBeTruthy()
+  })
+
+  it('More opens the navigation drawer (one nav surface, the same as the header button); it never changes its label', () => {
+    const onMore = vi.fn()
+    const { rerender } = render(<MobileNav pathname="/today" warm={vi.fn()} onMore={onMore} />)
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
-    for (const t of TABS.filter((x) => !x.primary)) expect(screen.getByRole('link', { name: new RegExp(`${t.label}$`) })).toBeTruthy()
-    // The sheet holds the Volume group (numbered flow, Rotate in place) and Admin.
-    expect(screen.getByText('Volume')).toBeTruthy()
-    expect(screen.getByText('Admin')).toBeTruthy()
-    rerender(<MobileNav pathname="/playground" warm={vi.fn()} />)
-    expect(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'Playground' })).toBeTruthy()
+    expect(onMore).toHaveBeenCalledTimes(1)
+    // On a page that lives under More the button is lit, but the bar reads the same on every page.
+    rerender(<MobileNav pathname="/playground" warm={vi.fn()} onMore={onMore} />)
+    const more = within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'More' })
+    expect(more.className).toContain('bg-surface-2')
   })
 
-  it('opens the command palette from the search button', () => {
-    const on = vi.fn()
-    window.addEventListener('lume:open-palette', on)
-    render(<MobileNav pathname="/crm" warm={vi.fn()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
-    expect(on).toHaveBeenCalledTimes(1)
-    window.removeEventListener('lume:open-palette', on)
-  })
-
-  it('the agent chat (/agent) gets the whole phone screen: no slim header, no bottom bar, and <html data-chat> while there', () => {
+  it('the agent chat (/agent) keeps the same bottom bar as every page, and sets <html data-chat> while there', () => {
     const { rerender, unmount } = render(<MobileNav pathname="/agent" warm={vi.fn()} />)
-    expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeTruthy()
     expect(document.documentElement.dataset.chat).toBe('1')
     rerender(<MobileNav pathname="/overview" warm={vi.fn()} />)
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeTruthy()

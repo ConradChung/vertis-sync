@@ -1,6 +1,7 @@
 'use client'
 
-import { Spark } from '@/components/overview/parts'
+import { DotMatrixChart } from '@/components/ui/dot-matrix-chart'
+import { StageGlyph } from '@/components/ui/marks'
 import { GlassCard } from '@/components/ui/glass-card'
 import { isPilotStage, MAIN_LINE } from '@/lib/crm/stages'
 import type { CrmBoardResponse } from '@/lib/crm/types'
@@ -8,34 +9,34 @@ import { cn } from '@/lib/utils'
 
 const fmt = new Intl.NumberFormat('en-US')
 
-function Tile({ label, value, delta, tone, className, children }: {
-  label: string
-  value: string
-  delta?: string
-  tone?: 'up' | 'down' | 'muted'
-  className?: string
-  children?: React.ReactNode
-}) {
+/** One row of the rail: the label left, a tabular figure right. */
+function Row({ label, value, muted, testId, stage }: { label: string; value: string; muted?: boolean; testId?: string; stage?: string }) {
   return (
-    <GlassCard size="sm" className={cn('gap-1 px-3.5', className)}>
-      <div className="eyebrow leading-tight">{label}</div>
-      <div className="font-mono text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums" data-testid="crm-tile-value">
+    <div className="flex h-7 items-center justify-between gap-3 text-[13px]">
+      <span className="flex min-w-0 items-center gap-2 text-fg-70">
+        {stage && <StageGlyph stage={stage} />}
+        <span className="truncate">{label}</span>
+      </span>
+      <span data-testid={testId} className={cn('font-medium tabular-nums', muted ? 'text-fg-46' : 'text-fg')}>
         {value}
-      </div>
-      {delta && (
-        <div className={cn('font-mono text-[11px] tabular-nums', tone === 'up' && 'text-positive', tone === 'down' && 'text-destructive', (!tone || tone === 'muted') && 'text-muted-foreground')}>
-          {delta}
-        </div>
-      )}
+      </span>
+    </div>
+  )
+}
+
+function Section({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col">
+      {title && <h3 className="mb-0.5 text-[13px] font-medium text-fg-46">{title}</h3>}
       {children}
-    </GlassCard>
+    </section>
   )
 }
 
 /**
- * Left rail: stage-count tiles (main line, then side exits), reply-rate
- * sparkline (14 owner-zone days, with the last-7 vs prior-7 delta) and
- * follow-ups due today.
+ * Left rail: one hairline panel of rows (stage counts: path to paid, main
+ * line, side exits), the reply rate with its dot-matrix chart (14 owner-zone
+ * days, with the last-7 vs prior-7 delta) and follow-ups due today.
  */
 export function CrmRail({ data }: { data: CrmBoardResponse }) {
   const counts: Record<string, number> = {}
@@ -50,48 +51,20 @@ export function CrmRail({ data }: { data: CrmBoardResponse }) {
   const pilot = data.stages.filter((s) => isPilotStage(s.name))
   const side = data.stages.filter((s) => !(MAIN_LINE as readonly string[]).includes(s.name) && !isPilotStage(s.name))
 
+  const stageRow = (name: string) => <Row key={name} stage={name} label={name} value={fmt.format(counts[name] ?? 0)} muted={(counts[name] ?? 0) === 0} />
   return (
-    <div className="flex flex-col gap-2.5" aria-label="Pipeline summary">
-      {pilot.length > 0 && (
-        <GlassCard size="sm" className="gap-2 px-3.5" aria-label="Path to paid">
-          <span className="eyebrow">Path to paid</span>
-          <div className="grid grid-cols-4 gap-1">
-            {pilot.map((s) => (
-              <div key={s.name} className="flex min-w-0 flex-col gap-0.5">
-                <span className={cn('font-mono text-lg leading-none tabular-nums', (counts[s.name] ?? 0) > 0 ? 'text-foreground' : 'text-muted-foreground')}>{fmt.format(counts[s.name] ?? 0)}</span>
-                <span className="truncate text-[10.5px] text-muted-foreground">{s.name}</span>
-              </div>
-            ))}
-          </div>
-        </GlassCard>
-      )}
-      <div className="grid grid-cols-2 gap-2.5">
-        {main.map((s) => (
-          <Tile key={s.name} label={s.name} value={fmt.format(counts[s.name] ?? 0)} className={s.name === 'Contacted' ? 'col-span-2' : undefined} />
-        ))}
-      </div>
-      <GlassCard size="sm" className="gap-1.5 px-3.5">
-        {side.map((s) => (
-          <div key={s.name} className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{s.name}</span>
-            <span className="font-mono text-foreground tabular-nums">{fmt.format(counts[s.name] ?? 0)}</span>
-          </div>
-        ))}
-      </GlassCard>
-      <Tile
-        label="Reply rate"
-        value={rate === null ? '—' : `${rate}%`}
-        delta={`${diff > 0 ? '+' : ''}${diff} replies vs prior 7d`}
-        tone={diff > 0 ? 'up' : diff < 0 ? 'down' : 'muted'}
-      >
-        <Spark data={data.replies_14d} variant="area" className="mt-1 h-10" label={`Replies per day, last ${data.replies_14d.length} days`} />
-      </Tile>
-      <Tile
-        label="Follow-ups due"
-        value={fmt.format(data.followups.length)}
-        delta={`${data.due_today} more later today`}
-        tone={data.followups.length > 0 ? 'down' : 'muted'}
-      />
-    </div>
+    <GlassCard size="sm" className="gap-5 px-4" aria-label="Pipeline summary">
+      {pilot.length > 0 && <Section title="Path to paid">{pilot.map((s) => stageRow(s.name))}</Section>}
+      <Section title="Stages">{main.map((s) => stageRow(s.name))}</Section>
+      {side.length > 0 && <Section>{side.map((s) => stageRow(s.name))}</Section>}
+      <Section title="Reply rate">
+        <Row label={`${diff > 0 ? '+' : ''}${diff} replies vs prior 7d`} value={rate === null ? '—' : `${rate}%`} testId="crm-tile-value" />
+        <DotMatrixChart values={data.replies_14d} rows={5} colsPerValue={1} gapCols={0} label={`Replies per day, last ${data.replies_14d.length} days`} className="mt-2" />
+      </Section>
+      <Section>
+        <Row label="Follow-ups due" value={fmt.format(data.followups.length)} muted={data.followups.length === 0} />
+        <p className="text-[12px] text-fg-46">{data.due_today} more later today</p>
+      </Section>
+    </GlassCard>
   )
 }

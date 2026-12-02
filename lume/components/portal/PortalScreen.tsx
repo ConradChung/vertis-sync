@@ -196,7 +196,7 @@ export function PortalScreen() {
                     aria-selected={selected}
                     onClick={() => !selected && go(switchTab(filters, tab))}
                     className={cn(
-                      'flex h-11 min-w-0 items-center gap-2 rounded-xl px-3.5 text-[14px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:h-9',
+                      'flex h-11 min-w-0 items-center gap-2 rounded-xl px-3.5 text-[13px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:h-9',
                       selected ? 'bg-secondary text-fg shadow-[inset_0_1px_0_0_var(--glass-highlight)]' : 'text-fg-46 hover:text-fg'
                     )}
                   >
@@ -212,7 +212,7 @@ export function PortalScreen() {
               variant="ghost"
               onClick={() => setAgentOpen((o) => !o)}
               aria-expanded={agentOpen}
-              className="glass hidden h-11 shrink-0 gap-2 rounded-2xl px-4 text-[14px] md:inline-flex md:h-11"
+              className="glass hidden h-11 shrink-0 gap-2 rounded-2xl px-4 text-[13px] md:inline-flex md:h-11"
             >
               <Sparkles className="text-positive" /> Ask the assistant
             </Button>
@@ -238,7 +238,7 @@ export function PortalScreen() {
                 placeholder="Search name, company, phone, city"
                 aria-label="Search leads"
                 enterKeyHint="search"
-                className="glass h-12 w-full rounded-2xl pr-11 pl-10 text-[15px] text-fg outline-none placeholder:text-fg-24 focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:rounded-xl md:text-[14px] [&::-webkit-search-cancel-button]:hidden"
+                className="glass h-12 w-full rounded-2xl pr-11 pl-10 text-[13px] text-fg outline-none placeholder:text-fg-24 focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:rounded-xl md:text-[13px] [&::-webkit-search-cancel-button]:hidden"
               />
               {q && (
                 <button
@@ -277,7 +277,7 @@ export function PortalScreen() {
                 type="button"
                 onClick={() => setExpanded((e) => !e)}
                 aria-pressed={expanded}
-                className="glass ml-auto inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[14px] font-medium text-fg-70 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-[13px]"
+                className="glass ml-auto inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-medium text-fg-70 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-[13px]"
               >
                 {expanded ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
                 {expanded ? 'Collapse' : 'Expand'}
@@ -316,7 +316,7 @@ export function PortalScreen() {
           aria-label="Assistant"
         >
           <div className="flex items-center justify-between border-b border-(--line) py-2 pr-2 pl-4">
-            <h2 className="flex items-center gap-2 text-[14px] font-semibold text-fg">
+            <h2 className="flex items-center gap-2 text-[13px] font-semibold text-fg">
               <Sparkles className="size-4 text-positive" /> Assistant
             </h2>
             <Button variant="ghost" size="icon" aria-label="Close assistant" onClick={() => setAgentOpen(false)} className="size-9">
@@ -343,7 +343,7 @@ export function PortalScreen() {
         <button
           type="button"
           onClick={() => setAgentOpen(true)}
-          className="glass-overlay fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-40 flex h-12 items-center gap-2 rounded-full px-5 text-[15px] font-medium text-fg md:hidden"
+          className="glass-overlay fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-40 flex h-12 items-center gap-2 rounded-full px-5 text-[13px] font-medium text-fg md:hidden"
         >
           <Sparkles className="size-4 text-positive" /> Ask the assistant
         </button>
@@ -367,7 +367,7 @@ function LabeledSelect({
   children: React.ReactNode
 }) {
   return (
-    <label className="glass relative flex h-12 min-w-0 cursor-pointer md:max-w-[16rem] items-center gap-2 rounded-xl pr-8 pl-3 text-[14px] focus-within:ring-2 focus-within:ring-ring md:h-9 md:text-[13px]">
+    <label className="glass relative flex h-12 min-w-0 cursor-pointer md:max-w-[16rem] items-center gap-2 rounded-xl pr-8 pl-3 text-[13px] focus-within:ring-2 focus-within:ring-ring md:h-9 md:text-[13px]">
       <span className="shrink-0 text-fg-46">{label}</span>
       <select
         aria-label={ariaLabel ?? label}
@@ -389,8 +389,8 @@ function Toggle({ pressed, onChange, children }: { pressed: boolean; onChange: (
       aria-pressed={pressed}
       onClick={() => onChange(!pressed)}
       className={cn(
-        'h-11 shrink-0 rounded-xl px-3.5 text-[14px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-[13px]',
-        pressed ? 'bg-primary text-primary-foreground ring-1 ring-(--lime-edge) ring-inset' : 'glass text-fg-70 hover:text-fg'
+        'h-11 shrink-0 rounded-xl px-3.5 text-[13px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-[13px]',
+        pressed ? 'bg-surface-3 text-fg' : 'glass text-fg-70 hover:text-fg'
       )}
     >
       {children}

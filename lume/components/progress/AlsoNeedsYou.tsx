@@ -30,7 +30,7 @@ export function AlsoNeedsYou({ gates, otherRuns, focusedKey, busyKeys, countOpen
   const total = gates.length + otherRuns.length
   return (
     <section aria-label="Also needs you" className="flex flex-col">
-      <h2 className="flex items-center gap-2 px-3 pt-1 pb-2 text-[12.5px] font-medium text-fg-70">
+      <h2 className="flex items-center gap-2 px-3 pt-1 pb-2 text-[12px] font-medium text-fg-70">
         Also needs you
         {!loading && <span className={total ? 'font-mono text-[11px] text-lime tabular-nums' : 'font-mono text-[11px] text-fg-46 tabular-nums'}>{total}</span>}
       </h2>

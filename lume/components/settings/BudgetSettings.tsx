@@ -52,7 +52,7 @@ function ApifyCapSettings() {
   return (
     <section className="flex max-w-xl flex-col gap-4">
       <div>
-        <h2 className="text-[15px] font-semibold text-fg">Monthly Apify cap</h2>
+        <h2 className="text-[13px] font-semibold text-fg">Monthly Apify cap</h2>
         <p className="mt-1 text-[13px] text-fg-70">
           Shared by influencer runs and company research. A start that would pass it is refused. Apify&apos;s own account limit still applies.
         </p>
@@ -131,7 +131,7 @@ function BankThresholdSettings() {
   return (
     <section className="flex max-w-xl flex-col gap-4">
       <div>
-        <h2 className="text-[15px] font-semibold text-fg">Lead bank threshold</h2>
+        <h2 className="text-[13px] font-semibold text-fg">Lead bank threshold</h2>
         <p className="mt-1 text-[13px] text-fg-70">
           A push with more eligible leads than this goes to the lead bank and rotates into its campaign automatically as slots free under the workspace contact cap.
         </p>

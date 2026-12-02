@@ -201,7 +201,7 @@ function Checklist({ items }: { items: CheckItem[] }) {
             <div className="min-w-0 flex-1">
               <p className={done ? 'text-fg-46 line-through decoration-fg-24' : 'font-medium text-fg'}>{renderInline(it.text)}</p>
               {it.steps.length > 0 && (
-                <ul className={'mt-1 flex flex-col gap-0.5 text-[14px] ' + (done ? 'text-fg-24' : 'text-fg-70')}>
+                <ul className={'mt-1 flex flex-col gap-0.5 text-[13px] ' + (done ? 'text-fg-24' : 'text-fg-70')}>
                   {it.steps.map((st, k) => (
                     <li key={k} className="flex gap-2">
                       <span className="text-positive" aria-hidden>
@@ -230,7 +230,7 @@ export interface FlowChips {
 export function Markdown({ text, flow }: { text: string; flow?: FlowChips }) {
   let flowIdx = -1
   return (
-    <div className="flex min-w-0 flex-col gap-3 text-[15px] leading-[1.65] text-fg-70">
+    <div className="flex min-w-0 flex-col gap-3 text-[13px] leading-[1.65] text-fg-70">
       {parseBlocks(text).map((b, i) => {
         switch (b.kind) {
           case 'code':
@@ -244,7 +244,7 @@ export function Markdown({ text, flow }: { text: string; flow?: FlowChips }) {
               // A pipeline diagram: placeholder while it streams, code if the JSON is bad.
               if (!b.closed)
                 return (
-                  <p key={i} className="flex items-center gap-2 rounded-control border border-dashed border-line px-3 py-2 text-[12.5px] text-fg-46" role="status">
+                  <p key={i} className="flex items-center gap-2 rounded-control border border-dashed border-line px-3 py-2 text-[12px] text-fg-46" role="status">
                     <span className="size-1.5 animate-pulse rounded-full bg-positive" /> Drawing diagram…
                   </p>
                 )
@@ -252,14 +252,14 @@ export function Markdown({ text, flow }: { text: string; flow?: FlowChips }) {
               if (d.ok) return <DiagramCard key={i} diagram={d.diagram} />
             }
             return (
-              <pre key={i} className="overflow-x-auto rounded-control border border-line bg-muted p-3 font-mono text-[12.5px] leading-5 text-fg">
+              <pre key={i} className="overflow-x-auto rounded-control border border-line bg-muted p-3 font-mono text-[12px] leading-5 text-fg">
                 <code>{b.text}</code>
               </pre>
             )
           case 'table':
             return (
               <div key={i} className="thin-scroll max-w-full min-w-0 overflow-x-auto rounded-control border border-line">
-                <table className="w-full border-collapse text-left text-[13.5px] leading-5">
+                <table className="w-full border-collapse text-left text-[13px] leading-5">
                   <thead className="bg-muted/60">
                     <tr>
                       {b.head.map((c, k) => (

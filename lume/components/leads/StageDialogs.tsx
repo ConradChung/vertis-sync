@@ -142,7 +142,7 @@ export function CombineDialog({
 
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1 text-[12px] text-fg-46">Lists to combine with {list.name}</legend>
-          {others.length === 0 && <p className="text-[12.5px] text-fg-46">There is no other lead list yet.</p>}
+          {others.length === 0 && <p className="text-[12px] text-fg-46">There is no other lead list yet.</p>}
           <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
             {others.map((o) => (
               <label key={o.id} className="flex items-center gap-2 text-[13px]">
@@ -198,7 +198,7 @@ export function CombineDialog({
         </div>
 
         {stats && (
-          <p role="status" className="rounded-lg bg-white/4 px-3 py-2 text-[12.5px] text-fg-70">
+          <p role="status" className="rounded-lg bg-white/4 px-3 py-2 text-[12px] text-fg-70">
             {fmt.format(stats.input_rows)} rows in, {fmt.format(stats.output_rows)} out: {fmt.format(stats.merged)} merged as duplicates
             {stats.no_key > 0 && `, ${fmt.format(stats.no_key)} with no domain or email kept as they are`}
             {stats.rows_with_conflicts > 0 && `, ${fmt.format(stats.rows_with_conflicts)} with cells that disagreed`}.
@@ -319,7 +319,7 @@ export function FinalDialog({ open, list, onClose, onSaved }: { open: boolean; l
         </div>
 
         {preview && (
-          <div role="status" className="rounded-lg bg-white/4 px-3 py-2 text-[12.5px] text-fg-70">
+          <div role="status" className="rounded-lg bg-white/4 px-3 py-2 text-[12px] text-fg-70">
             <p>
               {fmt.format(preview.kept)} kept, {fmt.format(preview.excluded)} excluded.
             </p>

@@ -22,9 +22,8 @@ async function operatorLabel(): Promise<string | null> {
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <>
-      <TopBar operator={await operatorLabel()} />
+    <TopBar operator={await operatorLabel()}>
       <main className="shell">{children}</main>
-    </>
+    </TopBar>
   )
 }

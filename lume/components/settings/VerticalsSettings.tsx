@@ -148,7 +148,7 @@ export function VerticalsSettings({ canManageKeys }: { canManageKeys: boolean })
         {verticals.error && <p className="text-sm text-destructive">Could not load verticals.</p>}
         <div className="flex flex-col gap-4">
           {live.map((v) => (
-            <div key={v.id} className="flex flex-col">
+            <div key={v.id} className="flex flex-col gap-3">
               <VerticalEditor
                 key={`${v.id}:${v.name}:${v.campaign_ids.join(',')}:${v.scopes.join(',')}:${v.is_default}`}
                 vertical={v}
@@ -161,7 +161,7 @@ export function VerticalsSettings({ canManageKeys }: { canManageKeys: boolean })
                 onMint={(label) => mint({ vertical_id: v.id }, label)}
                 onInboxProject={() => void inboxProject(v)}
               />
-              <div className="rounded-b-lg border border-t-0 border-border px-4 pb-3">
+              <div className="rounded-2xl border border-border px-5 pt-1 pb-4">
                 <WebhookPanel verticalId={v.id} verticalName={v.name} canManage={canManageKeys} />
               </div>
             </div>
@@ -310,7 +310,7 @@ function VerticalEditor({
         <label className="flex items-center gap-1.5 text-sm">
           <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} /> Default (gets unrouted items)
         </label>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-2">
           <Button type="submit" size="sm" disabled={!name.trim()}>
             {vertical ? 'Save' : 'Create vertical'}
           </Button>

@@ -16,6 +16,7 @@ import {
 import { Hourglass } from 'lucide-react'
 import { PilotLine } from '@/components/crm/PilotLine'
 import { Badge } from '@/components/ui/badge'
+import { StageGlyph } from '@/components/ui/marks'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { CampaignBadge, LeadAvatar, RelTime, SourceBadge } from '@/components/crm/parts'
 import { conversions, countByStage } from '@/lib/crm/stages'
@@ -119,26 +120,27 @@ function Column({
       aria-label={`${stage.name}: ${count}`}
       data-testid="crm-column"
       className={cn(
-        'glass flex w-[264px] shrink-0 snap-start flex-col overflow-hidden rounded-xl transition-colors max-sm:w-[82vw]',
+        'glass flex w-[280px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl transition-colors max-sm:w-[82vw]',
         active && 'ring-1 ring-border',
-        isOver && 'bg-accent ring-1 ring-ring'
+        isOver && 'ring-1 ring-ring'
       )}
     >
-      <header className="flex items-center gap-2 border-b border-border px-3 py-2.5">
+      <header className="flex items-center gap-2 px-4 pt-3 pb-2">
+        <StageGlyph stage={stage.name} />
         <h3 className="truncate text-sm font-medium text-foreground">{stage.name}</h3>
-        <Badge variant="secondary" className="h-5 rounded-full px-1.5 font-mono text-[11px] tabular-nums">
+        <Badge variant="secondary" className="h-5 rounded-lg px-1.5 text-[12px] tabular-nums">
           {count}
         </Badge>
-        <span className="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums" title="Conversion from the previous stage">
+        <span className="ml-auto text-[12px] text-muted-foreground tabular-nums" title="Conversion from the previous stage">
           {conversion === null ? '' : `${conversion}%`}
         </span>
       </header>
-      <div className="thin-scroll flex max-h-[560px] min-h-[120px] flex-col gap-2 overflow-y-auto p-2">
+      <div className="thin-scroll flex max-h-[560px] min-h-[120px] flex-col gap-2 overflow-y-auto p-2 pt-1">
         {shown.map((d) => (
           <DraggableCard key={d.id} deal={d} awaiting={!!awaiting[d.id]} showCampaign={showCampaign} campaignName={campaignName} now={now} onOpen={onOpen} />
         ))}
         {deals.length > COLUMN_CAP && (
-          <p className="px-1 py-2 text-center font-mono text-[11px] text-muted-foreground">+{deals.length - COLUMN_CAP} more — use Table view</p>
+          <p className="px-1 py-2 text-center text-[12px] text-muted-foreground">+{deals.length - COLUMN_CAP} more — use Table view</p>
         )}
         {deals.length === 0 && <p className="px-1 py-6 text-center text-xs text-muted-foreground">Drop a card here</p>}
       </div>
@@ -185,8 +187,8 @@ export function DealCard({
     <article
       data-testid="crm-card"
       className={cn(
-        'flex cursor-grab flex-col gap-1.5 rounded-lg border border-border bg-(--glass-fill) p-2.5 text-left transition-colors hover:bg-accent active:cursor-grabbing',
-        overlay && 'rotate-1 bg-popover shadow-lg backdrop-blur-xl'
+        'flex cursor-grab flex-col gap-1.5 rounded-lg border border-border bg-transparent p-3 text-left transition-colors hover:bg-surface-2 active:cursor-grabbing',
+        overlay && 'rotate-1 bg-surface-2'
       )}
     >
       <div className="flex items-center gap-2">
@@ -197,7 +199,7 @@ export function DealCard({
             {[d.company, d.city].filter(Boolean).join(' · ') || d.email}
           </div>
         </div>
-        <RelTime iso={d.last_activity_at} now={now} className="shrink-0 text-[10px]" />
+        <RelTime iso={d.last_activity_at} now={now} className="shrink-0 text-[11px]" />
       </div>
       {d.snippet && <p className="line-clamp-1 text-[12px] text-muted-foreground">“{d.snippet}”</p>}
       <PilotLine deal={d} now={now} />
@@ -205,8 +207,8 @@ export function DealCard({
         <SourceBadge source={d.source} />
         {showCampaign && <CampaignBadge name={campaignName(d.campaign_id)} />}
         {awaiting && (
-          <Badge variant="outline" className="h-5 gap-1 rounded-full border-border px-2 text-[10px] font-normal text-foreground">
-            <Hourglass size={11} strokeWidth={1.75} aria-hidden /> Awaiting approval
+          <Badge variant="secondary" className="h-5 gap-1 rounded-sm px-1.5 text-[11px] font-normal text-fg-70">
+            <Hourglass size={11} strokeWidth={1.75} aria-hidden className="text-orange" /> Awaiting approval
           </Badge>
         )}
       </div>

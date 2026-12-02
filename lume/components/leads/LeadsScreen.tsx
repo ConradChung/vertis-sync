@@ -217,7 +217,7 @@ function FolderNode({
   }, [holdsSelected])
   return (
     <details open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)} className="group rounded-control">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-control px-2 py-1.5 text-[12.5px] font-medium text-fg-70 hover:bg-white/4 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-control px-2 py-1.5 text-[12px] font-medium text-fg-70 hover:bg-white/4 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 truncate">{folder.name}</span>
         <span className="font-mono text-[11px] text-fg-24">{folder.lists.length}</span>
         <span className="hidden gap-0.5 group-hover:flex">
@@ -337,7 +337,7 @@ function ListPanel({
     <GlassCard className="min-w-0 gap-0 py-0">
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-1.5 truncate text-[15px] font-medium text-fg">
+          <h2 className="flex items-center gap-1.5 truncate text-[13px] font-medium text-fg">
             {list.name}
             <IconAction label="Rename list" onClick={() => setDialog('rename')} icon={Pencil} />
           </h2>
@@ -421,7 +421,7 @@ function ListPanel({
           if (e.key === 'ArrowRight' && page + 1 < pages) setPage(page + 1)
         }}
       >
-        <Table aria-label={`${list.name} rows`} className="min-w-max text-[12.5px]">
+        <Table aria-label={`${list.name} rows`} className="min-w-max text-[12px]">
           <TableHeader className="sticky top-0 z-10 bg-background">
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-8 pl-4" />
@@ -474,7 +474,7 @@ function ListPanel({
             ))}
           </TableBody>
         </Table>
-        {rows.data && !rows.data.rows?.length && <p className="px-4 py-6 text-center text-[12.5px] text-fg-46">{query ? 'No row matches.' : 'This list is empty. Add or paste rows, or ask the agent to fill it.'}</p>}
+        {rows.data && !rows.data.rows?.length && <p className="px-4 py-6 text-center text-[12px] text-fg-46">{query ? 'No row matches.' : 'This list is empty. Add or paste rows, or ask the agent to fill it.'}</p>}
       </div>
 
       <Pager page={page} pages={pages} total={total} onPage={setPage} bottom />
@@ -585,7 +585,7 @@ function EditableCell({ label, value, onSave }: { label: string; value: string; 
             setEditing(false)
           }
         }}
-        className="w-full rounded border border-primary/50 bg-(--glass-fill) px-1.5 py-0.5 text-[12.5px] text-fg outline-none"
+        className="w-full rounded border border-primary/50 bg-(--glass-fill) px-1.5 py-0.5 text-[12px] text-fg outline-none"
       />
     )
   }

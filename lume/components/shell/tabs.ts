@@ -7,7 +7,7 @@ export const APPROVALS_HREF = '/replies'
  * Where a tab sits (owner, 2026-11-26: the app opens on the path to a paying
  * customer). `primary` is the daily work and the phone bottom bar; `volume`
  * is the numbered lead-volume flow, collapsed in the menu; `admin` is the
- * setup around it; `more` pages keep their URL and ⌘K entry but have no menu slot.
+ * setup around it; `more` pages (Calendar, Overview, Approvals) sit under "More" in the sidebar.
  */
 export type TabGroup = 'primary' | 'volume' | 'admin' | 'more'
 
@@ -29,9 +29,9 @@ export const TABS: readonly Tab[] = [
   { href: '/operator', label: 'Operator', icon: ClipboardCheck, group: 'admin' },
   { href: '/settings', label: 'Settings', icon: Settings, group: 'admin' },
   // Their work moved into Today and Replies; the pages stay (and /actions/<id> links keep working).
+  { href: '/calendar', label: 'Calendar', icon: CalendarDays, group: 'more' },
   { href: '/overview', label: 'Overview', icon: LayoutDashboard, group: 'more' },
   { href: '/actions', label: 'Approvals', icon: ListChecks, group: 'more' },
-  { href: '/calendar', label: 'Calendar', icon: CalendarDays, group: 'more' },
 ]
 
 /** Leads lives under /import but is its own tab: Import isn't highlighted on it. */

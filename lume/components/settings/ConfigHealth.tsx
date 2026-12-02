@@ -51,7 +51,7 @@ export function ConfigHealth() {
       <section className="flex max-w-3xl flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-fg">Live checks</h2>
+            <h2 className="text-[13px] font-semibold text-fg">Live checks</h2>
             <p className="mt-1 text-[13px] text-fg-70">
               Runs only when you click. Sends one Telegram message and one Slack message to #{channel}; never posts to #sales.
             </p>
@@ -75,7 +75,7 @@ export function ConfigHealth() {
 
       <section className="flex max-w-3xl flex-col gap-4">
         <div>
-          <h2 className="text-[15px] font-semibold text-fg">Required secrets</h2>
+          <h2 className="text-[13px] font-semibold text-fg">Required secrets</h2>
           <p className="mt-1 text-[13px] text-fg-70">Names only. Lume reads whether each is set, never its value.</p>
         </div>
         {error && <p className="text-[13px] text-fg-70">Could not load config health.</p>}

@@ -81,7 +81,7 @@ export function JobProgressView({ job, reasons }: { job: Job; reasons?: Job['rea
       <ul className="grid grid-cols-5 gap-2" aria-label="Row verdicts">
         {COUNT_TONES.map((c) => (
           <li key={c.key} className="rounded-lg bg-white/[0.05] px-2.5 py-2">
-            <AnimatedNumber value={job.counts[c.key]} className={cn('block font-mono text-[15px]', c.tone)} />
+            <AnimatedNumber value={job.counts[c.key]} className={cn('block font-mono text-[13px]', c.tone)} />
             <div className="text-[10px] text-fg-46">{c.label}</div>
           </li>
         ))}

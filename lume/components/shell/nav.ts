@@ -1,4 +1,6 @@
-import { TABS, type Tab } from '@/components/shell/tabs'
+import type { LucideIcon } from 'lucide-react'
+import { TABS, isActiveTab, type Tab } from '@/components/shell/tabs'
+import { SIGNAL_TABS, tabOf } from '@/components/signals/SignalsNav'
 
 /**
  * The menu in three groups (owner, 2026-11-26): the five primary tabs (the
@@ -33,7 +35,7 @@ export const PRIMARY: NavTab[] = group('primary')
 export const VOLUME: NavTab[] = group('volume')
 /** Playground, Operator, Settings. */
 export const ADMIN: NavTab[] = group('admin')
-/** Pages with a URL and a ⌘K entry but no menu slot. */
+/** Calendar, Overview, Approvals: under "More" in the sidebar. */
 export const MORE: NavTab[] = group('more')
 
 /** Every tab in menu order. */
@@ -52,4 +54,31 @@ export function tabForChord(code: string): NavTab | undefined {
   // Steps 2 and 3 share Lead lists, so Alt+3 lands there as well.
   const key = m[1] === '3' ? '2' : (KEY_ALIASES[m[1]] ?? m[1])
   return NAV.find((t) => t.key === key)
+}
+
+/** Signals' source tabs, shown as indented sub-items under Signals. */
+export const SIGNAL_SUBS = SIGNAL_TABS
+
+/** The sidebar's groups, in order. Only the first has no heading; Volume collapses. */
+export type SidebarGroup = { id: 'main' | 'volume' | 'more' | 'admin'; title?: string; collapsible?: boolean; tabs: NavTab[] }
+export const SIDEBAR: SidebarGroup[] = [
+  { id: 'main', tabs: PRIMARY },
+  { id: 'volume', title: 'Volume', collapsible: true, tabs: VOLUME },
+  { id: 'more', title: 'More', tabs: MORE },
+  { id: 'admin', title: 'Admin', tabs: ADMIN },
+]
+
+export type Crumb = { section: string; page: string; icon: LucideIcon }
+
+const SECTION: Record<Tab['group'], string> = { primary: 'Workspace', volume: 'Volume', more: 'More', admin: 'Admin' }
+
+/** The header's breadcrumb for a path (section › page, with the page's icon), or null off the menu. */
+export function breadcrumbFor(pathname: string): Crumb | null {
+  const tab = NAV.find((t) => isActiveTab(pathname, t.href))
+  if (!tab) return null
+  if (tab.href === '/signals') {
+    const sub = SIGNAL_SUBS.find((t) => t.id === tabOf(pathname))
+    return { section: 'Signals', page: sub?.label ?? 'All', icon: tab.icon }
+  }
+  return { section: SECTION[tab.group], page: tab.label, icon: tab.icon }
 }

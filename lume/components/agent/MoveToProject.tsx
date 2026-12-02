@@ -48,7 +48,7 @@ export function MoveToProjectDialog({
                     if (!selected) onPick(o.id)
                   }}
                   className={cn(
-                    'flex h-10 w-full items-center gap-2 rounded-control px-3 text-left text-[14px] text-fg-70 outline-none hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring',
+                    'flex h-10 w-full items-center gap-2 rounded-control px-3 text-left text-[13px] text-fg-70 outline-none hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring',
                     selected && 'bg-secondary font-medium text-fg'
                   )}
                 >

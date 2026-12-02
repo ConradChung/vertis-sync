@@ -88,7 +88,7 @@ function CampaignRow({ group, c, campaigns, onDone }: { group: PushGroup; c: Pus
     <li className="flex flex-col gap-2 rounded-xl px-3 py-2 hover:bg-white/[0.04]">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 lg:grid-cols-[minmax(0,1fr)_repeat(4,6.5rem)_auto]">
         <span className="min-w-0">
-          <span className="block truncate text-[13.5px] text-fg">{c.campaign_name}</span>
+          <span className="block truncate text-[13px] text-fg">{c.campaign_name}</span>
           {c.campaign_status && <span className={cn('text-[11px]', /paused|stopped/i.test(c.campaign_status) ? 'text-amber' : 'text-fg-46')}>{c.campaign_status}</span>}
         </span>
         <span className="hidden text-right lg:block"><Stat n={c.queued} label="queued" tone="text-cyan" /></span>
@@ -179,17 +179,17 @@ export function BankPushes() {
   const live = data.pushes.filter((g) => g.queued > 0 || g.stopped > 0 || g.active > 0)
 
   return (
-    <section aria-label="Pushes" className="flex flex-col gap-3 rounded-2xl bg-(--glass-fill) p-4 backdrop-blur-xl sm:p-5">
+    <section aria-label="Pushes" className="flex flex-col gap-3 rounded-2xl bg-(--glass-fill) p-4 sm:p-5">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 className="text-[15px] font-semibold text-fg">Pushes</h2>
+        <h2 className="text-[13px] font-semibold text-fg">Pushes</h2>
         <p className="text-[11.5px] text-fg-46">Stop takes queued leads out of the rotation now and records why. Restart and Move wait for your tap. Leads already in Instantly are never touched.</p>
       </header>
-      {live.length === 0 && <p className="text-[12.5px] text-fg-46">No pushes in the rotation.</p>}
+      {live.length === 0 && <p className="text-[12px] text-fg-46">No pushes in the rotation.</p>}
       <div className="flex flex-col gap-4">
         {live.map((g) => (
           <div key={g.key} className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2">
-              <p className="min-w-0 truncate text-[12.5px] font-medium text-fg">{g.name}</p>
+              <p className="min-w-0 truncate text-[12px] font-medium text-fg">{g.name}</p>
               {g.source_job_id && <PreviewLeadsButton jobId={g.source_job_id} name={g.name} />}
               <span className="font-mono text-[11px] text-fg-46 tabular-nums">
                 {[day(g.first_banked_at) && `banked ${day(g.first_banked_at)}`, `${fmt.format(g.queued)} queued`, g.stopped ? `${fmt.format(g.stopped)} stopped` : null, `${fmt.format(g.active)} in Instantly`].filter(Boolean).join(' · ')}

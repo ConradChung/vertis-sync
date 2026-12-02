@@ -30,7 +30,7 @@ export function ProjectChip({
         disabled={disabled}
         aria-label={project ? `Project: ${project.name}. Move to project` : 'No project. Move to project'}
         className={cn(
-          'inline-flex h-8 max-w-[11rem] max-sm:max-w-[8.5rem] items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 max-sm:h-10',
+          'inline-flex h-8 max-w-[11rem] max-sm:max-w-[8.5rem] items-center gap-1.5 rounded-full border px-2.5 text-[12px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 max-sm:h-10',
           project ? 'border-primary/50 bg-primary/10 text-fg' : 'border-line text-fg-46 hover:text-fg'
         )}
       >

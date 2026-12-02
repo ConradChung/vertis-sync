@@ -88,7 +88,7 @@ export function CalendarScreen() {
             <ChevronRight />
           </Button>
         </div>
-        <h2 className="min-w-0 flex-1 text-[15px] font-semibold text-fg" aria-live="polite">
+        <h2 className="min-w-0 flex-1 text-[13px] font-semibold text-fg" aria-live="polite">
           {monthLabel(cursor)}
         </h2>
         <ToggleGroup value={[shown]} onValueChange={(v: string[]) => v[0] && setView(v[0] as 'month' | 'agenda')} aria-label="View">
@@ -123,7 +123,7 @@ function LinearBanner({ linear }: { linear?: TasksPayload['linear'] }) {
       : null
   if (!text) return null
   return (
-    <p role="status" className="flex items-start gap-2 rounded-panel border border-amber/30 bg-amber/10 px-3 py-2 text-[12.5px] text-fg-70">
+    <p role="status" className="flex items-start gap-2 rounded-panel border border-amber/30 bg-amber/10 px-3 py-2 text-[12px] text-fg-70">
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber" aria-hidden />
       {text}
     </p>
@@ -222,7 +222,7 @@ function Agenda({ cursor, today, byDay, loading, onDay, onTask }: ViewProps) {
         return (
           <li key={d} className={cn('flex flex-col gap-1.5', d < today && 'opacity-60')}>
             <div className="flex items-center gap-2">
-              <h3 className={cn('text-[12.5px] font-semibold', d === today ? 'text-positive' : 'text-fg-70')}>
+              <h3 className={cn('text-[12px] font-semibold', d === today ? 'text-positive' : 'text-fg-70')}>
                 {d === today ? `Today · ${dayLabel(d)}` : dayLabel(d)}
               </h3>
               <Button variant="ghost" size="icon-xs" aria-label={`Add a task on ${dayLabel(d)}`} onClick={() => onDay(d)}>
@@ -240,7 +240,7 @@ function Agenda({ cursor, today, byDay, loading, onDay, onTask }: ViewProps) {
                   className="flex min-h-11 items-center gap-3 rounded-panel border border-line bg-white/4 px-3 py-2 text-left hover:bg-white/6"
                 >
                   <span className="w-14 shrink-0 font-mono text-[11.5px] text-fg-46">{t.all_day ? 'all day' : timeFmt.format(new Date(t.due_at))}</span>
-                  <span className={cn('min-w-0 flex-1 truncate text-[13.5px] text-fg', t.status === 'cancelled' && 'line-through text-fg-46')}>{t.title}</span>
+                  <span className={cn('min-w-0 flex-1 truncate text-[13px] text-fg', t.status === 'cancelled' && 'line-through text-fg-46')}>{t.title}</span>
                   <span className={cn('shrink-0 rounded-full border px-2 py-0.5 text-[10.5px]', STATUS_TONE[t.status])}>{STATUS_LABEL[t.status]}</span>
                 </button>
               ))
@@ -360,7 +360,7 @@ function TaskDetail({ task, onSaved }: { task: LumeTaskRow; onSaved: () => void 
         <SheetTitle className="pr-6">{task.title}</SheetTitle>
         <SheetDescription className="text-fg-46">{dueText(task)}</SheetDescription>
       </SheetHeader>
-      <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-2.5 px-5 text-[12.5px]">
+      <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-2.5 px-5 text-[12px]">
         <dt className="text-fg-46">Status</dt>
         <dd>
           <span className={cn('rounded-full border px-2 py-0.5 text-[11px]', STATUS_TONE[task.status])}>{STATUS_LABEL[task.status]}</span>

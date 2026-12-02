@@ -26,7 +26,7 @@ export function SignalsSection({ as }: { as?: string | null }) {
       {data.scoreboard && <Scoreboard board={data.scoreboard} />}
       <section aria-label="Signal accounts to call today" className="flex flex-col gap-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[15px] font-medium text-fg">Signal accounts to call today</h2>
+          <h2 className="text-[13px] font-medium text-fg">Signal accounts to call today</h2>
           <span className="font-mono text-[12px] text-fg-46">{data.accounts.length + data.more}</span>
         </div>
         {data.accounts.length === 0 ? (
@@ -39,7 +39,7 @@ export function SignalsSection({ as }: { as?: string | null }) {
                 <li key={a.key} className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <div className="min-w-0 flex-1 basis-64">
                     <p className="flex flex-wrap items-baseline gap-x-3">
-                      <span className="text-[15px] font-medium text-fg">{a.company}</span>
+                      <span className="text-[13px] font-medium text-fg">{a.company}</span>
                       {a.website && (
                         <a href={'https://' + a.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] text-fg-46 hover:text-fg">
                           {a.website} <ExternalLink className="size-3" strokeWidth={1.75} aria-hidden />
@@ -56,7 +56,7 @@ export function SignalsSection({ as }: { as?: string | null }) {
                   {tel && a.phone ? (
                     <a
                       href={tel}
-                      className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-secondary px-4 font-mono text-[14px] font-medium text-fg outline-none hover:bg-foreground/12 focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-secondary px-4 font-mono text-[13px] font-medium text-fg outline-none hover:bg-foreground/12 focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Phone className="size-4" strokeWidth={2} aria-hidden />
                       {displayPhone(a.phone)}

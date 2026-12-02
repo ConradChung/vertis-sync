@@ -3,7 +3,7 @@ import { checkinsDue } from '@/lib/crm/pilot'
 import { getPilotDeals } from '@/lib/crm/service'
 import { waitingOf } from '@/lib/replies/waiting'
 import { loadWaitingReplies } from '@/lib/replies/store'
-import { getScoreboard } from '@/lib/scoreboard/store'
+import { getConversationHistory, getScoreboard } from '@/lib/scoreboard/store'
 import { addDays } from '@/lib/crm/pilot'
 import { byWarmth, isResearchOnly, isUntouched, SOURCE_LABEL } from '@/lib/signals/merge'
 import { loadAllRows } from '@/lib/signals/store'
@@ -53,7 +53,15 @@ export async function loadToday(now: Date = new Date()): Promise<TodayPayload> {
     }
   }
   const [scoreboard, signals, replies, pilots, tasks] = await Promise.all([
-    safe('scoreboard', () => getScoreboard(now), null),
+    safe(
+      'scoreboard',
+      async () => {
+        // Read together; the chart is an extra, so if its read fails the scoreboard still loads (and the chart shows the empty grid).
+        const [board, extra] = await Promise.all([getScoreboard(now), getConversationHistory(now).catch(() => undefined)])
+        return extra ? { ...board, ...extra } : board
+      },
+      null
+    ),
     safe('signals', untouchedSignals, { items: [], total: 0 }),
     safe('replies', () => loadWaitingReplies(), []),
     safe('checkins', () => getPilotDeals(), []),

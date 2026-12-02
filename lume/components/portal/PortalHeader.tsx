@@ -31,7 +31,7 @@ export function PortalHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-(--line) bg-(--surface) pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-(--line) bg-(--surface) pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-(--portal-header-h) w-full max-w-[1600px] items-center justify-between gap-3 px-4 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <span className="glass grid size-10 shrink-0 place-items-center rounded-xl text-fg" title="Lume">

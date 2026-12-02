@@ -465,15 +465,15 @@ export function AgentChat() {
           'relative min-w-0 flex-1 sm:h-full',
           // Phones: the chat is the whole visual viewport (it shrinks with the keyboard):
           // slim header, messages, composer — nothing else.
-          'max-sm:fixed max-sm:inset-x-0 max-sm:top-[var(--vvtop,0px)] max-sm:z-20 max-sm:flex max-sm:h-[var(--vvh,100dvh)] max-sm:flex-col max-sm:bg-background'
+          'max-sm:fixed max-sm:inset-x-0 max-sm:top-[calc(var(--vvtop,0px)+var(--topbar-h))] max-sm:z-20 max-sm:flex max-sm:h-[calc(var(--vvh,100dvh)-var(--topbar-h)-var(--bottombar-h))] max-sm:flex-col max-sm:bg-background'
         )}
       >
         {phone && (
-          <header role="banner" aria-label="Chat" className="box-content flex h-11 shrink-0 items-center gap-0.5 px-1 pt-[env(safe-area-inset-top)]">
+          <header role="banner" aria-label="Chat" className="flex h-11 shrink-0 items-center gap-0.5 px-1">
             <Button variant="ghost" size="icon" className="size-10" onClick={() => setSheetOpen(true)} aria-label="Open menu">
               <Menu className="size-5" />
             </Button>
-            <p className="min-w-0 flex-1 truncate px-1 text-center text-[15px] font-medium text-fg">{listed?.title || (messages.length ? 'Chat' : 'New chat')}</p>
+            <p className="min-w-0 flex-1 truncate px-1 text-center text-[13px] font-medium text-fg">{listed?.title || (messages.length ? 'Chat' : 'New chat')}</p>
             {hasPanel && (
               <Button variant="ghost" size="icon" className="size-10" onClick={() => setPanelOpen(true)} aria-label={`Show ${diagrams.length ? 'pipeline' : 'leads'}`}>
                 <PanelRight className="size-5" />
@@ -487,7 +487,7 @@ export function AgentChat() {
         {/* Desktop: the chat's controls float in the top row between the corner controls, so the
             conversation gets the full height (like the phone header). Phones use the slim header above. */}
         {!phone && (
-        <div className="glass fixed top-4 left-1/2 z-30 flex h-11 max-w-[calc(100vw-24rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-2xl bg-(--bar-fill) px-1.5 shadow-(--bar-shadow) backdrop-blur-xl [scrollbar-width:none] max-sm:hidden">
+        <div className="glass absolute top-3 left-1/2 z-10 flex h-11 max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl px-1.5 [scrollbar-width:none] max-sm:hidden">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -552,7 +552,7 @@ export function AgentChat() {
               const away = gap > 240
               setAwayFromBottom((a) => (a === away ? a : away))
             }}
-            className="thin-scroll scroll-fade-bottom min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pt-3 sm:px-8 sm:pt-7"
+            className="thin-scroll scroll-fade-bottom min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pt-3 sm:px-8 sm:pt-[68px]"
             aria-live="polite"
             aria-busy={busy || chat.loading}
           >
@@ -583,7 +583,7 @@ export function AgentChat() {
               type="button"
               onClick={jumpToBottom}
               aria-label="Jump to latest message"
-              className="absolute bottom-3 left-1/2 z-10 inline-flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-[var(--glass-fill-strong)] text-fg shadow-lg backdrop-blur hover:bg-surface"
+              className="absolute bottom-3 left-1/2 z-10 inline-flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-[var(--glass-fill-strong)] text-fg shadow-lg hover:bg-surface"
             >
               <ArrowDown className="size-4" />
             </button>
@@ -648,7 +648,7 @@ export function AgentChat() {
             <FileChips items={sheets.items} onRemove={sheets.remove} disabled={busy} />
             <form
               className={cn(
-                'glass flex items-end gap-2 rounded-[26px] p-2 pl-5 transition-colors focus-within:bg-white/[0.075] max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:p-1.5 max-sm:pl-3',
+                'glass flex items-end gap-2 rounded-[26px] p-2 pl-5 transition-colors focus-within:bg-white/[0.075] max-sm:gap-0.5 max-sm:rounded-xl max-sm:p-1.5 max-sm:pl-3',
                 (speech.listening || dragging) && 'ring-1 ring-primary/50',
                 dragging && 'bg-accent'
               )}
@@ -715,7 +715,7 @@ export function AgentChat() {
                         : 'Ask Lume anything — press / to focus'
                 }
                 aria-describedby="agent-composer-hint"
-                className="max-h-[220px] min-h-10 flex-1 resize-none bg-transparent py-2 focus-visible:outline-none! text-[15px] leading-6 text-fg outline-none placeholder:text-fg-24 disabled:opacity-60 max-sm:max-h-[136px] max-sm:text-[16px]"
+                className="max-h-[220px] min-h-10 flex-1 resize-none bg-transparent py-2 focus-visible:outline-none! text-[13px] leading-6 text-fg outline-none placeholder:text-fg-24 disabled:opacity-60 max-sm:max-h-[136px] max-sm:text-[16px]"
               />
               {phone && (
                 <SkillMenu
@@ -737,7 +737,7 @@ export function AgentChat() {
                 type="submit"
                 disabled={busy || attachments.pending || (!draft.trim() && !attachments.any)}
                 aria-label="Send message"
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,background-color] outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-35 dark:shadow-(--primary-glow)"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,background-color] outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:bg-secondary disabled:text-fg-46"
               >
                 <ArrowUp className="size-4" />
               </button>
@@ -860,7 +860,7 @@ function MissingConversation({ onNew }: { onNew: () => void }) {
     <div className="flex min-h-[46vh] flex-col items-center justify-center text-center" role="status">
       <MessageSquareDashed className="size-6 text-fg-46" />
       <h2 className="mt-3 text-[18px] font-semibold text-fg">This chat isn&apos;t here</h2>
-      <p className="mt-1 text-[14px] text-fg-46">It was deleted, or the link is wrong.</p>
+      <p className="mt-1 text-[13px] text-fg-46">It was deleted, or the link is wrong.</p>
       <Button className="mt-5" onClick={onNew}>
         Start a new chat
       </Button>
@@ -872,7 +872,7 @@ function EmptyState({ hello, onPick, disabled }: { hello: string; onPick: (t: st
   return (
     <div className="flex min-h-[46vh] flex-col items-center justify-center text-center">
       <h2 className="text-[30px] font-semibold tracking-[-0.8px] text-fg">{hello}.</h2>
-      <p className="mt-2 text-[15px] text-fg-46">Ask about orders, gates, campaigns or rules — or tell me what to run.</p>
+      <p className="mt-2 text-[13px] text-fg-46">Ask about orders, gates, campaigns or rules — or tell me what to run.</p>
       <div className="mt-7 flex max-w-[620px] flex-wrap justify-center gap-2">
         {SUGGESTIONS.map((s) => (
           <button
@@ -880,7 +880,7 @@ function EmptyState({ hello, onPick, disabled }: { hello: string; onPick: (t: st
             type="button"
             disabled={disabled}
             onClick={() => onPick(s)}
-            className="rounded-full border border-(--glass-border) bg-(--glass-fill) px-3.5 py-2 backdrop-blur-md text-[13px] text-fg-70 transition-colors hover:border-primary/50 hover:bg-white/8 hover:text-fg disabled:opacity-50"
+            className="rounded-full border border-(--glass-border) bg-(--glass-fill) px-3.5 py-2 text-[13px] text-fg-70 transition-colors hover:border-primary/50 hover:bg-white/8 hover:text-fg disabled:opacity-50"
           >
             {s}
           </button>
@@ -923,7 +923,7 @@ function Message({
             </div>
           )}
           {m.files && m.files.length > 0 && <MessageFileChips files={m.files} />}
-          {m.text && <div className="rounded-2xl bg-white/8 px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap text-fg">{m.text}</div>}
+          {m.text && <div className="rounded-2xl bg-white/8 px-4 py-2.5 text-[13px] leading-6 whitespace-pre-wrap text-fg">{m.text}</div>}
         </div>
       </div>
     )

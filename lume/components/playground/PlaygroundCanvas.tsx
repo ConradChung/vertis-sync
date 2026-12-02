@@ -213,7 +213,7 @@ export function PlaygroundCanvas({ diagram, className, direction = 'LR' }: { dia
   return (
     <div
       ref={box}
-      className={cn('diagram-switch glass-overlay relative overflow-hidden rounded-panel dark:border-0 dark:bg-black dark:backdrop-blur-none', fullscreen && 'rounded-none bg-(--bg) dark:bg-black', className)}
+      className={cn('diagram-switch glass-overlay relative overflow-hidden rounded-panel dark:border-0 dark:bg-black', fullscreen && 'rounded-none bg-(--bg) dark:bg-black', className)}
       aria-label={diagram.title ? `Pipeline: ${diagram.title}` : 'Pipeline'}
       role="figure"
     >

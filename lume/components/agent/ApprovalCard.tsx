@@ -247,7 +247,7 @@ function ReplyDetails({ reply }: { reply: ReplyCard }) {
       </div>
     ) : null
   return (
-    <dl className="mt-2 flex flex-col gap-1 pl-6 text-[12.5px]" aria-label="Reply details">
+    <dl className="mt-2 flex flex-col gap-1 pl-6 text-[12px]" aria-label="Reply details">
       {row('Lead', who)}
       {row('Company', reply.company)}
       {row('Verdict', reply.verdict)}

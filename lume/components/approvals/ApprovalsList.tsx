@@ -73,7 +73,7 @@ export function ApprovalRow({ item, now = new Date(), onDecided, wait, className
           </span>
         )}
       </div>
-      <p className="line-clamp-3 text-[13.5px] leading-snug text-fg">{item.summary}</p>
+      <p className="line-clamp-3 text-[13px] leading-snug text-fg">{item.summary}</p>
       {(item.cap_usd !== null || item.estimate_usd !== null) && (
         <p className="font-mono text-[12px] text-fg-70 tabular-nums">
           {item.cap_usd !== null && <span>cap {formatUsd(item.cap_usd)}</span>}
@@ -87,7 +87,7 @@ export function ApprovalRow({ item, now = new Date(), onDecided, wait, className
         </p>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Link href={`/actions/${item.id}`} className={cn('mr-auto text-[12.5px] text-fg-46 hover:text-fg')}>
+        <Link href={`/actions/${item.id}`} className={cn('mr-auto text-[12px] text-fg-46 hover:text-fg')}>
           Open
         </Link>
         {!item.open_only && (

@@ -78,7 +78,7 @@ export function MapsCard() {
           <MapPin className="size-4" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-[14px] font-semibold text-fg">Google Maps · LA County property managers</h2>
+          <h2 className="text-[13px] font-semibold text-fg">Google Maps · LA County property managers</h2>
           <p className="text-[12px] text-fg-46">
             {LA_COUNTY_AREAS.length} searches (“property management in …”), {MAPS_DEFAULT_PER_SEARCH} places each, no paid add-ons. Waits for your Confirm; Apify stops at ${ACTOR_RUN_CAP_USD}.
           </p>

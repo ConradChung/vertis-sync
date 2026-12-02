@@ -2,6 +2,7 @@
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { StageGlyph } from '@/components/ui/marks'
 import { initials, relShort } from '@/lib/crm/client'
 import { cn } from '@/lib/utils'
 
@@ -17,27 +18,19 @@ export function LeadAvatar({ name, email, className }: { name: string | null; em
 
 export function SourceBadge({ source }: { source: string }) {
   return (
-    <Badge variant="outline" className="h-5 rounded-full border-border bg-(--glass-fill) px-2 font-mono text-[10px] font-normal text-muted-foreground lowercase">
+    <Badge variant="outline" className="h-5 rounded-lg border-border bg-(--glass-fill) px-2 text-[11px] font-normal text-muted-foreground lowercase">
       {source}
     </Badge>
   )
 }
 
-const CLOSED_GOOD = new Set(['Won', 'Meeting booked', 'Interested', 'Conversation', 'Demo', 'Pilot', 'Paid'])
-const CLOSED_BAD = new Set(['Lost', 'Bounced'])
-
 export function StageBadge({ stage, className }: { stage: string; className?: string }) {
   return (
     <Badge
-      variant="outline"
-      className={cn(
-        'h-5 rounded-full px-2 text-[11px] font-normal whitespace-nowrap',
-        CLOSED_GOOD.has(stage) && 'border-transparent bg-primary/15 text-foreground dark:text-primary',
-        CLOSED_BAD.has(stage) && 'border-transparent bg-destructive/10 text-destructive',
-        !CLOSED_GOOD.has(stage) && !CLOSED_BAD.has(stage) && 'border-border bg-(--glass-fill) text-muted-foreground',
-        className
-      )}
+      variant="secondary"
+      className={cn('h-5 gap-1.5 rounded-sm px-1.5 text-[11px] font-normal whitespace-nowrap text-fg-70', className)}
     >
+      <StageGlyph stage={stage} className="size-3" />
       {stage}
     </Badge>
   )
@@ -45,7 +38,7 @@ export function StageBadge({ stage, className }: { stage: string; className?: st
 
 export function CampaignBadge({ name }: { name: string }) {
   return (
-    <Badge variant="outline" className="h-5 max-w-[160px] rounded-full border-border bg-(--glass-fill) px-2 text-[10px] font-normal text-muted-foreground">
+    <Badge variant="outline" className="h-5 max-w-[160px] rounded-lg border-border bg-(--glass-fill) px-2 text-[10px] font-normal text-muted-foreground">
       <span className="truncate">{name}</span>
     </Badge>
   )

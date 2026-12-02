@@ -3,10 +3,12 @@
 import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Download, ExternalLink, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpRight, Download, ExternalLink, Mail, MessageSquare, Phone, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SimpleSelect } from '@/components/ui/simple-select'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Dot, SOURCE_TONE, StatusGlyph } from '@/components/ui/marks'
 import { Surface } from '@/components/shell/Surface'
 import { phoneHref } from '@/components/portal/format'
 import { fetchJson } from '@/hooks/fetcher'
@@ -36,6 +38,7 @@ const STATUS_LABEL: Record<SignalStatus, string> = {
   replied: 'Replied',
   dropped: 'Dropped',
 }
+const TOUCH_ICON: Record<TouchChannel, typeof Mail> = { email: Mail, linkedin: MessageSquare, call: Phone }
 const TOUCH_LABEL: Record<TouchChannel, string> = {
   email: 'Email',
   linkedin: 'LinkedIn',
@@ -86,10 +89,10 @@ const isHttp = (u: string | null | undefined): u is string => !!u && /^https?:\/
  * Pipeline. Whole literal strings, so Tailwind sees them.
  */
 const GRID: Record<View, string> = {
-  all: 'xl:grid-cols-[minmax(0,1fr)_6rem_minmax(0,1.6fr)_15rem_7rem_9rem]',
-  comment: 'xl:grid-cols-[minmax(0,0.9fr)_6rem_minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_15rem_7rem_9rem]',
-  reddit: 'xl:grid-cols-[minmax(0,0.9fr)_10rem_minmax(0,1fr)_minmax(0,1.3fr)_4.5rem_15rem_7rem_9rem]',
-  hiring: 'xl:grid-cols-[minmax(0,1fr)_6rem_minmax(0,1.3fr)_minmax(0,0.9fr)_4.5rem_15rem_7rem_9rem]',
+  all: 'xl:grid-cols-[minmax(0,1.7fr)_5.5rem_minmax(0,1.5fr)_6rem_8rem_9rem]',
+  comment: 'xl:grid-cols-[minmax(0,0.9fr)_5.5rem_minmax(0,1.4fr)_minmax(0,1fr)_4rem_6.5rem_8rem_9rem]',
+  reddit: 'xl:grid-cols-[minmax(0,0.9fr)_9rem_minmax(0,1fr)_minmax(0,1.3fr)_4rem_6.5rem_8rem_9rem]',
+  hiring: 'xl:grid-cols-[minmax(0,1.1fr)_5.5rem_minmax(0,1.3fr)_minmax(0,0.9fr)_4rem_6.5rem_8rem_9rem]',
 }
 const HEADS: Record<View, string[]> = {
   all: ['Account', 'Doors', 'Latest signal'],
@@ -172,34 +175,35 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
   const everything = counts ? counts.new + counts.working + counts.replied + counts.dropped : null
 
   return (
-    <Surface className="gap-8">
+    <Surface className="gap-3 border-0 bg-transparent p-0">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div role="group" aria-label="Status" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+        <div role="group" aria-label="Status" className="flex items-center gap-1 overflow-x-auto text-[13px] whitespace-nowrap [scrollbar-width:none] max-sm:-mx-1 max-sm:w-full">
           {(['all', ...SIGNAL_STATUSES] as const).map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={status === s}
               onClick={() => setStatus(s)}
-              className={cn('outline-none hover:text-fg focus-visible:underline', status === s ? 'font-medium text-fg' : 'text-fg-46')}
+              className={cn('h-7 rounded-full px-2.5 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', status === s ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
             >
               {s === 'all' ? 'All' : STATUS_LABEL[s]}
-              {counts && <span className="ml-1 font-mono text-[12px] text-fg-46 tabular-nums">{s === 'all' ? everything : counts[s]}</span>}
+              {counts && <span className="ml-1.5 text-[12px] text-fg-46 tabular-nums">{s === 'all' ? everything : counts[s]}</span>}
             </button>
           ))}
         </div>
+        {hasDoors && <span aria-hidden className="-mx-3 h-4 w-px bg-border max-sm:hidden" />}
         {hasDoors && (
           <button
             type="button"
             aria-pressed={min500}
             title="Only accounts with 500 or more doors"
             onClick={() => setMin500((v) => !v)}
-            className={cn('text-[13px] outline-none hover:text-fg focus-visible:underline', min500 ? 'font-medium text-fg' : 'text-fg-46')}
+            className={cn('h-7 rounded-full px-2.5 text-[13px] tabular-nums outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', min500 ? 'bg-secondary font-medium text-fg' : 'text-fg-46')}
           >
-            {MIN_DOORS_FILTER}+
+            {MIN_DOORS_FILTER}+ doors
           </button>
         )}
-        <div className="flex flex-wrap items-center gap-3 max-sm:w-full sm:ml-auto">
+        <div className="flex flex-wrap items-center gap-3 max-sm:contents sm:ml-auto">
           {hasDoors && (
             <ExportCsv href={exportHref(source, status, q, { min: min500, sort: doorSort })} count={data?.total ?? null} />
           )}
@@ -232,8 +236,8 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
       {data && rows.length === 0 && <p className="text-[13px] text-fg-46">{everything === 0 ? 'No signal accounts yet.' : 'No accounts match.'}</p>}
 
       {rows.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <div data-heads className={cn('hidden gap-x-5 text-[12px] text-fg-46 xl:grid', GRID[view])}>
+        <div className="flex flex-col">
+          <div data-heads className={cn('hidden h-8 items-center gap-x-4 border-b border-border text-[12px] text-fg-46 xl:grid', GRID[view])}>
             {[...HEADS[view], 'Touches', 'Status', 'Pipeline'].map((h) =>
               h === 'Doors' ? (
                 <button
@@ -241,7 +245,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
                   type="button"
                   aria-label={'Sort by doors' + (doorSort ? (doorSort === 'desc' ? ', highest first' : ', lowest first') : '')}
                   onClick={() => setDoorSort((d) => (d === null ? 'desc' : d === 'desc' ? 'asc' : null))}
-                  className={cn('inline-flex items-center gap-1 text-left outline-none hover:text-fg focus-visible:underline', doorSort && 'text-fg')}
+                  className={cn('inline-flex items-center gap-1 text-right outline-none hover:text-fg focus-visible:underline xl:justify-self-end', doorSort && 'text-fg')}
                 >
                   Doors
                   {doorSort === 'desc' ? <ArrowDown className="size-3" strokeWidth={1.75} aria-hidden /> : doorSort === 'asc' ? <ArrowUp className="size-3" strokeWidth={1.75} aria-hidden /> : null}
@@ -253,7 +257,7 @@ export function SignalsInbox({ initial, fixedSource, defaultSource }: { initial?
               )
             )}
           </div>
-          <ul aria-label="Signal accounts" className="flex flex-col gap-7">
+          <ul aria-label="Signal accounts" className="flex flex-col divide-y divide-border">
             {rows.map((r) => (
               <Row key={r.key} row={r} view={view} dealId={r.deal_id ?? made[r.key] ?? null} busy={busy.has(r.key)} onPatch={patch} onAdd={addToPipeline} />
             ))}
@@ -309,36 +313,36 @@ function Row({
   onAdd: (r: SignalRow) => void
 }) {
   return (
-    <li data-key={r.key} className={cn('grid gap-x-5 gap-y-2 xl:items-center', GRID[view])}>
+    <li data-key={r.key} className={cn('sig-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 xl:h-11 xl:py-0', GRID[view])}>
       {cellsFor(view, r)}
 
-      <div className="max-xl:mt-1">
-        <p className="mb-1 text-[12px] text-fg-46 xl:hidden">Touches</p>
-        <div role="group" aria-label={'Touches for ' + r.name} className="flex items-start gap-1">
-          {TOUCH_CHANNELS.map((c) => (
-            <Touch key={c} label={TOUCH_LABEL[c]} at={r.touches[c]} disabled={busy} onToggle={(done) => onPatch(r, { touch: { channel: c, done } })} />
-          ))}
-        </div>
+      <div role="group" aria-label={'Touches for ' + r.name} className="flex items-center">
+        {TOUCH_CHANNELS.map((c) => (
+          <Touch key={c} channel={c} label={TOUCH_LABEL[c]} at={r.touches[c]} disabled={busy} onToggle={(done) => onPatch(r, { touch: { channel: c, done } })} />
+        ))}
       </div>
-      <div className="flex flex-wrap items-center gap-3 xl:contents">
-        <SimpleSelect
-          aria-label={'Status of ' + r.name}
-          size="sm"
-          className="w-28"
-          value={r.status}
-          disabled={busy}
-          onValueChange={(v) => {
-            if (v && v !== r.status) onPatch(r, { status: v as SignalStatus })
-          }}
-          options={STATUS_OPTIONS}
-        />
-        <div>
+      <div className="flex items-center gap-2 max-xl:justify-end xl:contents">
+        <div className="relative">
+          <StatusGlyph status={r.status} className="pointer-events-none absolute top-1/2 left-2 z-10 -translate-y-1/2" />
+          <SimpleSelect
+            aria-label={'Status of ' + r.name}
+            size="sm"
+            className="w-28 pl-7"
+            value={r.status}
+            disabled={busy}
+            onValueChange={(v) => {
+              if (v && v !== r.status) onPatch(r, { status: v as SignalStatus })
+            }}
+            options={STATUS_OPTIONS}
+          />
+        </div>
+        <div className="xl:justify-self-start">
           {dealId ? (
-            <Link href={dealHref(dealId)} className="inline-flex h-8 items-center gap-1.5 text-[13px] text-fg hover:underline">
+            <Link href={dealHref(dealId)} className="inline-flex h-7 items-center gap-1.5 text-[13px] text-fg hover:underline">
               Open deal <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden />
             </Link>
           ) : (
-            <Button size="sm" variant="secondary" className="h-8 rounded-lg px-3" disabled={busy} onClick={() => onAdd(r)}>
+            <Button size="sm" variant="ghost" className="h-7 rounded-lg px-2.5 text-fg-70 hover:text-fg" disabled={busy} onClick={() => onAdd(r)}>
               Add to pipeline
             </Button>
           )}
@@ -348,25 +352,24 @@ function Row({
   )
 }
 
-/** One touch in the log: a tick box, the channel, and the date it was ticked (— until then). */
-function Touch({ label, at, disabled, onToggle }: { label: string; at: string | null; disabled: boolean; onToggle: (done: boolean) => void }) {
+/** One touch in the log: a bare icon button, lit once ticked; the date it was ticked is its tooltip. Records a hand-done touch; sends nothing. */
+function Touch({ channel, label, at, disabled, onToggle }: { channel: TouchChannel; label: string; at: string | null; disabled: boolean; onToggle: (done: boolean) => void }) {
   const when = day(at)
+  const Icon = TOUCH_ICON[channel]
   return (
     <button
       type="button"
       aria-pressed={!!at}
       aria-label={at ? `${label} done ${when}` : label}
+      title={at ? `${label} · ${when}` : label}
       disabled={disabled}
       onClick={() => onToggle(!at)}
-      className="flex w-[76px] flex-col items-start gap-0.5 rounded-lg px-2 py-1 text-left outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+      className={cn(
+        'grid size-7 place-items-center rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+        at ? 'bg-surface-3 text-fg' : 'text-fg-46 hover:bg-secondary hover:text-fg'
+      )}
     >
-      <span className={cn('flex items-center gap-1.5 text-[13px]', at ? 'text-fg' : 'text-fg-70')}>
-        <span aria-hidden className={cn('grid size-3.5 shrink-0 place-items-center rounded-[4px] border', at ? 'border-transparent bg-foreground text-background' : 'border-(--line)')}>
-          {at && <Check className="size-2.5" strokeWidth={2.25} />}
-        </span>
-        {label}
-      </span>
-      <span className="pl-5 font-mono text-[11px] text-fg-46 tabular-nums">{when ?? '—'}</span>
+      <Icon className="size-4" strokeWidth={at ? 2 : 1.75} aria-hidden />
     </button>
   )
 }
@@ -403,7 +406,7 @@ function HiringUnits({ id, name }: { id: number; name: string }) {
   }
   return (
     <form
-      className="flex flex-wrap items-center gap-2"
+      className="flex items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         void save()
@@ -413,12 +416,13 @@ function HiringUnits({ id, name }: { id: number; name: string }) {
         inputMode="numeric"
         aria-label={'Door count for ' + name}
         placeholder="Doors"
+        autoFocus
         value={value}
         disabled={saving}
         onChange={(e) => setValue(e.target.value)}
-        className="h-7 w-20 rounded-md bg-secondary px-2 font-mono text-[12px] text-fg tabular-nums outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-8 w-24 rounded-lg bg-secondary px-2.5 text-[13px] text-fg tabular-nums outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <Button type="submit" size="sm" variant="secondary" className="h-7 rounded-md px-2.5 text-[12px]" disabled={saving || units === null}>
+      <Button type="submit" size="sm" variant="secondary" disabled={saving || units === null}>
         Save
       </Button>
     </form>
@@ -442,25 +446,27 @@ function HeldUnits({ id, name }: { id: number; name: string | null }) {
   }
   return (
     <form
-      className="flex flex-wrap items-center gap-2"
+      className="flex flex-col gap-1.5"
       onSubmit={(e) => {
         e.preventDefault()
         void save()
       }}
     >
-      {name && <span className="w-full truncate text-[12px] text-fg-46">{name}</span>}
-      <input
-        inputMode="numeric"
-        aria-label={'Unit count for ' + (name ?? 'this person')}
-        placeholder="Units"
-        value={value}
-        disabled={saving}
-        onChange={(e) => setValue(e.target.value)}
-        className="h-7 w-20 rounded-md bg-secondary px-2 font-mono text-[12px] text-fg tabular-nums outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
-      />
-      <Button type="submit" size="sm" variant="secondary" className="h-7 rounded-md px-2.5 text-[12px]" disabled={saving || units === null}>
-        Save
-      </Button>
+      {name && <span className="truncate text-[12px] text-fg-46">{name}</span>}
+      <span className="flex items-center gap-2">
+        <input
+          inputMode="numeric"
+          aria-label={'Unit count for ' + (name ?? 'this person')}
+          placeholder="Units"
+          value={value}
+          disabled={saving}
+          onChange={(e) => setValue(e.target.value)}
+          className="h-8 w-24 rounded-lg bg-secondary px-2.5 text-[13px] text-fg tabular-nums outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <Button type="submit" size="sm" variant="secondary" disabled={saving || units === null}>
+          Save
+        </Button>
+      </span>
     </form>
   )
 }
@@ -473,33 +479,38 @@ const doorsTitle = (d: DoorCount) => {
 
 /**
  * The Doors column: the account's count from its newest signal that has one,
- * or a muted Unknown. A LinkedIn person the ICP gate held is released from
- * here by typing their count, and an account with no count and a hiring row
- * takes one the same way (stored on that row, source "owner").
+ * right-aligned, or a muted "Unknown". When there is nothing yet, "Unknown" is
+ * a small button that opens a popover to type the count: a LinkedIn person the
+ * ICP gate held is released from there, and an account with no count and a
+ * hiring row takes one the same way (stored on that row, source "owner").
  */
 function DoorsCell({ r }: { r: SignalRow }) {
   const held = r.held ?? []
+  const editable = !r.doors && (held.length > 0 || typeof r.hiring_id === 'number')
   return (
-    <div data-doors className="min-w-0">
-      <p className="mb-1 text-[12px] text-fg-46 xl:hidden">Doors</p>
+    <div data-doors className="flex min-w-0 items-center justify-end gap-1.5 text-right">
       {r.doors ? (
-        <span title={doorsTitle(r.doors)} className="font-mono text-[13px] text-fg tabular-nums">
+        <span title={doorsTitle(r.doors)} className="text-[13px] font-medium text-fg tabular-nums">
           {formatDoors(r.doors.count)}
         </span>
+      ) : editable ? (
+        <Popover>
+          <PopoverTrigger
+            aria-label={'Add a door count for ' + r.name}
+            title="Add the count"
+            className="inline-flex h-7 items-center rounded-lg px-1.5 text-[13px] text-fg-46 underline decoration-dotted underline-offset-4 outline-none hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Unknown
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-auto gap-3 p-3">
+            {held.length === 0 && typeof r.hiring_id === 'number' && <HiringUnits id={r.hiring_id} name={r.name} />}
+            {held.map((h) => (
+              <HeldUnits key={h.id} id={h.id} name={h.name} />
+            ))}
+          </PopoverContent>
+        </Popover>
       ) : (
         <Muted>Unknown</Muted>
-      )}
-      {!r.doors && held.length === 0 && typeof r.hiring_id === 'number' && (
-        <div className="mt-2">
-          <HiringUnits id={r.hiring_id} name={r.name} />
-        </div>
-      )}
-      {held.length > 0 && (
-        <div className="mt-2 flex flex-col gap-2">
-          {held.map((h) => (
-            <HeldUnits key={h.id} id={h.id} name={h.name} />
-          ))}
-        </div>
       )}
     </div>
   )
@@ -510,7 +521,7 @@ const Muted = ({ children }: { children: ReactNode }) => <span className="text-[
 function DateCell({ at }: { at: string | null | undefined }) {
   const d = day(at)
   return d && at ? (
-    <time dateTime={at} className="font-mono text-[12px] text-fg-46 tabular-nums">
+    <time dateTime={at} className="text-[13px] text-fg-46 tabular-nums">
       {d}
     </time>
   ) : (
@@ -518,25 +529,27 @@ function DateCell({ at }: { at: string | null | undefined }) {
   )
 }
 
+/** The account on one line: the name, then its domain muted. Contact and phone follow on very wide screens and are always in the tooltip. */
 function CompanyCell({ r }: { r: SignalRow }) {
   const tel = phoneHref(r.phone)
+  const contact = r.contacts[0]
+  const who = contact ? [contact.name, contact.title].filter(Boolean).join(', ') : ''
   return (
-    <div className="min-w-0">
-      <p className="truncate text-[14px] font-medium text-fg">{r.name}</p>
-      {(r.domain || tel) && (
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] text-fg-46">
-          {r.domain && (
-            <a href={'https://' + r.domain} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-fg">
-              {r.domain} <ExternalLink className="size-3" strokeWidth={1.75} aria-hidden />
-            </a>
-          )}
-          {tel && (
-            <a href={tel} className="font-mono text-[12px] text-fg-70 hover:text-fg">
-              {r.phone}
-            </a>
-          )}
-        </p>
-      )}
+    <div className="min-w-0" title={[who, r.phone].filter(Boolean).join(' · ') || undefined}>
+      <p className="flex min-w-0 items-baseline gap-2 text-[13px]">
+        <span className="min-w-0 shrink-[0.3] truncate font-medium text-fg">{r.name}</span>
+        {r.domain && (
+          <a href={'https://' + r.domain} target="_blank" rel="noreferrer" className="inline-flex min-w-0 shrink-[3] items-center gap-1 truncate text-[13px] text-fg-46 hover:text-fg max-sm:hidden">
+            <span className="truncate">{r.domain}</span> <ExternalLink className="size-3 shrink-0" strokeWidth={1.75} aria-hidden />
+          </a>
+        )}
+        {who && <span className="hidden min-w-0 shrink-[4] truncate text-[12px] text-fg-46 2xl:inline">{who}</span>}
+        {tel && (
+          <a href={tel} className="hidden shrink-0 text-[12px] text-fg-70 hover:text-fg 2xl:inline">
+            {r.phone}
+          </a>
+        )}
+      </p>
     </div>
   )
 }
@@ -545,6 +558,15 @@ function detailOf<S extends SignalDetail['source']>(l: LatestSignal | undefined,
   return l?.detail?.source === s ? (l.detail as Extract<SignalDetail, { source: S }>) : null
 }
 
+/** A small neutral chip (source, tier). */
+/** A small neutral chip with the source's mark: colour is the dot, the text stays grey. */
+const Chip = ({ children, source }: { children: ReactNode; source?: SignalSource }) => (
+  <span className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-sm bg-secondary px-1.5 text-[12px] whitespace-nowrap text-fg-70">
+    {source && <Dot tone={SOURCE_TONE[source]} />}
+    {children}
+  </span>
+)
+
 function cellsFor(view: View, r: SignalRow): ReactNode {
   if (view === 'comment') {
     const l = r.latest.comment
@@ -552,16 +574,16 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
     return (
       <>
         <div className="min-w-0">
-          <p className="truncate text-[14px] font-medium text-fg">
-            <Ext href={l?.linkedin}>{l?.person ?? r.contacts[0]?.name ?? r.name}</Ext>
+          <p className="truncate text-[13px] text-fg">
+            <Ext href={l?.linkedin} className="font-medium">{l?.person ?? r.contacts[0]?.name ?? r.name}</Ext>
+            <span className="ml-2 text-[13px] text-fg-46">{[l?.person_title, r.name !== l?.person ? r.name : null].filter(Boolean).join(' · ')}</span>
           </p>
-          <p className="mt-0.5 truncate text-[13px] text-fg-46">{[l?.person_title, r.name !== l?.person ? r.name : null].filter(Boolean).join(' · ')}</p>
         </div>
         <DoorsCell r={r} />
-        <p className="line-clamp-3 text-[13px] leading-snug text-fg-70">
+        <p className="line-clamp-1 text-[13px] text-fg-70">
           {d?.reaction ? <Muted>Reacted, no comment</Muted> : d?.comment ? <Ext href={l?.url}>“{d.comment}”</Ext> : <Ext href={l?.url}>{l?.label ?? r.newest.label}</Ext>}
         </p>
-        <p className="line-clamp-2 text-[13px] leading-snug text-fg-70">
+        <p className="line-clamp-1 text-[13px] text-fg-70">
           {d?.post_excerpt ? <Ext href={d.post_url}>{d.post_excerpt}</Ext> : d?.post_url ? <Ext href={d.post_url}>Watched post</Ext> : <Muted>—</Muted>}
         </p>
         <DateCell at={l?.at ?? r.newest.at} />
@@ -574,14 +596,14 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
     const author = d?.author?.replace(/^u\//, '')
     return (
       <>
-        <p className="truncate text-[14px] font-medium text-fg">
+        <p className="truncate text-[13px] font-medium text-fg">
           <Ext href={author ? 'https://www.reddit.com/user/' + encodeURIComponent(author) : null}>{author ? 'u/' + author : r.name}</Ext>
         </p>
         <p className="truncate text-[13px] text-fg-70">{d?.subreddit ? <Ext href={'https://www.reddit.com/r/' + encodeURIComponent(d.subreddit)}>r/{d.subreddit}</Ext> : <Muted>—</Muted>}</p>
-        <p className="line-clamp-2 text-[13px] leading-snug text-fg">
+        <p className="line-clamp-1 text-[13px] text-fg">
           <Ext href={l?.url}>{d?.thread ?? l?.label ?? r.newest.label}</Ext>
         </p>
-        <p className="line-clamp-3 text-[13px] leading-snug text-fg-70">{d?.excerpt ?? <Muted>—</Muted>}</p>
+        <p className="line-clamp-1 text-[13px] text-fg-70">{d?.excerpt ?? <Muted>—</Muted>}</p>
         <DateCell at={l?.at ?? r.newest.at} />
       </>
     )
@@ -594,20 +616,16 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
       <>
         <CompanyCell r={r} />
         <DoorsCell r={r} />
-        <div className="min-w-0">
-          <p className="line-clamp-2 text-[13px] leading-snug text-fg">
-            <Ext href={l?.url}>{d?.role ?? l?.label ?? r.newest.label}</Ext>
-          </p>
-          {d && <p className="mt-0.5 text-[12px] text-fg-46">{d.signal}</p>}
-        </div>
+        <p className="line-clamp-1 text-[13px] text-fg">
+          <Ext href={l?.url}>{d?.role ?? l?.label ?? r.newest.label}</Ext>
+          {d && <span className="ml-2 text-fg-46">{d.signal}</span>}
+        </p>
         <div className="min-w-0">
           {contact ? (
-            <>
-              <p className="truncate text-[13px] text-fg">
-                <Ext href={contact.linkedin}>{contact.name}</Ext>
-              </p>
-              {contact.title && <p className="truncate text-[12px] text-fg-46">{contact.title}</p>}
-            </>
+            <p className="truncate text-[13px] text-fg">
+              <Ext href={contact.linkedin}>{contact.name}</Ext>
+              {contact.title && <span className="ml-2 text-[12px] text-fg-46">{contact.title}</span>}
+            </p>
           ) : (
             <Muted>—</Muted>
           )}
@@ -616,16 +634,12 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
       </>
     )
   }
-  const contact = r.contacts[0]
   return (
     <>
-      <div className="min-w-0">
-        <CompanyCell r={r} />
-        {contact && <p className="mt-0.5 truncate text-[12px] text-fg-46">{[contact.name, contact.title].filter(Boolean).join(', ')}</p>}
-      </div>
+      <CompanyCell r={r} />
       <DoorsCell r={r} />
-      <div className="min-w-0">
-        <p data-newest className="line-clamp-2 text-[13px] leading-snug text-fg-70">
+      <div className="flex min-w-0 items-center gap-2">
+        <p data-newest className="min-w-0 flex-1 truncate text-[13px] text-fg-70">
           {isHttp(r.newest.url) ? (
             <a href={r.newest.url} target="_blank" rel="noreferrer" className="hover:text-fg hover:underline">
               {r.newest.label}
@@ -634,15 +648,17 @@ function cellsFor(view: View, r: SignalRow): ReactNode {
             r.newest.label
           )}
         </p>
-        <p className="mt-1 flex flex-wrap gap-x-3 text-[12px] text-fg-46">
-          <span data-sources>{r.sources.map((s) => SOURCE_LABEL[s]).join(' · ')}</span>
-          {r.newest.at && (
-            <time dateTime={r.newest.at} className="font-mono tabular-nums">
-              {day(r.newest.at)}
-            </time>
-          )}
-          {r.count > 1 && <span>{r.count} signals</span>}
-        </p>
+        <span data-sources className="flex shrink-0 items-center gap-1">
+          {r.sources.map((src) => (
+            <Chip key={src} source={src}>{SOURCE_LABEL[src]}</Chip>
+          ))}
+        </span>
+        {r.newest.at && (
+          <time dateTime={r.newest.at} className="shrink-0 text-[13px] text-fg-46 tabular-nums">
+            {day(r.newest.at)}
+          </time>
+        )}
+        {r.count > 1 && <span className="shrink-0 text-[12px] text-fg-46">{r.count} signals</span>}
       </div>
     </>
   )
