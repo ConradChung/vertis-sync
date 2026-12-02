@@ -69,3 +69,27 @@ export function StatusGlyph({ status, className }: { status: SignalStatus; class
   const { icon: Icon, tone } = STATUS_MARK[status]
   return <Icon aria-hidden data-tone={tone} strokeWidth={1.75} className={cn('size-3.5 shrink-0', TONE_TEXT[tone], className)} />
 }
+
+/** A snake-timeline step state: done indigo check · current lime ring with a filled centre · upcoming grey dashed · skipped grey slashed · failed red. */
+export type StepState = 'done' | 'current' | 'upcoming' | 'skipped' | 'failed'
+
+export const STEP_MARK: Record<Exclude<StepState, 'current'>, Mark> = {
+  done: { icon: CircleCheck, tone: 'indigo' },
+  upcoming: { icon: CircleDashed, tone: 'grey' },
+  skipped: { icon: CircleSlash2, tone: 'grey' },
+  failed: { icon: CircleAlert, tone: 'red' },
+}
+
+export function StepGlyph({ state, className }: { state: StepState; className?: string }) {
+  if (state === 'current') {
+    // A lime ring with a filled centre (lime, #C5FF32 in dark; the deeper chart lime on white).
+    return (
+      <svg aria-hidden data-state="current" data-tone="lime" viewBox="0 0 16 16" fill="none" className={cn('size-4 shrink-0', className)} style={{ color: 'var(--chart-point)' }}>
+        <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="8" cy="8" r="2.75" fill="currentColor" />
+      </svg>
+    )
+  }
+  const { icon: Icon, tone } = STEP_MARK[state]
+  return <Icon aria-hidden data-state={state} data-tone={tone} strokeWidth={1.75} className={cn('size-4 shrink-0', TONE_TEXT[tone], className)} />
+}
