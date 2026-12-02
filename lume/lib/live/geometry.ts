@@ -56,3 +56,54 @@ export function clusterOffset(k: number, gap = 6, start = 15): Pt {
   const col = k % 4
   return { x: (col - 1.5) * gap, y: start + row * gap }
 }
+
+/** The unit vector pointing outward from a ring's centre through a point on it. */
+export function outward(center: Pt, p: Pt): Pt {
+  const dx = p.x - center.x
+  const dy = p.y - center.y
+  const d = Math.hypot(dx, dy) || 1
+  return { x: dx / d, y: dy / d }
+}
+
+export interface Bridge {
+  /** Path data for the curve (one cubic). */
+  d: string
+  start: Pt
+  end: Pt
+  /** The cubic's four points, for sampling. */
+  pts: [Pt, Pt, Pt, Pt]
+  /** The arrowhead at the arriving end. */
+  head: string
+}
+
+const at = (p: [Pt, Pt, Pt, Pt], t: number): Pt => {
+  const u = 1 - t
+  return {
+    x: u * u * u * p[0].x + 3 * u * u * t * p[1].x + 3 * u * t * t * p[2].x + t * t * t * p[3].x,
+    y: u * u * u * p[0].y + 3 * u * u * t * p[1].y + 3 * u * t * t * p[2].y + t * t * t * p[3].y,
+  }
+}
+export const sampleBridge = (b: Pick<Bridge, 'pts'>, n = 40): Pt[] => Array.from({ length: n + 1 }, (_, i) => at(b.pts, i / n))
+
+/**
+ * A bridge from node A to node B as one smooth cubic: it leaves A along A's outward
+ * direction and arrives at B along B's, so it never runs back through either ring,
+ * and it ends in a small arrowhead pointing into B.
+ */
+export function bridgeCurve(a: Pt, aOut: Pt, b: Pt, bOut: Pt, nodeR: number, pull = 0.4): Bridge {
+  const s = { x: a.x + aOut.x * (nodeR + 1), y: a.y + aOut.y * (nodeR + 1) }
+  const e = { x: b.x + bOut.x * (nodeR + 2), y: b.y + bOut.y * (nodeR + 2) }
+  const dist = Math.hypot(e.x - s.x, e.y - s.y)
+  const d = Math.min(150, Math.max(34, dist * pull))
+  const c1 = { x: s.x + aOut.x * d, y: s.y + aOut.y * d }
+  const c2 = { x: e.x + bOut.x * d, y: e.y + bOut.y * d }
+  const dir = { x: e.x - c2.x, y: e.y - c2.y }
+  const len = Math.hypot(dir.x, dir.y) || 1
+  const ux = dir.x / len
+  const uy = dir.y / len
+  const size = 5.5
+  const l = { x: e.x - ux * size * 1.5 - uy * size * 0.8, y: e.y - uy * size * 1.5 + ux * size * 0.8 }
+  const r = { x: e.x - ux * size * 1.5 + uy * size * 0.8, y: e.y - uy * size * 1.5 - ux * size * 0.8 }
+  const pts: [Pt, Pt, Pt, Pt] = [s, c1, c2, e]
+  return { d: 'M ' + s.x + ' ' + s.y + ' C ' + c1.x + ' ' + c1.y + ' ' + c2.x + ' ' + c2.y + ' ' + e.x + ' ' + e.y, start: s, end: e, pts, head: 'M ' + e.x + ' ' + e.y + ' L ' + l.x + ' ' + l.y + ' L ' + r.x + ' ' + r.y + ' Z' }
+}

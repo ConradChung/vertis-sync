@@ -90,9 +90,9 @@ describe('the replay timeline builder', () => {
   })
 
   it('the feed is the events up to the playhead, newest first', () => {
-    const ev: LiveEvent[] = [NOW - H, NOW - 5 * H, NOW - 9 * H].map((at, i) => ({ at, ring: 'signal', node: 'seen', text: 'e' + i }))
-    expect(feedAt(ev, NOW - 4 * H).map((e) => e.text)).toEqual(['e1', 'e2'])
-    expect(feedAt(ev, NOW).map((e) => e.text)).toEqual(['e0', 'e1', 'e2'])
+    const ev: LiveEvent[] = [NOW - H, NOW - 5 * H, NOW - 9 * H].map((at, i) => ({ at, ring: 'signal', node: 'seen', name: 'e' + i }))
+    expect(feedAt(ev, NOW - 4 * H).map((e) => e.name)).toEqual(['e1', 'e2'])
+    expect(feedAt(ev, NOW).map((e) => e.name)).toEqual(['e0', 'e1', 'e2'])
     expect(feedAt(ev, NOW, 1)).toHaveLength(1)
   })
 

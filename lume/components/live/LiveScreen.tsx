@@ -2,15 +2,16 @@
 
 import { Gauge, Lock, Pause, Play } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ACCENT_VAR, RingView } from '@/components/live/RingView'
+import { ACCENT_VAR, LiveDefs, RingView } from '@/components/live/RingView'
 import { Dot } from '@/components/ui/marks'
 import { useLive } from '@/hooks/useLive'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { countdown, nextRun } from '@/lib/live/cron'
-import { bridgePath } from '@/lib/live/geometry'
-import { CANVAS, CENTER, nodePoint, PHONE_CANVAS, RING_LAYOUT } from '@/lib/live/layout'
-import { bridgeCount, feedAt, lastThrough, ringState, windowMs, type ReplayWindow } from '@/lib/live/replay'
+import { activeArcs, bridgeActive, recentArrivals } from '@/lib/live/activity'
 import { dropLabel } from '@/lib/live/build'
+import { countdown, nextRun } from '@/lib/live/cron'
+import { buildFeed } from '@/lib/live/feed'
+import { bridgeGeometry, CANVAS, PHONE_CANVAS, RING_LAYOUT } from '@/lib/live/layout'
+import { bridgeCount, lastThrough, ringState, windowMs, type ReplayWindow } from '@/lib/live/replay'
 import type { LivePayload, LiveRing, RingId } from '@/lib/live/types'
 import { cn } from '@/lib/utils'
 
@@ -36,6 +37,8 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
   const live = useLive()
   const data = live.data ?? initial
   const phone = useMediaQuery('(max-width: 639.98px)')
+  // The docked panel is always there on a wide window; on a narrower one it opens only when a node is chosen, so the canvas keeps the width.
+  const wide = useMediaQuery('(min-width: 1400px)')
 
   const [mode, setMode] = useState<'live' | 'replay'>('live')
   const [win, setWin] = useState<ReplayWindow>('7d')
@@ -72,13 +75,15 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
 
   const span = windowMs(win)
   const t = mode === 'live' ? wall : anchor - span + progress * span
+  // How much data time is one second of replay: the unit for "just arrived" and "just crossed".
+  const second = mode === 'replay' ? span / REPLAY_SECONDS : 1000
 
   const states = useMemo(() => {
     if (!data) return null
     return Object.fromEntries(data.rings.map((r) => [r.id, ringState(r, t)])) as Record<RingId, ReturnType<typeof ringState>>
   }, [data, t])
 
-  // One pulse per scheduled run, as time passes it. In replay they are thinned to about one lap per ring at a time.
+  // One pulse per scheduled run, as time passes it. In replay a ring makes one lap at a time.
   const lastT = useRef<number | null>(null)
   const busyUntil = useRef<Partial<Record<RingId, number>>>({})
   useEffect(() => {
@@ -91,7 +96,6 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
     for (const r of data.rings) {
       for (const p of r.pulses) {
         if (p <= prev || p > t) continue
-        // In replay a ring makes one lap at a time: later runs inside the same lap are folded into it.
         if (mode === 'replay' && now < (busyUntil.current[r.id] ?? 0)) break
         busyUntil.current[r.id] = now + LAP_MS
         fresh.push({ key: r.id + ':' + p, ring: r.id, until: now + LAP_MS })
@@ -129,13 +133,25 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
     return next.length ? 'next run ' + countdown(Math.min(...next), t) : 'no schedule'
   }
   const ringBy = (id: RingId) => data.rings.find((r) => r.id === id)!
+  const ringProps = (r: LiveRing) => ({
+    ring: r,
+    state: states[r.id],
+    caps: data.caps,
+    laps: lapsOf(r.id),
+    countdown: countdownOf(r),
+    arcs: activeArcs(r, t, mode === 'replay' ? span / 8 : 24 * 3_600_000),
+    blooms: recentArrivals(r.items, t, 2 * second),
+    pilot: r.id === 'pipeline' ? data.pilot : undefined,
+    center: r.id === 'pipeline',
+  })
 
   const bridges = data.bridges.filter((b) => b.from.ring !== b.to.ring)
   const hoveredBridge = hover ? bridges.find((b) => b.id === hover) : null
+  const crossWindow = 3 * second
 
-  return (
-    <div className="flex h-[calc(100dvh-106px)] min-h-[560px] flex-col gap-3 max-sm:h-auto max-sm:min-h-0" data-live>
-      <Controls
+  const controlsEl = (
+    <Controls
+        column={!phone}
         mode={mode}
         win={win}
         playing={playing}
@@ -165,6 +181,11 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
           lastT.current = null
         }}
       />
+  )
+
+  return (
+    <div className="flex h-[calc(100dvh-106px)] min-h-[520px] flex-col gap-3 max-sm:h-auto max-sm:min-h-0" data-live>
+      {phone && controlsEl}
 
       {phone ? (
         <div className="flex flex-col gap-3">
@@ -184,20 +205,8 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
             ))}
           </div>
           <svg viewBox={'0 0 ' + PHONE_CANVAS.w + ' ' + PHONE_CANVAS.h} className="w-full" role="img" aria-label={ringBy(tab).label + ' as a loop'}>
-            <RingView
-              ring={ringBy(tab)}
-              state={states[tab]}
-              cx={PHONE_CANVAS.cx}
-              cy={PHONE_CANVAS.cy}
-              r={PHONE_CANVAS.r}
-              small
-              selected={sel && sel.ring === tab ? sel.node : null}
-              onSelect={(n) => select(tab, n)}
-              caps={data.caps}
-              laps={lapsOf(tab)}
-              countdown={countdownOf(ringBy(tab))}
-              pilot={tab === 'pipeline' ? data.pilot : undefined}
-            />
+            <LiveDefs />
+            <RingView {...ringProps(ringBy(tab))} cx={PHONE_CANVAS.cx} cy={PHONE_CANVAS.cy} r={PHONE_CANVAS.r} a0={0} selected={sel && sel.ring === tab ? sel.node : null} onSelect={(n) => select(tab, n)} />
           </svg>
           {sel && sel.ring === tab && <NodePanel data={data} sel={sel} t={t} onClose={() => setSel(null)} />}
           <Feed data={data} t={t} />
@@ -206,64 +215,51 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
         <>
           <div className="flex min-h-0 flex-1 gap-3">
             <div className="glass relative min-w-0 flex-1 rounded-2xl">
+              <div className="absolute top-3 left-3 z-10 w-[236px]">{controlsEl}</div>
               <svg viewBox={'0 0 ' + CANVAS.w + ' ' + CANVAS.h} className="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six pipelines as loops, with the bridges between them">
+                <LiveDefs />
                 {bridges.map((b) => {
-                  const a = nodePoint(b.from.ring, b.from.node)
-                  const c = nodePoint(b.to.ring, b.to.node)
-                  const d = bridgePath(a, c, CENTER)
+                  const g = bridgeGeometry(b)
+                  const accent = ACCENT_VAR[ringBy(b.from.ring).accent]
+                  const active = hover === b.id || bridgeActive(b, t, crossWindow)
                   return (
-                    <g key={b.id} onPointerEnter={() => setHover(b.id)} onPointerLeave={() => setHover(null)}>
-                      <path d={d} fill="none" stroke="var(--hairline-strong)" strokeWidth={1} />
-                      <path d={d} fill="none" stroke="transparent" strokeWidth={14} />
-                      <circle cx={c.x} cy={c.y} r={2} fill="var(--fg-24)" />
+                    <g key={b.id} data-bridge={b.id} data-active={active ? '1' : undefined} onPointerEnter={() => setHover(b.id)} onPointerLeave={() => setHover(null)}>
+                      <path d={g.d} fill="none" stroke={active ? accent : 'var(--live-ring)'} strokeWidth={1.5} strokeLinecap="round" />
+                      <path d={g.head} fill={active ? accent : 'var(--live-ring)'} />
+                      <path d={g.d} fill="none" stroke="transparent" strokeWidth={14} />
                     </g>
                   )
                 })}
                 {data.rings.map((r) => {
                   const l = RING_LAYOUT[r.id]
-                  return (
-                    <RingView
-                      key={r.id}
-                      ring={r}
-                      state={states[r.id]}
-                      cx={l.cx}
-                      cy={l.cy}
-                      r={l.r}
-                      a0={l.a0}
-                      small={r.id !== 'pipeline'}
-                      selected={sel && sel.ring === r.id ? sel.node : null}
-                      onSelect={(n) => select(r.id, n)}
-                      caps={data.caps}
-                      laps={lapsOf(r.id)}
-                      countdown={countdownOf(r)}
-                      pilot={r.id === 'pipeline' ? data.pilot : undefined}
-                    />
-                  )
+                  return <RingView key={r.id} {...ringProps(r)} cx={l.cx} cy={l.cy} r={l.r} a0={l.a0} selected={sel && sel.ring === r.id ? sel.node : null} onSelect={(n) => select(r.id, n)} />
                 })}
-                {hoveredBridge && (() => {
-                  const a = nodePoint(hoveredBridge.from.ring, hoveredBridge.from.node)
-                  const c = nodePoint(hoveredBridge.to.ring, hoveredBridge.to.node)
-                  const mx = (a.x + c.x) / 2
-                  const my = (a.y + c.y) / 2
-                  const n = bridgeCount(hoveredBridge, t - span, t)
-                  const text = n + (n === 1 ? ' item' : ' items') + ' in ' + (win === '24h' ? '24 h' : '7 d')
-                  return (
-                    <g pointerEvents="none">
-                      <rect x={mx - 62} y={my - 22} width={124} height={34} rx={4} fill="oklch(0.1448 0 0)" stroke="var(--hairline-strong)" />
-                      <text x={mx} y={my - 8} textAnchor="middle" fontSize={11} fill="var(--fg)">
-                        {text}
-                      </text>
-                      <text x={mx} y={my + 5} textAnchor="middle" fontSize={9.5} fill="var(--fg-46)">
-                        {hoveredBridge.label.length > 26 ? hoveredBridge.label.slice(0, 25) + '…' : hoveredBridge.label}
-                      </text>
-                    </g>
-                  )
-                })()}
+                {hoveredBridge &&
+                  (() => {
+                    const g = bridgeGeometry(hoveredBridge)
+                    const m = g.pts[1]
+                    const mid = { x: (g.pts[0].x + g.pts[3].x) / 2 * 0.5 + m.x * 0.25 + g.pts[2].x * 0.25, y: (g.pts[0].y + g.pts[3].y) / 2 * 0.5 + m.y * 0.25 + g.pts[2].y * 0.25 }
+                    const n = bridgeCount(hoveredBridge, t - span, t)
+                    const text = n + (n === 1 ? ' item' : ' items') + ' in ' + (win === '24h' ? '24 h' : '7 d')
+                    return (
+                      <g pointerEvents="none">
+                        <rect x={mid.x - 70} y={mid.y - 24} width={140} height={38} rx={6} fill="oklch(0.1448 0 0)" stroke="var(--live-ring)" />
+                        <text x={mid.x} y={mid.y - 8} textAnchor="middle" fontSize={12} fill="var(--fg)">
+                          {text}
+                        </text>
+                        <text x={mid.x} y={mid.y + 6} textAnchor="middle" fontSize={10.5} fill="var(--fg-46)">
+                          {hoveredBridge.label.length > 28 ? hoveredBridge.label.slice(0, 27) + '…' : hoveredBridge.label}
+                        </text>
+                      </g>
+                    )
+                  })()}
               </svg>
             </div>
-            <aside aria-label="Node detail" className="glass w-[300px] shrink-0 overflow-y-auto rounded-2xl p-4 max-lg:hidden">
-              {sel ? <NodePanel data={data} sel={sel} t={t} onClose={() => setSel(null)} bare /> : <Legend />}
-            </aside>
+            {(wide || sel) && (
+              <aside aria-label="Node detail" className="glass w-[300px] shrink-0 overflow-y-auto rounded-2xl p-4">
+                {sel ? <NodePanel data={data} sel={sel} t={t} onClose={() => setSel(null)} bare /> : <Legend />}
+              </aside>
+            )}
           </div>
           <Feed data={data} t={t} />
         </>
@@ -272,7 +268,9 @@ export function LiveScreen({ initial }: { initial?: LivePayload }) {
   )
 }
 
-function Controls({ mode, win, playing, progress, t, now, wall, updated, onWin, onReplay, onLive, onPlay, onScrub }: {
+function Controls({ column, mode, win, playing, progress, t, now, wall, updated, onWin, onReplay, onLive, onPlay, onScrub }: {
+  /** Stacked in a corner of the canvas (desktop) instead of one wrapping row. */
+  column?: boolean
   mode: 'live' | 'replay'
   win: ReplayWindow
   playing: boolean
@@ -289,8 +287,9 @@ function Controls({ mode, win, playing, progress, t, now, wall, updated, onWin, 
 }) {
   const seg = (on: boolean) => cn('h-7 rounded-full px-3 text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring', on ? 'bg-surface-3 font-medium text-fg' : 'text-fg-46 hover:text-fg')
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label="Live or replay">
-      <div className="flex items-center gap-0.5 rounded-full border border-border p-0.5">
+    <div className={cn(column ? 'flex flex-col items-start gap-2' : 'flex flex-wrap items-center gap-x-3 gap-y-2')} role="group" aria-label="Live or replay">
+      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-0.5 rounded-full border border-border bg-background p-0.5">
         <button type="button" aria-pressed={mode === 'live'} onClick={onLive} className={seg(mode === 'live')}>
           Live
         </button>
@@ -298,19 +297,22 @@ function Controls({ mode, win, playing, progress, t, now, wall, updated, onWin, 
           Replay
         </button>
       </div>
-      <div className="flex items-center gap-0.5 rounded-full border border-border p-0.5" role="group" aria-label="Window">
+      <div className="flex items-center gap-0.5 rounded-full border border-border bg-background p-0.5" role="group" aria-label="Window">
         {(['24h', '7d'] as const).map((w) => (
           <button key={w} type="button" aria-pressed={win === w} onClick={() => onWin(w)} className={seg(win === w)}>
             {w === '24h' ? '24 h' : '7 d'}
           </button>
         ))}
       </div>
+      </div>
       {mode === 'replay' ? (
         <>
+          <span className="flex w-full items-center gap-2">
           <button type="button" onClick={onPlay} aria-label={playing ? 'Pause replay' : 'Play replay'} className="grid size-7 place-items-center rounded-lg border border-border text-fg-70 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring">
             {playing ? <Pause className="size-3.5" strokeWidth={1.75} /> : <Play className="size-3.5" strokeWidth={1.75} />}
           </button>
-          <input type="range" min={0} max={1000} value={Math.round(progress * 1000)} onChange={(e) => onScrub(Number(e.target.value) / 1000)} aria-label="Replay position" className="h-1 w-44 min-w-24 flex-1 accent-[var(--chart-point)] sm:max-w-md" />
+          <input type="range" min={0} max={1000} value={Math.round(progress * 1000)} onChange={(e) => onScrub(Number(e.target.value) / 1000)} aria-label="Replay position" className="h-1 min-w-24 flex-1 accent-[var(--chart-point)]" />
+          </span>
           <span className="text-[12px] text-fg-46 tabular-nums">Replay · {stamp(t)}</span>
         </>
       ) : (
@@ -318,7 +320,11 @@ function Controls({ mode, win, playing, progress, t, now, wall, updated, onWin, 
           <Dot tone="green" /> Live · {updated ? 'updated ' + ago(updated, wall) : 'loading'}
         </span>
       )}
-      {mode === 'replay' && <span className="text-[12px] text-fg-46">{win === '24h' ? 'Last 24 hours' : 'Last 7 days'} in {REPLAY_SECONDS}s · now is {clock(now)}</span>}
+      {mode === 'replay' && (
+        <span className="text-[12px] text-fg-46">
+          {win === '24h' ? 'Last 24 hours' : 'Last 7 days'} in {REPLAY_SECONDS}s · now is {clock(now)}
+        </span>
+      )}
     </div>
   )
 }
@@ -327,15 +333,15 @@ function Legend() {
   return (
     <div className="flex flex-col gap-3 text-[13px] text-fg-70">
       <p className="text-[12px] font-medium text-fg-46">How to read this</p>
-      <p>Six loops, one ring each. Every dot is a real record at its current step; it moves along the ring when Lume moves it on.</p>
-      <p>A lime pulse is one scheduled run making a lap. The number inside a node is what is there now; a minus is what dropped out here.</p>
+      <p>Six loops, one ring each. Every dot is a real record at its current step; it moves along the ring when Lume moves it on, and the arc it just travelled lights up in the loop&apos;s colour.</p>
+      <p>A lime pulse is one scheduled run making a lap. The number inside a node is what is there now; a minus is what dropped out here (hover for why).</p>
       <p className="flex items-center gap-2">
         <Lock className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden /> A person has to act here.
       </p>
       <p className="flex items-center gap-2">
         <Gauge className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden /> A spend cap applies; hover for spent of cap.
       </p>
-      <p>Click a node for what is there and why the step exists. Hover a curve for how many items crossed it.</p>
+      <p>Click a node for what is there and why the step exists. Hover a bridge for how many items crossed it.</p>
     </div>
   )
 }
@@ -426,21 +432,25 @@ function NodePanel({ data, sel, t, onClose, bare }: { data: LivePayload; sel: { 
 }
 
 function Feed({ data, t }: { data: LivePayload; t: number }) {
-  const events = feedAt(data.events, t, 60)
+  const lines = buildFeed(data, t, 60)
   const color = Object.fromEntries(data.rings.map((r) => [r.id, ACCENT_VAR[r.accent]]))
   return (
-    <section aria-label="Live feed" className="glass h-[112px] shrink-0 overflow-y-auto rounded-2xl px-4 py-2 max-sm:h-48">
-      {events.length === 0 ? (
+    <section aria-label="Live feed" className="glass h-[88px] shrink-0 overflow-y-auto rounded-2xl px-4 py-1.5 max-sm:h-48">
+      {lines.length === 0 ? (
         <p className="py-2 text-[12px] text-fg-46">Nothing yet in this window.</p>
       ) : (
         <ul className="flex flex-col">
-          {events.map((e, i) => (
-            <li key={e.at + ':' + e.ring + ':' + i} className="flex h-6 items-center gap-3 text-[12px]">
-              <span className="w-28 shrink-0 text-fg-46 tabular-nums">{stamp(e.at)}</span>
-              <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: color[e.ring] }} />
-              <span className="truncate text-fg-70" title={e.text}>
-                {e.text}
+          {lines.map((l) => (
+            <li key={l.key} data-feed-line className="flex h-6 items-center gap-3 text-[12px]">
+              <span className="w-28 shrink-0 text-fg-46 tabular-nums max-sm:w-[70px]" title={stamp(l.at)}>
+                {stamp(l.at).replace(/, \d{4}/, '')}
               </span>
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: color[l.ring] }} />
+              {l.step && <span className="w-40 shrink-0 truncate text-fg-70 max-sm:w-[92px]">{l.step}</span>}
+              <span className={cn('truncate', l.step ? 'text-fg' : 'text-fg-46')} title={l.text}>
+                {l.text}
+              </span>
+              {l.count > 1 && l.step && <span className="shrink-0 text-fg-46 tabular-nums">×{l.count}</span>}
             </li>
           ))}
         </ul>

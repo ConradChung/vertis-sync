@@ -322,7 +322,7 @@ export function buildEvents(rings: LiveRing[]): LiveEvent[] {
       for (const s of it.path) {
         const n = defs.get(s.node)
         if (!n) continue
-        events.push({ at: s.at, ring: r.id, node: s.node, text: s.drop ? `${it.label} dropped at ${n.label}: ${dropLabel(s.drop)}` : `${it.label} reached ${n.label}` })
+        events.push({ at: s.at, ring: r.id, node: s.node, name: it.label, ...(s.drop ? { drop: s.drop } : {}) })
       }
     }
   }

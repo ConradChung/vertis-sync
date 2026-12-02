@@ -18,7 +18,7 @@ describe('the six rings and their nodes, in the owner order', () => {
   })
 
   it('3 Signal loop', () => {
-    expect(labels('signal')).toEqual(['Post seen', 'Person captured', 'Owner-operator check', 'Doors (500+)', 'Email found', 'Card sent'])
+    expect(labels('signal')).toEqual(['Post seen', 'Person captured', 'Owner-operator check', 'Doors 500+', 'Email found', 'Card sent'])
   })
 
   it('4 Hiring loop', () => {

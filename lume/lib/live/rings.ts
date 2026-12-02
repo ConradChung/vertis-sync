@@ -41,7 +41,7 @@ export const RINGS: RingDef[] = [
       { id: 'seen', label: 'Post seen', short: 'Post seen', why: 'We watch the posts that get reactions; every comment is a person who raised their hand.', cap: 'signal' },
       { id: 'captured', label: 'Person captured', short: 'Captured', why: 'The commenter becomes a record, de-duplicated against everyone we already know.' },
       { id: 'operator', label: 'Owner-operator check', short: 'Operator?', why: 'Only owner-operators of rental portfolios are worth a card. Vendors and employees drop out here.' },
-      { id: 'doors', label: 'Doors (500+)', short: 'Doors 500+', why: 'Below 500 units the economics do not work, so we count doors before spending more.' },
+      { id: 'doors', label: 'Doors 500+', short: 'Doors 500+', why: 'Below 500 units the economics do not work, so we count doors before spending more.' },
       { id: 'email', label: 'Email found', short: 'Email found', why: 'We need a way to reach the decision maker before it is worth a person looking at it.' },
       { id: 'card', label: 'Card sent', short: 'Card sent', why: 'A finished card goes to Slack for a person to approve. Nothing is sent to the lead.', gate: 'Approve the card' },
     ],

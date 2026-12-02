@@ -79,7 +79,10 @@ export interface LiveEvent {
   at: number
   ring: RingId
   node: string
-  text: string
+  /** The company, person or list the event is about. */
+  name: string
+  /** Why it was dropped here, when it was. */
+  drop?: string
 }
 
 export interface LiveCap {
