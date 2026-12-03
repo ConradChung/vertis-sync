@@ -40,9 +40,10 @@ export interface ContentDraft {
   slack_channel_id: string | null
   slack_ts: string | null
   decided_by: string | null
+  created_at?: string | null
 }
 
-const DRAFT_COLS = 'id, slot, variant, status, formula, body, first_comment, char_count, fact_ids, slack_team_id, slack_channel_id, slack_ts, decided_by'
+const DRAFT_COLS = 'id, slot, variant, status, formula, body, first_comment, char_count, fact_ids, slack_team_id, slack_channel_id, slack_ts, decided_by, created_at'
 
 export async function getDraft(id: number): Promise<ContentDraft | null> {
   const res = await sb().from('content_drafts').select(DRAFT_COLS).eq('id', id).maybeSingle()

@@ -1,9 +1,13 @@
 /**
  * Reply desk Slack messages (pure): the drafted answer posted as a thread
  * reply under the SendPilot notification, with Sent / Redo / Booked / Not
- * interested. The draft and the person's name are plain_text blocks (no
- * mrkdwn), so nothing in them can mention or link anyone.
+ * interested. The draft is pasted into LinkedIn, so it sits alone in
+ * rich_text block(s): shown literally (nothing in it can mention, link or
+ * format), paragraph breaks kept (a section's plain_text flattened them).
+ * The fallback text is a one-line summary, never the draft. Sent / Redo /
+ * Booked / Not interested re-render with the same builder.
  */
+import { literalBlocks, oneLineText } from '@/lib/slack/literal'
 
 export const RDESK_ACTION_IDS = {
   sent: 'rdesk_sent',
@@ -24,6 +28,9 @@ export interface DraftView {
 
 const plain = (text: string) => ({ type: 'plain_text', text: text.slice(0, 2900), emoji: false })
 
+/** The notification text: the title as one line, made safe for mrkdwn. */
+const fallback = (d: DraftView) => oneLineText(title(d)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
 function title(d: DraftView): string {
   const who = d.name?.trim() || 'this person'
   if (d.kind === 'followup') return `Follow-up ${(d.step ?? 0) + 1} for ${who}. Copy into LinkedIn, then press Sent.`
@@ -34,10 +41,10 @@ function title(d: DraftView): string {
 export function draftMessage(d: DraftView): { text: string; blocks: unknown[] } {
   const value = String(d.id)
   return {
-    text: d.body.slice(0, 2900),
+    text: fallback(d),
     blocks: [
       { type: 'context', elements: [plain(title(d))] },
-      { type: 'section', text: plain(d.body) },
+      ...literalBlocks(d.body),
       {
         type: 'actions',
         block_id: 'rdesk',
@@ -64,10 +71,10 @@ const OUTCOME: Record<RdeskDecision, string> = {
 export function decidedMessage(d: DraftView, decision: RdeskDecision, user: string, note: string | null = null): { text: string; blocks: unknown[] } {
   const by = USER.test(user) ? ` by <@${user}>` : ''
   return {
-    text: d.body.slice(0, 2900),
+    text: fallback(d),
     blocks: [
       { type: 'context', elements: [plain(title(d))] },
-      { type: 'section', text: plain(d.body) },
+      ...literalBlocks(d.body),
       { type: 'context', elements: [{ type: 'mrkdwn', text: `${OUTCOME[decision]}${by}${note ? ` · ${note.replace(/[<>&]/g, '')}` : ''}` }] },
     ],
   }

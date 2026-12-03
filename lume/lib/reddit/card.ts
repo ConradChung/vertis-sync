@@ -55,7 +55,7 @@ export function buildRedditCard(r: RedditMentionRow, now: Date = new Date()): { 
   const summary = clip(r.summary, 200)
   if (summary) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: `💬 ${esc(summary)}` } })
   const snip = clip(r.snippet, 600)
-  if (snip && snip !== title) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: `>${esc(snip)}` } })
+  if (snip && snip !== title) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: `>${esc(snip).replace(/\n/g, '\n>')}` } })
 
   const thread = safeUrl(r.url)
   const dm = dmUrl(r.author)
