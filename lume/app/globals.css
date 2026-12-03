@@ -391,6 +391,19 @@
     margin: 0 auto;
     padding: 16px 20px 24px;
   }
+  /* A page that fills the whole panel below the app header (the agent): it
+     flows inside .app-panel, cancelling .shell's padding, and takes exactly
+     the panel's remaining height (viewport - 8px frame x2 - 2px border - header),
+     so it never positions against the window and never adds a second scrollbar.
+     Phones keep their own layout (see the max-width block below). */
+  @media (min-width: 640px) {
+    .panel-fill {
+      position: relative;
+      margin: -16px -20px -24px;
+      height: calc(100dvh - 18px - var(--topbar-h));
+      background: var(--background);
+    }
+  }
   .brand {
     display: inline-flex;
     align-items: center;
