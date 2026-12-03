@@ -43,12 +43,14 @@ describe('navigation structure', () => {
       ['main', null, false],
       ['volume', 'Volume', true],
       ['more', 'More', false],
+      ['jobhunt', 'Job hunt', false],
       ['admin', 'Admin', false],
     ])
     expect(SIDEBAR[0].tabs.map((t) => t.label)).toEqual(['Today', 'Live', 'Signals', 'Pipeline', 'Replies', 'Agent'])
     expect(SIDEBAR[1].tabs.map((t) => t.label)).toEqual(['Import', 'Leads', 'Progress', 'Rotate', 'Campaigns'])
     expect(SIDEBAR[2].tabs.map((t) => t.label)).toEqual(['Calendar', 'Overview', 'Approvals'])
-    expect(SIDEBAR[3].tabs.map((t) => t.label)).toEqual(['Playground', 'Operator', 'Settings'])
+    expect(SIDEBAR[3].tabs.map((t) => t.label)).toEqual(['Pipeline'])
+    expect(SIDEBAR[4].tabs.map((t) => t.label)).toEqual(['Playground', 'Operator', 'Settings'])
   })
 
   it('Signals has its five source tabs as sub-items, at the existing URLs', () => {
@@ -83,6 +85,32 @@ describe('Sidebar', () => {
     expect(document.getElementById('sb-volume')!.className).not.toContain('hidden')
     const steps = [...nav.querySelectorAll('[data-step]')].map((e) => e.textContent)
     expect(steps).toEqual(['1', '2–3', '4', '5'])
+  })
+
+  it('Job hunt sits between More and Admin: orange icon, neutral text, new-tab link through the owner hop, no key in the page', () => {
+    sidebar()
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    const headings = [...nav.querySelectorAll('section > p')].map((p) => p.textContent)
+    expect(headings).toEqual(['More', 'Job hunt', 'Admin'])
+    const section = within(nav).getByRole('region', { name: 'Job hunt' })
+    const a = within(section).getByRole('link', { name: /Pipeline/ })
+    expect(a.getAttribute('href')).toBe('/jobhunt/open?to=%2F')
+    expect(a.getAttribute('target')).toBe('_blank')
+    expect(a.getAttribute('rel')).toContain('noopener')
+    expect(a.querySelector('[data-external]')).toBeTruthy()
+    expect(a.getAttribute('aria-current')).toBeNull()
+    const icon = a.querySelector('svg')!
+    expect(icon.getAttribute('style')).toMatch(/#ED863A|237, 134, 58/i)
+    expect(a.className).not.toMatch(/ED863A/i)
+    expect(document.body.innerHTML).not.toContain('/k/')
+  })
+
+  it('the collapsed rail keeps the Job hunt icon and hides its label and arrow with the other labels', () => {
+    sidebar('/today', 0, true)
+    const a = screen.getByRole('link', { name: /Pipeline.*new tab/ })
+    expect(a.querySelector('.sb-label')).toBeTruthy()
+    expect(a.querySelector('[data-external]')!.getAttribute('class')).toContain('sb-label')
+    expect(a.querySelector('svg')).toBeTruthy()
   })
 
   it('opens Volume by itself on a Volume page and marks that item current', () => {
