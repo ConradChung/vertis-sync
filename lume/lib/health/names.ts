@@ -40,6 +40,8 @@ export const LUME_ENV_NAMES: readonly EnvName[] = [
   opt('LUME_AGENT_MODEL'),
   opt('LUME_CONTENT_MODEL'),
   opt('LUME_OWNER_KEY'),
+  opt('JOBHUNT_URL'),
+  opt('JOBHUNT_ACCESS_KEY'),
   opt('LINEAR_API_KEY'),
   opt('LINEAR_TEAM_KEY'),
   req('CRAWL_WORKER_URL'),

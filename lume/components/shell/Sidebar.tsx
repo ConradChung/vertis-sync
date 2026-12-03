@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { IconSwap } from '@/components/shell/IconSwap'
 import { NavBadge } from '@/components/shell/NavBadge'
 import { LumeMark } from '@/components/shell/LumeMark'
-import { SIDEBAR, SIGNAL_SUBS, type NavTab } from '@/components/shell/nav'
+import { JOBHUNT_ACCENT, SIDEBAR, SIGNAL_SUBS, type NavTab } from '@/components/shell/nav'
 import { APPROVALS_HREF, isActiveTab } from '@/components/shell/tabs'
 import { tabOf } from '@/components/signals/SignalsNav'
 import { cn } from '@/lib/utils'
@@ -33,6 +33,17 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
   const link = (t: NavTab, opts: { current?: boolean; railActive?: boolean } = {}) => {
     const active = opts.current ?? isActiveTab(pathname, t.href)
     const Icon = t.icon
+    if ('external' in t) {
+      // Leaves Lume: a plain anchor into a new tab (the route checks the owner session), no prefetch, no active state.
+      return (
+        <a key={t.href} href={t.href} target="_blank" rel="noopener noreferrer" title={`${t.label} (opens in a new tab)`} onClick={onNavigate} className={ROW}>
+          <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden style={{ color: JOBHUNT_ACCENT }} />
+          <span className="sb-label flex-1 truncate">{t.label}</span>
+          <ArrowUpRight data-external aria-hidden className="sb-label size-3.5 shrink-0 text-fg-24" strokeWidth={1.75} />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      )
+    }
     return (
       <Link
         key={t.href}

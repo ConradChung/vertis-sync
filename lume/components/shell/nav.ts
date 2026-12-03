@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import { Briefcase, type LucideIcon } from 'lucide-react'
 import { TABS, isActiveTab, type Tab } from '@/components/shell/tabs'
 import { SIGNAL_TABS, tabOf } from '@/components/signals/SignalsNav'
 
@@ -59,12 +59,27 @@ export function tabForChord(code: string): NavTab | undefined {
 /** Signals' source tabs, shown as indented sub-items under Signals. */
 export const SIGNAL_SUBS = SIGNAL_TABS
 
+/** A link out of Lume, to the owner's separate job hunt tracker (opens in a new tab through /jobhunt/open). */
+export type ExternalLink = NavTab & { external: true }
+
+/** The orange accent mark for the job hunt group's icons: a different project, so a different colour. */
+export const JOBHUNT_ACCENT = '#ED863A'
+
+/**
+ * The job hunt tracker (~/job-hunt, its own app and sign-in). Its page opens on
+ * Tier 1 and takes no tier parameter (only ?open=<company>), and /jobs and
+ * /companies just redirect to /, so Pipeline is the one real destination.
+ */
+const hop = (to: string) => `/jobhunt/open?to=${encodeURIComponent(to)}`
+export const JOBHUNT: ExternalLink[] = [{ href: hop('/'), label: 'Pipeline', icon: Briefcase, group: 'more', external: true }]
+
 /** The sidebar's groups, in order. Only the first has no heading; Volume collapses. */
-export type SidebarGroup = { id: 'main' | 'volume' | 'more' | 'admin'; title?: string; collapsible?: boolean; tabs: NavTab[] }
+export type SidebarGroup = { id: 'main' | 'volume' | 'more' | 'jobhunt' | 'admin'; title?: string; collapsible?: boolean; tabs: NavTab[] }
 export const SIDEBAR: SidebarGroup[] = [
   { id: 'main', tabs: PRIMARY },
   { id: 'volume', title: 'Volume', collapsible: true, tabs: VOLUME },
   { id: 'more', title: 'More', tabs: MORE },
+  { id: 'jobhunt', title: 'Job hunt', tabs: JOBHUNT },
   { id: 'admin', title: 'Admin', tabs: ADMIN },
 ]
 

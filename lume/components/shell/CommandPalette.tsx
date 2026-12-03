@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useSWR from 'swr'
-import { Bot, Megaphone, Package, Radar, Repeat, Settings, User } from 'lucide-react'
+import { ArrowUpRight, Bot, Megaphone, Package, Radar, Repeat, Settings, User } from 'lucide-react'
 import {
   Command,
   CommandDialog,
@@ -15,7 +15,7 @@ import {
   CommandShortcut,
 } from '@/components/ui/command'
 import { fetchJson } from '@/hooks/fetcher'
-import { NAV } from '@/components/shell/nav'
+import { JOBHUNT, JOBHUNT_ACCENT, NAV } from '@/components/shell/nav'
 import type { InstantlyCampaign } from '@/lib/adapters/instantly.map'
 import type { LumeCampaignRow, OrderRow } from '@/lib/db/types'
 
@@ -184,6 +184,28 @@ export function CommandPalette() {
                 <Settings strokeWidth={1.75} /> Settings — {p.label}
               </CommandItem>
             ))}
+          </CommandGroup>
+          {/* The separate job hunt tracker: opens in a new tab through the owner-checked /jobhunt/open hop. */}
+          <CommandGroup heading="Job hunt">
+            {JOBHUNT.map((t) => {
+              const Icon = t.icon
+              return (
+                <CommandItem
+                  key={t.href}
+                  value={`go job hunt ${t.label} tracker tiers companies notes outreach`}
+                  onSelect={() => {
+                    setOpen(false)
+                    setQ('')
+                    window.open(t.href, '_blank', 'noopener,noreferrer')
+                  }}
+                >
+                  <Icon strokeWidth={1.75} style={{ color: JOBHUNT_ACCENT }} />
+                  Job hunt — {t.label}
+                  <ArrowUpRight aria-hidden strokeWidth={1.75} className="ml-auto size-3.5 text-muted-foreground" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </CommandItem>
+              )
+            })}
           </CommandGroup>
           {campaigns.size > 0 && (
             <CommandGroup heading="Campaigns">
