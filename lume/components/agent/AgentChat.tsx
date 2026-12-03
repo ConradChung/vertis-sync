@@ -400,8 +400,8 @@ export function AgentChat() {
   )
 
   return (
-    // Desktop: the agent takes the whole window below the corner controls, on a solid background.
-    <div className="flex w-full gap-6 sm:fixed sm:inset-0 sm:z-10 sm:gap-0 sm:bg-background sm:pt-[72px]">
+    // Desktop: the agent fills the app panel below the header (.panel-fill), so the history sits beside the sidebar, never under it.
+    <div className="panel-fill flex w-full gap-6 sm:gap-0">
       {!collapsed && !phone && (
         <aside className="hidden h-full w-[17rem] shrink-0 overflow-hidden px-3 pt-1 pb-3 lg:block">
           {history}
