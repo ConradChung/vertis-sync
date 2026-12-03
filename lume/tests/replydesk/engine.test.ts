@@ -160,7 +160,9 @@ describe('reply desk: the drafted answer', () => {
     expect(m.slack.posts).toHaveLength(1)
     const p = m.slack.posts[0]
     expect([p.team, p.channel, p.thread_ts]).toEqual([TEAM, CHANNEL, '1764093600.000100'])
-    expect(p.msg.text).toBe('It is $9.50 per door per month after a free week on the doors you pick, month to month. Which doors would you start with?')
+    expect(p.msg.text).toBe('Draft reply to Dana Whitfield. Copy into LinkedIn, then press Sent.')
+    const rt = (p.msg.blocks as { type: string; elements?: { elements: { text: string }[] }[] }[]).find((b) => b.type === 'rich_text')!
+    expect(rt.elements![0].elements[0].text).toBe('It is $9.50 per door per month after a free week on the doors you pick, month to month. Which doors would you start with?')
     const actions = (p.msg.blocks as { type: string; elements?: { action_id: string }[] }[]).find((b) => b.type === 'actions')!
     expect(actions.elements!.map((e) => e.action_id)).toEqual(['rdesk_sent', 'rdesk_redo', 'rdesk_booked', 'rdesk_not_interested'])
     expect(m.store.drafts[0]).toMatchObject({ kind: 'reply', status: 'posted', macro: 'pricing', slack_ts: '1764100000.001' })

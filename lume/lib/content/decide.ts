@@ -34,6 +34,7 @@ async function render(token: string, d: ContentDraft): Promise<void> {
     fact_ids: d.fact_ids ?? [],
     status: d.status,
     decided_by: d.decided_by,
+    created_at: d.created_at,
   })
   await slackApi('chat.update', token, { channel: d.slack_channel_id, ts: d.slack_ts, text: msg.text, blocks: msg.blocks })
 }

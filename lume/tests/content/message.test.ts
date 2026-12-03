@@ -6,14 +6,21 @@ import { GOOD_BODY } from './fixtures'
 
 const draft = { id: 42, slot: 'proof' as const, variant: null, formula: 'F7', body: GOOD_BODY, first_comment: 'How it works: kaspen.ai', char_count: 1002, fact_ids: [7, 1], status: 'accepted' }
 
+const richTexts = (blocks: unknown[]) => (blocks as { type: string; elements?: { elements: { text: string }[] }[] }[]).filter((b) => b.type === 'rich_text').map((b) => b.elements![0].elements.map((e) => e.text).join(''))
+
 describe('Slack message shape', () => {
-  it('draft as plain text on its own, then context, then first comment, then Redo / Skip', () => {
-    const m = buildContentMessage(draft)
-    expect(m.text).toBe(GOOD_BODY)
-    expect(m.blocks[0]).toEqual({ type: 'section', text: { type: 'plain_text', text: GOOD_BODY, emoji: false } })
-    expect(m.blocks[1]).toEqual({ type: 'context', elements: [{ type: 'mrkdwn', text: 'Proof · F7 · 1,002 chars · facts #7, #1' }] })
-    expect(m.blocks[2]).toEqual({ type: 'section', text: { type: 'plain_text', text: 'First comment: How it works: kaspen.ai', emoji: false } })
-    expect(m.blocks[3]).toEqual({
+  const at = '2026-12-03T14:30:00Z'
+  it('header, the draft alone and literal, divider, context, first comment on its own, then Redo / Skip', () => {
+    const m = buildContentMessage({ ...draft, created_at: at })
+    expect(m.blocks.map((b) => b.type)).toEqual(['section', 'rich_text', 'divider', 'context', 'rich_text', 'actions'])
+    expect(m.blocks[0]).toEqual({ type: 'section', text: { type: 'mrkdwn', text: '*LinkedIn draft · Thu Dec 3 · Proof*' } })
+    expect(richTexts(m.blocks)[0]).toBe(GOOD_BODY)
+    expect(m.blocks[3]).toEqual({ type: 'context', elements: [{ type: 'mrkdwn', text: 'Proof · F7 · 1,002 chars · facts #7, #1' }] })
+    expect(m.blocks[4]).toEqual({
+      type: 'rich_text',
+      elements: [{ type: 'rich_text_section', elements: [{ type: 'text', text: 'First comment', style: { bold: true } }, { type: 'text', text: '\nHow it works: kaspen.ai' }] }],
+    })
+    expect(m.blocks[5]).toEqual({
       type: 'actions',
       elements: [
         { type: 'button', action_id: 'content_redo', text: { type: 'plain_text', text: 'Redo' }, value: '42' },
@@ -22,11 +29,50 @@ describe('Slack message shape', () => {
     })
   })
 
-  it('decided drafts lose their buttons and say who decided', () => {
-    const skipped = buildContentMessage({ ...draft, status: 'skipped', decided_by: 'U0OWNER' })
-    expect(skipped.blocks).toHaveLength(4)
-    expect(skipped.blocks[3]).toEqual({ type: 'context', elements: [{ type: 'mrkdwn', text: 'Skipped by <@U0OWNER>.' }] })
-    expect(JSON.stringify(buildContentMessage({ ...draft, status: 'superseded', decided_by: 'U0OWNER' }).blocks[3])).toContain('Redo requested by <@U0OWNER>')
+  it('keeps the paragraph breaks of a multi-paragraph body', () => {
+    expect(GOOD_BODY).toContain('\n\n')
+    const m = buildContentMessage(draft)
+    expect(richTexts(m.blocks).slice(0, -1).join('\n\n')).toBe(GOOD_BODY)
+    expect(richTexts(m.blocks)[0]).toContain('\n\n')
+    // never a section for the draft (a section flattened the breaks)
+    expect(JSON.stringify(m.blocks.filter((b) => b.type === 'section'))).not.toContain(GOOD_BODY.slice(0, 40))
+  })
+
+  it('leaves * _ < > & literal (no mrkdwn, nothing escaped)', () => {
+    const body = 'Rates *doubled* and _fell_ <!channel> <https://x.io|click> A&B > C.\n\nSecond `one`.'
+    const m = buildContentMessage({ ...draft, body, first_comment: 'See <b>this</b> & *that*' })
+    const t = richTexts(m.blocks)
+    expect(t[0]).toBe(body)
+    expect(t[1]).toBe('First comment\nSee <b>this</b> & *that*')
+    expect(JSON.stringify(m.blocks.slice(1, 3))).not.toContain('&amp;')
+  })
+
+  it('the notification text is a one-line summary, not the draft', () => {
+    const m = buildContentMessage({ ...draft, created_at: at })
+    expect(m.text).toBe('LinkedIn draft · Thu Dec 3 · Proof · 1,002 chars')
+    expect(m.text).not.toContain('\n')
+    expect(m.text).not.toContain(GOOD_BODY.slice(0, 40))
+  })
+
+  it('stays under Slack limits: long drafts split at paragraph boundaries only', () => {
+    const para = 'word '.repeat(150).trim() // 749 chars
+    const body = Array.from({ length: 9 }, () => para).join('\n\n')
+    const m = buildContentMessage({ ...draft, body })
+    const t = richTexts(m.blocks).slice(0, -1)
+    expect(t.length).toBeGreaterThan(1)
+    for (const c of t) expect(c.length).toBeLessThanOrEqual(2900)
+    for (const c of t) expect(c.split('\n\n').every((p) => p === para)).toBe(true)
+    expect(t.join('\n\n')).toBe(body)
+    expect(m.blocks.length).toBeLessThanOrEqual(50)
+  })
+
+  it('decided drafts keep the same formatting, lose their buttons and say who decided', () => {
+    const live = buildContentMessage({ ...draft, created_at: at })
+    const skipped = buildContentMessage({ ...draft, created_at: at, status: 'skipped', decided_by: 'U0OWNER' })
+    expect(skipped.blocks.slice(0, 5)).toEqual(live.blocks.slice(0, 5))
+    expect(skipped.blocks).toHaveLength(6)
+    expect(skipped.blocks[5]).toEqual({ type: 'context', elements: [{ type: 'mrkdwn', text: 'Skipped by <@U0OWNER>.' }] })
+    expect(JSON.stringify(buildContentMessage({ ...draft, status: 'superseded', decided_by: 'U0OWNER' }).blocks.at(-1))).toContain('Redo requested by <@U0OWNER>')
     expect(JSON.stringify(buildContentMessage({ ...draft, status: 'skipped', decided_by: '<!channel>' }).blocks)).not.toContain('<!channel>')
   })
 

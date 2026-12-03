@@ -133,9 +133,16 @@ export function relTime(iso: string | null | undefined, now: Date): string | nul
   return `${Math.round(hours / 24)}d ago`
 }
 
-/** A draft as a copyable code block. Escaped; a ``` inside cannot close the block. */
+/**
+ * A draft as a copyable code block: literal (no formatting inside), line
+ * breaks kept. Escaped; a ``` inside cannot close the block. Clipped by its
+ * escaped length, so & < > growing to &amp; &lt; &gt; never push the section
+ * past Slack's 3,000 characters or cut an entity in half.
+ */
 export function codeBlock(s: string): string {
-  return '```' + esc(clip(s.trim(), 2800)).replace(/```/g, 'ʼʼʼ') + '```'
+  let t = clip(s.trim(), 2800)
+  while (esc(t).length > 2800) t = clip(t.slice(0, -Math.ceil((esc(t).length - 2800) / 4) - 2), 2800)
+  return '```' + esc(t).replace(/```/g, 'ʼʼʼ') + '```'
 }
 
 function doorsText(r: SignalPersonRow): string {

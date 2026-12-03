@@ -259,7 +259,7 @@ export async function generateDraft(args: GenArgs, deps: Deps): Promise<GenResul
 
   let slack: GenResult['slack'] = 'dry_run'
   if (!cfg.dry_run) {
-    const msg = buildContentMessage({ id, slot, variant, formula: out.formula, body: out.body, first_comment: out.first_comment, char_count: accepted.chars, fact_ids: factIds, status: 'accepted' })
+    const msg = buildContentMessage({ id, slot, variant, formula: out.formula, body: out.body, first_comment: out.first_comment, char_count: accepted.chars, fact_ids: factIds, status: 'accepted', created_at: now.toISOString() })
     const posted = await deps.slack.post(cfg, msg)
     if ('error' in posted) slack = { error: posted.error }
     else {

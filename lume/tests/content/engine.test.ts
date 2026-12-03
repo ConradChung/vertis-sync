@@ -32,8 +32,10 @@ describe('generateDraft', () => {
     const r = await generateDraft({ now: TUE_630, slot: 'proof', variant: null, trigger: 'cron' }, d)
     expect(r.slack).toBe('posted')
     expect(post).toHaveBeenCalledTimes(1)
-    const msg = (post.mock.calls[0] as unknown[])[1] as { text: string }
-    expect(msg.text).toBe(goodDraft().body)
+    const msg = (post.mock.calls[0] as unknown[])[1] as { text: string; blocks: { type: string; elements?: { elements: { text: string }[] }[] }[] }
+    expect(msg.text).toBe('LinkedIn draft · Tue Dec 1 · Proof · 1,002 chars')
+    const rich = msg.blocks.find((b) => b.type === 'rich_text')!
+    expect(rich.elements![0].elements[0].text).toBe(goodDraft().body)
     expect(m.drafts[0].slack_ts).toBe('1700000000.000100')
   })
 
