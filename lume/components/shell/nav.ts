@@ -62,16 +62,25 @@ export const SIGNAL_SUBS = SIGNAL_TABS
 /** A link out of Lume, to the owner's separate job hunt tracker (opens in a new tab through /jobhunt/open). */
 export type ExternalLink = NavTab & { external: true }
 
-/** The orange accent mark for the job hunt group's icons: a different project, so a different colour. */
-export const JOBHUNT_ACCENT = '#ED863A'
+/** The job hunt pipeline page, inside Lume (the tracker's main table). */
+export const JOBHUNT_PAGE: NavTab = { href: '/jobhunt', label: 'Pipeline', icon: Briefcase, group: 'more' }
+
+/** Tier shortcuts under Pipeline: the same page with the tier filter set. */
+export const JOBHUNT_TIERS = [
+  { tier: 'tier1', label: 'Tier 1 · GTM Eng', href: '/jobhunt?tier=tier1' },
+  { tier: 'tier2', label: 'Tier 2 · SDR/BDR', href: '/jobhunt?tier=tier2' },
+  { tier: 'tier3', label: 'Tier 3 · RevOps', href: '/jobhunt?tier=tier3' },
+] as const
 
 /**
- * The job hunt tracker (~/job-hunt, its own app and sign-in). Its page opens on
- * Tier 1 and takes no tier parameter (only ?open=<company>), and /jobs and
- * /companies just redirect to /, so Pipeline is the one real destination.
+ * The separate job hunt tracker (~/job-hunt, its own app and sign-in), kept as
+ * the last item: it still does people search, drafting and export. It opens
+ * in a new tab through the owner-checked /jobhunt/open hop.
  */
 const hop = (to: string) => `/jobhunt/open?to=${encodeURIComponent(to)}`
-export const JOBHUNT: ExternalLink[] = [{ href: hop('/'), label: 'Pipeline', icon: Briefcase, group: 'more', external: true }]
+export const JOBHUNT_TRACKER: ExternalLink = { href: hop('/'), label: 'Open tracker', icon: Briefcase, group: 'more', external: true }
+
+export const JOBHUNT: NavTab[] = [JOBHUNT_PAGE, JOBHUNT_TRACKER]
 
 /** The sidebar's groups, in order. Only the first has no heading; Volume collapses. */
 export type SidebarGroup = { id: 'main' | 'volume' | 'more' | 'jobhunt' | 'admin'; title?: string; collapsible?: boolean; tabs: NavTab[] }
@@ -89,6 +98,7 @@ const SECTION: Record<Tab['group'], string> = { primary: 'Workspace', volume: 'V
 
 /** The header's breadcrumb for a path (section › page, with the page's icon), or null off the menu. */
 export function breadcrumbFor(pathname: string): Crumb | null {
+  if (isActiveTab(pathname, JOBHUNT_PAGE.href)) return { section: 'Job hunt', page: 'Pipeline', icon: JOBHUNT_PAGE.icon }
   const tab = NAV.find((t) => isActiveTab(pathname, t.href))
   if (!tab) return null
   if (tab.href === '/signals') {

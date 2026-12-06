@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { IconSwap } from '@/components/shell/IconSwap'
 import { NavBadge } from '@/components/shell/NavBadge'
 import { LumeMark } from '@/components/shell/LumeMark'
-import { JOBHUNT_ACCENT, SIDEBAR, SIGNAL_SUBS, type NavTab } from '@/components/shell/nav'
+import { JOBHUNT_PAGE, JOBHUNT_TIERS, SIDEBAR, SIGNAL_SUBS, type NavTab } from '@/components/shell/nav'
 import { APPROVALS_HREF, isActiveTab } from '@/components/shell/tabs'
 import { tabOf } from '@/components/signals/SignalsNav'
 import { cn } from '@/lib/utils'
@@ -29,6 +30,11 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
     if (inVolume) setVolume(true)
   }, [inVolume])
   const signalSub = pathname.startsWith('/signals') ? tabOf(pathname) : null
+  // Which tier shortcut is current on the job hunt page: the default view is Tier 1.
+  const searchParams = useSearchParams()
+  const onJobhunt = isActiveTab(pathname, JOBHUNT_PAGE.href)
+  const tierParam = searchParams?.get('tier') ?? null
+  const tierNow = onJobhunt && JOBHUNT_TIERS.some((t) => t.tier === tierParam) ? tierParam : null
 
   const link = (t: NavTab, opts: { current?: boolean; railActive?: boolean } = {}) => {
     const active = opts.current ?? isActiveTab(pathname, t.href)
@@ -37,7 +43,7 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
       // Leaves Lume: a plain anchor into a new tab (the route checks the owner session), no prefetch, no active state.
       return (
         <a key={t.href} href={t.href} target="_blank" rel="noopener noreferrer" title={`${t.label} (opens in a new tab)`} onClick={onNavigate} className={ROW}>
-          <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden style={{ color: JOBHUNT_ACCENT }} />
+          <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
           <span className="sb-label flex-1 truncate">{t.label}</span>
           <ArrowUpRight data-external aria-hidden className="sb-label size-3.5 shrink-0 text-fg-24" strokeWidth={1.75} />
           <span className="sr-only">(opens in a new tab)</span>
@@ -103,6 +109,28 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
                             onClick={onNavigate}
                             onPointerEnter={() => warm(s.href)}
                             className={cn('flex h-7 items-center rounded-lg px-2 text-[13px] font-medium text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', active && ROW_ACTIVE, active && 'font-medium')}
+                          >
+                            {s.label}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ) : t.href === JOBHUNT_PAGE.href ? (
+                <div key={t.href} className="flex flex-col gap-px">
+                  {link(t, { current: onJobhunt && tierNow === null, railActive: onJobhunt })}
+                  <ul aria-label="Job hunt tiers" className="sb-sub relative ml-[15px] flex flex-col gap-px border-l border-border pl-3">
+                    {JOBHUNT_TIERS.map((s) => {
+                      const active = tierNow === s.tier
+                      return (
+                        <li key={s.tier}>
+                          <Link
+                            href={s.href}
+                            aria-current={active ? 'page' : undefined}
+                            onClick={onNavigate}
+                            onPointerEnter={() => warm(s.href)}
+                            className={cn('flex h-7 items-center rounded-lg px-2 text-[13px] font-medium text-fg-46 outline-none transition-colors hover:bg-secondary hover:text-fg focus-visible:ring-2 focus-visible:ring-ring', active && ROW_ACTIVE)}
                           >
                             {s.label}
                           </Link>

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 let path = '/today'
-vi.mock('next/navigation', () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('next/navigation', () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }), useSearchParams: () => null }))
 vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'dark', setTheme: vi.fn() }) }))
 vi.mock('swr', () => ({ useSWRConfig: () => ({ cache: new Map(), mutate: vi.fn() }) }))
 vi.mock('@/hooks/usePendingCount', () => ({ usePendingCount: () => 2 }))

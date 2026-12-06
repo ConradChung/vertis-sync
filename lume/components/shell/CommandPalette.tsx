@@ -15,7 +15,7 @@ import {
   CommandShortcut,
 } from '@/components/ui/command'
 import { fetchJson } from '@/hooks/fetcher'
-import { JOBHUNT, JOBHUNT_ACCENT, NAV } from '@/components/shell/nav'
+import { JOBHUNT_PAGE, JOBHUNT_TIERS, JOBHUNT_TRACKER, NAV } from '@/components/shell/nav'
 import type { InstantlyCampaign } from '@/lib/adapters/instantly.map'
 import type { LumeCampaignRow, OrderRow } from '@/lib/db/types'
 
@@ -185,27 +185,31 @@ export function CommandPalette() {
               </CommandItem>
             ))}
           </CommandGroup>
-          {/* The separate job hunt tracker: opens in a new tab through the owner-checked /jobhunt/open hop. */}
+          {/* The job hunt pipeline lives in Lume; the separate tracker opens in a new tab through the owner-checked /jobhunt/open hop. */}
           <CommandGroup heading="Job hunt">
-            {JOBHUNT.map((t) => {
-              const Icon = t.icon
-              return (
-                <CommandItem
-                  key={t.href}
-                  value={`go job hunt ${t.label} tracker tiers companies notes outreach`}
-                  onSelect={() => {
-                    setOpen(false)
-                    setQ('')
-                    window.open(t.href, '_blank', 'noopener,noreferrer')
-                  }}
-                >
-                  <Icon strokeWidth={1.75} style={{ color: JOBHUNT_ACCENT }} />
-                  Job hunt — {t.label}
-                  <ArrowUpRight aria-hidden strokeWidth={1.75} className="ml-auto size-3.5 text-muted-foreground" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </CommandItem>
-              )
-            })}
+            <CommandItem value="go job hunt pipeline roles companies tiers outreach" onSelect={() => go(JOBHUNT_PAGE.href)}>
+              <JOBHUNT_PAGE.icon strokeWidth={1.75} />
+              Job hunt — Pipeline
+            </CommandItem>
+            {JOBHUNT_TIERS.map((t) => (
+              <CommandItem key={t.tier} value={`go job hunt ${t.label} ${t.tier}`} onSelect={() => go(t.href)}>
+                <JOBHUNT_PAGE.icon strokeWidth={1.75} />
+                Job hunt — {t.label}
+              </CommandItem>
+            ))}
+            <CommandItem
+              value="go job hunt open tracker people search drafting export"
+              onSelect={() => {
+                setOpen(false)
+                setQ('')
+                window.open(JOBHUNT_TRACKER.href, '_blank', 'noopener,noreferrer')
+              }}
+            >
+              <JOBHUNT_TRACKER.icon strokeWidth={1.75} />
+              Job hunt — {JOBHUNT_TRACKER.label}
+              <ArrowUpRight aria-hidden strokeWidth={1.75} className="ml-auto size-3.5 text-muted-foreground" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </CommandItem>
           </CommandGroup>
           {campaigns.size > 0 && (
             <CommandGroup heading="Campaigns">
