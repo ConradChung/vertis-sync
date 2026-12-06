@@ -42,6 +42,8 @@ export const LUME_ENV_NAMES: readonly EnvName[] = [
   opt('LUME_OWNER_KEY'),
   opt('JOBHUNT_URL'),
   opt('JOBHUNT_ACCESS_KEY'),
+  opt('JOBHUNT_SUPABASE_URL'),
+  opt('JOBHUNT_SUPABASE_SERVICE_ROLE_KEY'),
   opt('LINEAR_API_KEY'),
   opt('LINEAR_TEAM_KEY'),
   req('CRAWL_WORKER_URL'),
