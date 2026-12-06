@@ -115,7 +115,7 @@ export function FilterBar({
           <Chips label="Status" group="status" options={STATUS_OPTIONS} value={filters.status} counts={counts?.status} onPick={pick} />
           <Chips label="Size" group="size" options={SIZE_OPTIONS} value={filters.size} counts={counts?.size} onPick={pick} />
           <span data-tally className="shrink-0 text-[13px] text-fg-46 tabular-nums sm:ml-auto">
-            {shown === undefined || total === undefined ? ' ' : `${shown.toLocaleString('en-US')} shown · ${total.toLocaleString('en-US')} total`}
+            {shown === undefined || total === undefined ? ' ' : `${shown.toLocaleString('en-US')} shown · ${total.toLocaleString('en-US')} companies`}
           </span>
         </div>
       </div>

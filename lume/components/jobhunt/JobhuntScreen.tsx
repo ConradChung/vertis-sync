@@ -131,7 +131,7 @@ export function JobhuntScreen() {
                 <TableHead />
                 <ul aria-label="Roles" className="flex flex-col divide-y divide-border">
                   {rows.map((r) => (
-                    <RoleItem key={r.id} row={r} status={overrides[r.id] ?? r.status} busy={busy.has(r.id)} onStatus={setStatus} />
+                    <RoleItem key={r.id} row={r} status={overrides[r.id] ?? r.status} filterStatus={filters.status} busy={busy.has(r.id)} onStatus={setStatus} />
                   ))}
                 </ul>
                 {hasMore && <div ref={sentinel} data-sentinel className="h-8" aria-hidden />}

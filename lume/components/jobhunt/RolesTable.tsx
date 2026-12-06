@@ -9,7 +9,7 @@ import { SimpleSelect } from '@/components/ui/simple-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isHttp, postedLabel } from '@/components/jobhunt/format'
 import { fetchJson } from '@/hooks/fetcher'
-import { ROLE_STATUSES, ROLE_STATUS_LABEL, type CompanyDetail, type JobTier, type PersonRow, type RoleRow, type RoleStatus } from '@/lib/jobhunt/contract'
+import { ROLE_STATUSES, ROLE_STATUS_LABEL, type CompanyDetail, type JobTier, type PersonRow, type RoleRow, type RoleStatus, type StatusKey } from '@/lib/jobhunt/contract'
 import { cn } from '@/lib/utils'
 
 /** Column tracks shared by the header and every row (xl and up; below that a row is a compact card). Whole literal so Tailwind sees it. */
@@ -117,7 +117,7 @@ function LiveMark({ live }: { live: RoleRow['live'] }) {
 
 function Fit({ fit }: { fit: RoleRow['fit'] }) {
   if (fit.level === 'passes' && fit.flags.length === 0) return <span className="truncate text-fg-46">passes</span>
-  const flags = fit.flags.length > 0 ? fit.flags : [fit.level === 'blocked' ? 'blocked' : 'flagged']
+  const flags = fit.flags.length > 0 ? fit.flags : ['flagged']
   return (
     <div className="flex min-w-0 items-center gap-1 overflow-hidden" title={flags.join(', ')}>
       {flags.map((f) => (
@@ -130,7 +130,7 @@ function Fit({ fit }: { fit: RoleRow['fit'] }) {
 }
 
 /** A row's `li`: the grid line, and the inline panel under it when open. */
-export function RoleItem({ row, status, busy, onStatus }: { row: RoleRow; status: RoleStatus; busy?: boolean; onStatus: (row: RoleRow, next: RoleStatus) => void }) {
+export function RoleItem({ row, status, filterStatus = 'any', busy, onStatus }: { row: RoleRow; status: RoleStatus; filterStatus?: StatusKey; busy?: boolean; onStatus: (row: RoleRow, next: RoleStatus) => void }) {
   const [open, setOpen] = useState(false)
   const posted = postedLabel(row.postedAt)
   return (
@@ -162,7 +162,8 @@ export function RoleItem({ row, status, busy, onStatus }: { row: RoleRow; status
           <div className="min-w-0 xl:contents">
             <Category row={row} />
           </div>
-          <div className="relative min-w-0">
+          {/* The status filter matches a company by its furthest-along role, while the row shows its primary role: say so when they differ. */}
+          <div className="relative min-w-0" title={filterStatus !== 'any' && status !== filterStatus ? `This company has another role at ${ROLE_STATUS_LABEL[filterStatus]}` : undefined}>
             <StageGlyph stage={STATUS_STAGE[status]} className="pointer-events-none absolute top-1/2 left-2 z-10 -translate-y-1/2" />
             <SimpleSelect
               aria-label={`Status of ${row.role.title} at ${row.company.name}`}
@@ -308,7 +309,7 @@ function CompanyPanel({ companyKey, name }: { companyKey: string; name: string }
         )}
         {data.notes && (
           <div data-notes className="flex flex-col gap-1 border-t border-border pt-3">
-            <h4 className="text-[12px] text-fg-46">Company notes</h4>
+            <h4 className="text-[12px] text-fg-46">Notes</h4>
             <p className="whitespace-pre-wrap text-fg-70">{data.notes}</p>
           </div>
         )}

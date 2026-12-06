@@ -60,7 +60,7 @@ describe('the page', () => {
     await screen.findByRole('list', { name: 'Roles' })
     const p = new URL(rolesCalls(calls)[0].url, 'http://x').searchParams
     expect([p.get('tier'), p.get('fit')]).toEqual(['tier1', 'passes'])
-    expect(document.querySelector('[data-tally]')!.textContent).toBe('81 shown · 547 total')
+    expect(document.querySelector('[data-tally]')!.textContent).toBe('81 shown · 547 companies')
   })
 
   it('shows skeleton rows while loading', () => {
@@ -266,6 +266,25 @@ describe('the table', () => {
   })
 })
 
+describe('status cell against the status filter', () => {
+  it('explains a row that matched on another role, and stays quiet when they agree', async () => {
+    nav.search = 'status=applied'
+    api()
+    wrap(<JobhuntScreen />)
+    await screen.findByRole('list', { name: 'Roles' })
+    const cell = (id: string) => within(rowOf(id)).getByRole('combobox').parentElement as HTMLElement
+    expect(cell(FULL_ROW.id).getAttribute('title')).toBe('This company has another role at Applied')
+    expect(cell(BLOCKED_ROW.id).getAttribute('title')).toBeNull()
+  })
+
+  it('a non-passing row with no flag text still shows a "flagged" chip', async () => {
+    api({ roles: () => json(rolesResponse({ rows: [{ ...BLOCKED_ROW, fit: { level: 'blocked', flags: [] } }] })) })
+    wrap(<JobhuntScreen />)
+    await screen.findByRole('list', { name: 'Roles' })
+    expect(within(rowOf(BLOCKED_ROW.id)).getByText('flagged')).toBeTruthy()
+  })
+})
+
 describe('changing a status', () => {
   const choose = async (id: string, name: string, option: string) => {
     fireEvent.click(within(rowOf(id)).getByRole('combobox', { name }))
@@ -333,6 +352,7 @@ describe('expanding a row', () => {
     expect(panel.getByText('Hi Ada, fellow Bruin here.')).toBeTruthy()
     expect(panel.getByText('Drafted')).toBeTruthy()
     expect(panel.getByText('Grace Hopper')).toBeTruthy()
+    expect(within(document.querySelector('[data-notes]') as HTMLElement).getByText('Notes')).toBeTruthy()
     expect(within(document.querySelector('[data-notes]') as HTMLElement).getByText('Series B. Met the founder at a meetup.')).toBeTruthy()
     // Read-only: no inputs or editable fields in the panel.
     expect(document.querySelector('[data-panel] input, [data-panel] textarea')).toBeNull()
