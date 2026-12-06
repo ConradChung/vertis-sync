@@ -33,7 +33,8 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
   // Which tier shortcut is current on the job hunt page: the default view is Tier 1.
   const searchParams = useSearchParams()
   const onJobhunt = isActiveTab(pathname, JOBHUNT_PAGE.href)
-  const tierNow = onJobhunt ? (searchParams?.get('tier') ?? 'tier1') : null
+  const tierParam = searchParams?.get('tier') ?? null
+  const tierNow = onJobhunt && JOBHUNT_TIERS.some((t) => t.tier === tierParam) ? tierParam : null
 
   const link = (t: NavTab, opts: { current?: boolean; railActive?: boolean } = {}) => {
     const active = opts.current ?? isActiveTab(pathname, t.href)
@@ -118,10 +119,10 @@ export function SidebarNav({ pathname, warm, pending, onNavigate }: { pathname: 
                 </div>
               ) : t.href === JOBHUNT_PAGE.href ? (
                 <div key={t.href} className="flex flex-col gap-px">
-                  {link(t, { current: onJobhunt && (searchParams?.get('tier') ?? null) === null, railActive: onJobhunt })}
+                  {link(t, { current: onJobhunt && tierNow === null, railActive: onJobhunt })}
                   <ul aria-label="Job hunt tiers" className="sb-sub relative ml-[15px] flex flex-col gap-px border-l border-border pl-3">
                     {JOBHUNT_TIERS.map((s) => {
-                      const active = tierNow === s.tier && searchParams?.get('tier') !== null
+                      const active = tierNow === s.tier
                       return (
                         <li key={s.tier}>
                           <Link

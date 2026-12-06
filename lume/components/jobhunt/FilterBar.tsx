@@ -88,33 +88,36 @@ export function FilterBar({
   }, [typed])
 
   const pick = (group: Group, key: string) => onChange({ [group]: key } as Partial<RoleFilters>)
-  const scrollRow = 'flex items-center gap-x-6 gap-y-2 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:flex-wrap'
+  // Desktop: one wrapping flow in the contract's order (it takes two rows when the width allows, three beside the sidebar).
+  // Phone: two rows that scroll sideways.
+  const scrollRow = 'flex items-center gap-x-4 max-sm:overflow-x-auto max-sm:[scrollbar-width:none]'
   return (
-    <div className="flex flex-col gap-3">
-      <div className={scrollRow}>
-        <label className="relative block shrink-0 max-sm:w-52">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-46" strokeWidth={1.75} aria-hidden />
-          <input
-            type="search"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder="Company, role, location or person"
-            aria-label="Search"
-            className="h-8 w-full rounded-lg bg-secondary pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring sm:w-72"
-          />
-        </label>
-        <Chips label="Tier" group="tier" options={TIER_OPTIONS} value={filters.tier} counts={counts?.tier} onPick={pick} />
-        <Chips label="Fit" group="fit" options={FIT_OPTIONS} value={filters.fit} counts={counts?.fit} onPick={pick} />
-        <Chips label="People" group="people" options={PEOPLE_OPTIONS} value={filters.people} counts={counts?.people} onPick={pick} />
-        <Chips label="Section" group="section" options={SECTION_OPTIONS} value={filters.section} counts={counts?.section} onPick={pick} />
-      </div>
-      <div className={cn(scrollRow, 'sm:flex-nowrap')}>
-        <Chips label="Status" group="status" options={STATUS_OPTIONS} value={filters.status} counts={counts?.status} onPick={pick} />
-        <span aria-hidden className="-mx-3 h-4 w-px shrink-0 bg-border" />
-        <Chips label="Size" group="size" options={SIZE_OPTIONS} value={filters.size} counts={counts?.size} onPick={pick} />
-        <span data-tally className="shrink-0 text-[13px] text-fg-46 tabular-nums sm:ml-auto">
-          {shown === undefined || total === undefined ? ' ' : `${shown.toLocaleString('en-US')} shown · ${total.toLocaleString('en-US')} total`}
-        </span>
+    <div className="flex flex-col gap-3 sm:contents">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
+        <div className={cn(scrollRow, 'sm:contents')}>
+          <label className="relative block shrink-0 max-sm:w-52">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-46" strokeWidth={1.75} aria-hidden />
+            <input
+              type="search"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="Company, role, location or person"
+              aria-label="Search"
+              className="h-8 w-full rounded-lg bg-secondary pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-fg-46 focus-visible:ring-2 focus-visible:ring-ring sm:w-64"
+            />
+          </label>
+          <Chips label="Tier" group="tier" options={TIER_OPTIONS} value={filters.tier} counts={counts?.tier} onPick={pick} />
+          <Chips label="Fit" group="fit" options={FIT_OPTIONS} value={filters.fit} counts={counts?.fit} onPick={pick} />
+          <Chips label="People" group="people" options={PEOPLE_OPTIONS} value={filters.people} counts={counts?.people} onPick={pick} />
+          <Chips label="Section" group="section" options={SECTION_OPTIONS} value={filters.section} counts={counts?.section} onPick={pick} />
+        </div>
+        <div className={cn(scrollRow, 'sm:contents')}>
+          <Chips label="Status" group="status" options={STATUS_OPTIONS} value={filters.status} counts={counts?.status} onPick={pick} />
+          <Chips label="Size" group="size" options={SIZE_OPTIONS} value={filters.size} counts={counts?.size} onPick={pick} />
+          <span data-tally className="shrink-0 text-[13px] text-fg-46 tabular-nums sm:ml-auto">
+            {shown === undefined || total === undefined ? ' ' : `${shown.toLocaleString('en-US')} shown · ${total.toLocaleString('en-US')} total`}
+          </span>
+        </div>
       </div>
     </div>
   )

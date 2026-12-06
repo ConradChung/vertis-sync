@@ -13,7 +13,7 @@ import { ROLE_STATUSES, ROLE_STATUS_LABEL, type CompanyDetail, type JobTier, typ
 import { cn } from '@/lib/utils'
 
 /** Column tracks shared by the header and every row (xl and up; below that a row is a compact card). Whole literal so Tailwind sees it. */
-const GRID = 'xl:grid-cols-[1.25rem_minmax(0,1.3fr)_minmax(0,2fr)_minmax(0,1.15fr)_8rem_4.5rem_2.5rem_minmax(0,1fr)_minmax(0,1.1fr)_3.5rem]'
+const GRID = 'xl:grid-cols-[1.25rem_minmax(11rem,1.3fr)_minmax(0,2fr)_minmax(9.5rem,1.1fr)_9rem_4rem_2rem_minmax(0,1fr)_minmax(0,1fr)_3rem]'
 
 const HEADS: { label: string; align?: 'right' | 'center' }[] = [
   { label: '' },
@@ -137,7 +137,7 @@ export function RoleItem({ row, status, busy, onStatus }: { row: RoleRow; status
     <li data-role={row.id} className="flex flex-col">
       <div
         className={cn(
-          'grid items-center gap-x-4 text-[13px] xl:h-11',
+          'grid items-center gap-x-3 text-[13px] xl:h-11',
           'max-xl:grid-cols-[1.25rem_minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:py-3',
           GRID
         )}
@@ -167,7 +167,7 @@ export function RoleItem({ row, status, busy, onStatus }: { row: RoleRow; status
             <SimpleSelect
               aria-label={`Status of ${row.role.title} at ${row.company.name}`}
               size="sm"
-              className="w-[8rem] pl-7 xl:w-full"
+              className="w-[9rem] pl-7 xl:w-full"
               value={status}
               disabled={busy}
               onValueChange={(v) => {
@@ -191,7 +191,7 @@ export function RoleItem({ row, status, busy, onStatus }: { row: RoleRow; status
         </div>
         <span data-people className="text-right text-fg tabular-nums max-xl:col-start-3 max-xl:row-start-1" title={`${row.peopleCount} people found`}>
           {row.peopleCount}
-          <span className="text-fg-46 xl:hidden"> people</span>
+          <span className="text-fg-46 xl:hidden">{row.peopleCount === 1 ? ' person' : ' people'}</span>
         </span>
       </div>
       {open && <CompanyPanel companyKey={row.company.key} name={row.company.name} />}
@@ -202,7 +202,7 @@ export function RoleItem({ row, status, busy, onStatus }: { row: RoleRow; status
 /** Header row (xl and up). */
 export function TableHead() {
   return (
-    <div data-heads className={cn('hidden h-8 items-center gap-x-4 border-b border-border text-[12px] text-fg-46 xl:grid', GRID)}>
+    <div data-heads className={cn('hidden h-8 items-center gap-x-3 border-b border-border text-[12px] text-fg-46 xl:grid', GRID)}>
       {HEADS.map((h, i) => (
         <span key={i} className={cn(h.align === 'right' && 'text-right', h.align === 'center' && 'text-center')}>
           {h.label}
