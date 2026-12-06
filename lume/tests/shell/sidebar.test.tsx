@@ -49,7 +49,7 @@ describe('navigation structure', () => {
     expect(SIDEBAR[0].tabs.map((t) => t.label)).toEqual(['Today', 'Live', 'Signals', 'Pipeline', 'Replies', 'Agent'])
     expect(SIDEBAR[1].tabs.map((t) => t.label)).toEqual(['Import', 'Leads', 'Progress', 'Rotate', 'Campaigns'])
     expect(SIDEBAR[2].tabs.map((t) => t.label)).toEqual(['Calendar', 'Overview', 'Approvals'])
-    expect(SIDEBAR[3].tabs.map((t) => t.label)).toEqual(['Pipeline'])
+    expect(SIDEBAR[3].tabs.map((t) => t.label)).toEqual(['Pipeline', 'Open tracker'])
     expect(SIDEBAR[4].tabs.map((t) => t.label)).toEqual(['Playground', 'Operator', 'Settings'])
   })
 
@@ -87,27 +87,44 @@ describe('Sidebar', () => {
     expect(steps).toEqual(['1', '2–3', '4', '5'])
   })
 
-  it('Job hunt sits between More and Admin: orange icon, neutral text, new-tab link through the owner hop, no key in the page', () => {
+  it('Job hunt sits between More and Admin: Pipeline opens /jobhunt in Lume, three tier sub-items, then the tracker as a new-tab link through the owner hop, no key in the page', () => {
     sidebar()
     const nav = screen.getByRole('navigation', { name: 'Main' })
     const headings = [...nav.querySelectorAll('section > p')].map((p) => p.textContent)
     expect(headings).toEqual(['More', 'Job hunt', 'Admin'])
     const section = within(nav).getByRole('region', { name: 'Job hunt' })
-    const a = within(section).getByRole('link', { name: /Pipeline/ })
+    const pipeline = within(section).getByRole('link', { name: 'Pipeline' })
+    expect(pipeline.getAttribute('href')).toBe('/jobhunt')
+    expect(pipeline.getAttribute('target')).toBeNull()
+    const tiers = within(section).getByRole('list', { name: 'Job hunt tiers' })
+    expect(within(tiers).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Tier 1 · GTM Eng', '/jobhunt?tier=tier1'],
+      ['Tier 2 · SDR/BDR', '/jobhunt?tier=tier2'],
+      ['Tier 3 · RevOps', '/jobhunt?tier=tier3'],
+    ])
+    const a = within(section).getByRole('link', { name: /Open tracker/ })
     expect(a.getAttribute('href')).toBe('/jobhunt/open?to=%2F')
     expect(a.getAttribute('target')).toBe('_blank')
     expect(a.getAttribute('rel')).toContain('noopener')
     expect(a.querySelector('[data-external]')).toBeTruthy()
     expect(a.getAttribute('aria-current')).toBeNull()
-    const icon = a.querySelector('svg')!
-    expect(icon.getAttribute('style')).toMatch(/#ED863A|237, 134, 58/i)
-    expect(a.className).not.toMatch(/ED863A/i)
+    // Last item of the group, and the icon takes Lume's colours (no orange accent).
+    const links = within(section).getAllByRole('link')
+    expect(links[links.length - 1]).toBe(a)
+    expect(a.querySelector('svg')!.getAttribute('style')).toBeNull()
     expect(document.body.innerHTML).not.toContain('/k/')
   })
 
-  it('the collapsed rail keeps the Job hunt icon and hides its label and arrow with the other labels', () => {
+  it('on /jobhunt Pipeline is the current page; the breadcrumb reads Job hunt › Pipeline', () => {
+    sidebar('/jobhunt')
+    const section = screen.getByRole('region', { name: 'Job hunt' })
+    expect(within(section).getByRole('link', { name: 'Pipeline' }).getAttribute('aria-current')).toBe('page')
+    expect(breadcrumbFor('/jobhunt')).toMatchObject({ section: 'Job hunt', page: 'Pipeline' })
+  })
+
+  it('the collapsed rail keeps the tracker icon and hides its label and arrow with the other labels', () => {
     sidebar('/today', 0, true)
-    const a = screen.getByRole('link', { name: /Pipeline.*new tab/ })
+    const a = screen.getByRole('link', { name: /Open tracker.*new tab/ })
     expect(a.querySelector('.sb-label')).toBeTruthy()
     expect(a.querySelector('[data-external]')!.getAttribute('class')).toContain('sb-label')
     expect(a.querySelector('svg')).toBeTruthy()

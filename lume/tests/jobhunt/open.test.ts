@@ -90,7 +90,7 @@ describe('jobhunt url helpers', () => {
 describe('navigation links to the tracker', () => {
   it('the group is in the sidebar and every item goes through the owner hop (no key, no tracker URL in client data)', () => {
     expect(SIDEBAR.map((g) => g.id)).toEqual(['main', 'volume', 'more', 'jobhunt', 'admin'])
-    for (const t of JOBHUNT) {
+    for (const t of JOBHUNT.filter((x) => 'external' in x)) {
       expect(t.href.startsWith('/jobhunt/open?to=')).toBe(true)
       expect(JSON.stringify(t.href)).not.toContain('/k/')
       expect(t.href).not.toContain('vercel.app')
