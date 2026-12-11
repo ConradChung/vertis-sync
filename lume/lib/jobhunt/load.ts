@@ -1,5 +1,6 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { trackerError } from './waking'
 import { buildCompanies, type Company, type TrackerJob, type TrackerPerson } from './model'
 
 /** Columns read from the tracker's `jobs`; JSON paths are PostgREST aliases. No `raw`, no description text. */
@@ -14,7 +15,7 @@ const PAGE = 1000
 /** Every row of a table in id order: one counted first page, the rest in parallel. */
 export async function fetchAll<T>(db: SupabaseClient, table: string, columns: string): Promise<T[]> {
   const first = await db.from(table).select(columns, { count: 'exact' }).order('id').range(0, PAGE - 1)
-  if (first.error) throw new Error(`jobhunt ${table}: ${first.error.message}`)
+  if (first.error) throw trackerError(table, first)
   const rows = (first.data ?? []) as T[]
   const total = first.count ?? rows.length
   if (total <= PAGE) return rows
@@ -24,7 +25,7 @@ export async function fetchAll<T>(db: SupabaseClient, table: string, columns: st
     )
   )
   for (const p of pages) {
-    if (p.error) throw new Error(`jobhunt ${table}: ${p.error.message}`)
+    if (p.error) throw trackerError(table, p)
     rows.push(...((p.data ?? []) as T[]))
   }
   return rows
@@ -43,7 +44,7 @@ async function loadFresh(db: SupabaseClient): Promise<Dataset> {
     fetchAll<TrackerPerson>(db, 'people', PERSON_COLUMNS),
     db.from('company_settings').select('company_key, fit_override, hold_reason'),
   ])
-  if (settings.error) throw new Error(`jobhunt company_settings: ${settings.error.message}`)
+  if (settings.error) throw trackerError('company_settings', settings)
   const rows = (settings.data ?? []) as { company_key: string; fit_override: boolean | null; hold_reason: string | null }[]
   const companies = buildCompanies(
     jobs,

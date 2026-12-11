@@ -3,12 +3,13 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { ROLE_STATUSES, type RoleStatus } from './contract'
 import { invalidateDataset } from './load'
 import { dbStatus } from './status-map'
+import { isWakingBody, isWakingStatus } from './waking'
 
 export const isRoleStatus = (v: unknown): v is RoleStatus => typeof v === 'string' && (ROLE_STATUSES as readonly string[]).includes(v)
 
 export type StatusResult =
   | { ok: true; id: string; status: RoleStatus; statusChangedAt: string | null; via: 'tracker' | 'database' }
-  | { ok: false; reason: 'not_found' | 'failed' }
+  | { ok: false; reason: 'not_found' | 'failed' | 'waking' }
 
 interface TrackerEndpoint {
   baseUrl: string
@@ -51,8 +52,8 @@ export async function updateRoleStatus(
       // fall through to the direct write
     }
   }
-  const { data, error } = await db.from('jobs').update({ status: value }).eq('id', id).select('id, status, status_changed_at').maybeSingle()
-  if (error) return { ok: false, reason: 'failed' }
+  const { data, error, status: httpStatus } = await db.from('jobs').update({ status: value }).eq('id', id).select('id, status, status_changed_at').maybeSingle()
+  if (error) return { ok: false, reason: isWakingStatus(httpStatus) || isWakingBody(error.message) ? 'waking' : 'failed' }
   if (!data) return { ok: false, reason: 'not_found' }
   invalidateDataset()
   return { ok: true, id: String(data.id), status, statusChangedAt: data.status_changed_at ?? null, via: 'database' }

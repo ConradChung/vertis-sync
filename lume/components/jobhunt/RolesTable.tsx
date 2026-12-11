@@ -8,6 +8,7 @@ import { Dot, StageGlyph, type Tone } from '@/components/ui/marks'
 import { SimpleSelect } from '@/components/ui/simple-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isHttp, postedLabel } from '@/components/jobhunt/format'
+import { LoadFailed, WakingNote, isWaking, useWakingRetry } from '@/components/jobhunt/waking'
 import { fetchJson } from '@/hooks/fetcher'
 import { ROLE_STATUSES, ROLE_STATUS_LABEL, type CompanyDetail, type JobTier, type PersonRow, type RoleRow, type RoleStatus, type StatusKey } from '@/lib/jobhunt/contract'
 import { cn } from '@/lib/utils'
@@ -291,9 +292,21 @@ function Person({ p }: { p: PersonRow }) {
 
 /** One hairline panel under the row: the company's people and its notes. Read-only. */
 function CompanyPanel({ companyKey, name }: { companyKey: string; name: string }) {
-  const { data, error } = useSWR<CompanyDetail>(`/api/jobhunt/companies/${encodeURIComponent(companyKey)}`, fetchJson, { revalidateOnFocus: false, shouldRetryOnError: false })
+  // A waking database is asked again every 10 seconds (up to 3 minutes), never shown as a failure.
+  const wake = useWakingRetry()
+  const { data, error, mutate } = useSWR<CompanyDetail>(`/api/jobhunt/companies/${encodeURIComponent(companyKey)}`, fetchJson, { revalidateOnFocus: false, ...wake.options })
   let body: ReactNode
-  if (error && !data) body = <p className="text-fg-46">The people at {name} could not load.</p>
+  if (error && !data && isWaking(error) && !wake.exhausted) body = <WakingNote />
+  else if (error && !data)
+    body = (
+      <LoadFailed
+        what={`The people at ${name}`}
+        onRetry={() => {
+          wake.reset()
+          void mutate()
+        }}
+      />
+    )
   else if (!data) body = <Skeleton className="h-3 w-1/3" />
   else
     body = (

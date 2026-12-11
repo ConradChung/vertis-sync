@@ -10,13 +10,15 @@ import { Surface } from '@/components/shell/Surface'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { FilterBar } from '@/components/jobhunt/FilterBar'
 import { ProgressStrip } from '@/components/jobhunt/ProgressStrip'
+import { LoadFailed, WAKE_INTERVAL_MS, WAKE_LIMIT_MS, WakingNote, isWaking, isWakingAnswer, useWakingRetry } from '@/components/jobhunt/waking'
 import { RoleItem, SkeletonRows, TableHead } from '@/components/jobhunt/RolesTable'
 import { filtersToQuery, parseFilters, rolesApiUrl } from '@/components/jobhunt/filters'
 import { ApiError, fetchJson } from '@/hooks/fetcher'
 import type { RoleFilters, RoleRow, RoleStatus, RolesResponse, SummaryResponse } from '@/lib/jobhunt/contract'
 import { sendJson } from '@/lib/validate/client'
 
-const isOffline = (e: unknown) => e instanceof ApiError && e.status === 503
+/** 503 "not connected" (missing env). A waking database is also a 503, but it is not this. */
+const isOffline = (e: unknown) => e instanceof ApiError && e.status === 503 && !isWaking(e)
 
 /** The routes answered 503: the tracker's data is not wired up for this deployment. */
 export function NotConnected() {
@@ -51,12 +53,18 @@ export function JobhuntScreen() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
-  const summary = useSWR<SummaryResponse>('/api/jobhunt/summary', fetchJson, { revalidateOnFocus: true, shouldRetryOnError: false })
+  // While the tracker's database wakes from hibernation both requests are asked again every 10 seconds (up to 3 minutes).
+  const sumWake = useWakingRetry()
+  const rolesWake = useWakingRetry()
+  const summary = useSWR<SummaryResponse>('/api/jobhunt/summary', fetchJson, { revalidateOnFocus: true, ...sumWake.options })
   const roles = useSWRInfinite<RolesResponse>((_i, prev) => (prev && !prev.nextCursor ? null : rolesApiUrl(filters, prev?.nextCursor)), fetchJson, {
     revalidateFirstPage: true,
     revalidateOnFocus: false,
-    shouldRetryOnError: false,
+    ...rolesWake.options,
   })
+  // A new view starts a fresh 3 minute window.
+  const resetRolesWake = rolesWake.reset
+  useEffect(() => resetRolesWake(), [qs, resetRolesWake])
   const pages = roles.data
   const first = pages?.[0]
   const rows = useMemo(() => (pages ?? []).flatMap((p) => p.rows), [pages])
@@ -82,11 +90,18 @@ export function JobhuntScreen() {
   async function setStatus(row: RoleRow, next: RoleStatus) {
     setOverrides((o) => ({ ...o, [row.id]: next }))
     hold(row.id, true)
-    const a = await sendJson(`/api/jobhunt/roles/${encodeURIComponent(row.id)}`, { status: next }, { method: 'PATCH' })
+    const url = `/api/jobhunt/roles/${encodeURIComponent(row.id)}`
+    const t0 = Date.now()
+    let a = await sendJson(url, { status: next }, { method: 'PATCH' })
+    // A waking database is not a failed save: keep the change on screen and ask again until the 3 minutes run out.
+    while (isWakingAnswer(a.status, a.body) && Date.now() - t0 < WAKE_LIMIT_MS) {
+      await new Promise((r) => setTimeout(r, WAKE_INTERVAL_MS))
+      a = await sendJson(url, { status: next }, { method: 'PATCH' })
+    }
     hold(row.id, false)
     if (a.status !== 200) {
       release(row.id)
-      toast.error('Could not save the status. It is back to what it was.')
+      toast.error(isWakingAnswer(a.status, a.body) ? 'The job hunt database is still waking up, so the status was not saved. It is back to what it was.' : 'Could not save the status. It is back to what it was.')
       return
     }
     await Promise.all([roles.mutate(), summary.mutate()])
@@ -108,7 +123,15 @@ export function JobhuntScreen() {
   }, [hasMore, isValidating, canObserve, setSize, rows.length])
 
   const offline = isOffline(roles.error) || isOffline(summary.error)
-  const failed = !!roles.error && !pages && !offline
+  const rolesWaking = !pages && isWaking(roles.error) && !rolesWake.exhausted
+  const failed = !!roles.error && !pages && !offline && !rolesWaking
+  const strip = summary.data ? 'ok' : summary.error && !isWaking(summary.error) ? 'failed' : isWaking(summary.error) ? (sumWake.exhausted ? 'failed' : 'waking') : 'loading'
+  const retryAll = () => {
+    sumWake.reset()
+    rolesWake.reset()
+    void summary.mutate()
+    void roles.mutate()
+  }
 
   return (
     <Surface className="gap-8 border-0 bg-transparent p-0">
@@ -116,11 +139,12 @@ export function JobhuntScreen() {
         <NotConnected />
       ) : (
         <>
-          <ProgressStrip summary={summary.data} />
+          <ProgressStrip summary={summary.data} state={strip} onRetry={retryAll} />
           <section aria-label="Roles" className="flex flex-col gap-4">
             <FilterBar filters={filters} counts={first?.counts} shown={first?.shown} total={first?.total} onChange={change} />
-            {failed && <p className="text-[13px] text-fg-70">Roles could not load. Refresh to try again.</p>}
-            {!pages && !failed && <SkeletonRows />}
+            {rolesWaking && <WakingNote />}
+            {failed && <LoadFailed what="Roles" onRetry={retryAll} />}
+            {!pages && !failed && !rolesWaking && <SkeletonRows />}
             {pages && rows.length === 0 && (
               <p data-empty className="text-[13px] text-fg-46">
                 {first?.total === 0 ? 'No roles in the tracker yet.' : 'No roles match these filters.'}

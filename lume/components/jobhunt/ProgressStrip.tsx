@@ -1,3 +1,4 @@
+import { WakingNote } from '@/components/jobhunt/waking'
 import { DotMatrixChart } from '@/components/ui/dot-matrix-chart'
 import { usd } from '@/components/jobhunt/format'
 import { PROGRESS_LABEL, PROGRESS_METRICS, type ProgressMetric, type ProgressStat, type SummaryResponse } from '@/lib/jobhunt/contract'
@@ -18,13 +19,24 @@ export function spendLine(spend: SummaryResponse['spend']): string | null {
  * its y positions. `summary` undefined means loading or unavailable: the same
  * six cards with a dash and the empty grid.
  */
-export function ProgressStrip({ summary }: { summary: SummaryResponse | undefined }) {
+export function ProgressStrip({ summary, state = summary ? 'ok' : 'loading', onRetry }: { summary: SummaryResponse | undefined; state?: 'ok' | 'loading' | 'waking' | 'failed'; onRetry?: () => void }) {
   const byMetric = new Map<ProgressMetric, ProgressStat>((summary?.stats ?? []).map((s) => [s.metric, s]))
   const line = spendLine(summary?.spend ?? null)
   return (
     <section aria-label="Progress" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-[13px] font-medium text-fg-46">Progress</h2>
+        {state === 'waking' && <WakingNote className="flex min-w-0 items-center gap-2 text-[13px] text-fg-46" />}
+        {state === 'failed' && (
+          <span data-failed className="flex items-center gap-3 text-[13px] text-fg-46">
+            Progress could not load.
+            {onRetry && (
+              <button type="button" onClick={onRetry} className="h-7 rounded-lg bg-secondary px-2.5 text-fg outline-none hover:bg-surface-3 focus-visible:ring-2 focus-visible:ring-ring">
+                Retry
+              </button>
+            )}
+          </span>
+        )}
         {line && (
           <span data-spend className="truncate text-[13px] text-fg-46 tabular-nums">
             {line}
@@ -45,7 +57,7 @@ export function ProgressStrip({ summary }: { summary: SummaryResponse | undefine
               </dd>
               <dt className="truncate text-[12px] leading-4 text-fg-46">{label}</dt>
               <p data-detail className="truncate text-[12px] leading-4 text-fg-46 tabular-nums" title={stat?.detail ?? undefined}>
-                {stat?.detail ?? ''}
+                {stat?.detail ?? (state === 'waking' ? 'Waking up' : '')}
               </p>
               <DotMatrixChart
                 values={series.map((p) => p.value)}
