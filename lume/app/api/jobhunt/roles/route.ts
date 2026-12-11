@@ -3,7 +3,7 @@ import { applyFilters, chipCounts } from '@/lib/jobhunt/filters'
 import { loadDataset } from '@/lib/jobhunt/load'
 import { companyRow } from '@/lib/jobhunt/rows'
 import { requireOwner } from '@/lib/auth/guards'
-import { json, trackerClient, serverError } from '@/lib/jobhunt/route'
+import { attempt, json, trackerClient, serverError } from '@/lib/jobhunt/route'
 import { parseRoleQuery } from '@/lib/jobhunt/query'
 
 /**
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   if (!parsed.ok) return json({ error: 'invalid_query', field: parsed.field }, 400)
   const { filters, offset, limit } = parsed
   try {
-    const { companies } = await loadDataset(auth.db)
+    const { companies } = await attempt(() => loadDataset(auth.db))
     const matched = applyFilters(companies, filters as RoleFilters)
     const page = matched.slice(offset, offset + limit)
     const body: RolesResponse = {

@@ -4,6 +4,7 @@ import { PROGRESS_METRICS, type ProgressMetric, type ProgressStat, type SummaryR
 import { fetchAll, type Dataset } from './load'
 import { tierOf, type FitTrack } from './rules'
 import { buildSeries } from './series'
+import { trackerError } from './waking'
 
 const TIERS: FitTrack[] = ['gtm_eng', 'sdr', 'revops']
 const usd = (n: number) => Math.round(n * 100) / 100
@@ -14,7 +15,7 @@ export async function countNotes(db: SupabaseClient): Promise<{ drafted: number;
     db.from('people').select('id', { count: 'exact', head: true }).not('draft', 'is', null),
     db.from('people').select('id', { count: 'exact', head: true }).eq('outreach_status', 'exported'),
   ])
-  if (d.error || e.error) throw new Error(`jobhunt note counts: ${(d.error ?? e.error)!.message}`)
+  if (d.error || e.error) throw trackerError('note counts', d.error ? d : e)
   return { drafted: d.count ?? 0, exported: e.count ?? 0 }
 }
 

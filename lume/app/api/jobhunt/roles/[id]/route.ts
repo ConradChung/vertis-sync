@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { ROLE_STATUSES } from '@/lib/jobhunt/contract'
 import { jobhuntBase } from '@/lib/jobhunt/url'
 import { requireOwnerSession } from '@/lib/auth/guards'
-import { json, trackerClient, serverError } from '@/lib/jobhunt/route'
+import { json, trackerClient, serverError, waking } from '@/lib/jobhunt/route'
 import { updateRoleStatus } from '@/lib/jobhunt/status'
 import { parseJsonBody } from '@/lib/http/json'
 
@@ -27,7 +27,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const result = await updateRoleStatus(auth.db, Number(raw), body.data.status, {
       tracker: accessKey && accessKey.length >= 24 ? { baseUrl: jobhuntBase(process.env.JOBHUNT_URL), accessKey } : null,
     })
-    if (!result.ok) return result.reason === 'not_found' ? json({ error: 'not_found' }, 404) : serverError('status', new Error('update failed'))
+    if (!result.ok) {
+      if (result.reason === 'waking') return waking()
+      return result.reason === 'not_found' ? json({ error: 'not_found' }, 404) : serverError('status', new Error('update failed'))
+    }
     return json({ id: result.id, status: result.status, statusChangedAt: result.statusChangedAt })
   } catch (e) {
     return serverError('status', e)
